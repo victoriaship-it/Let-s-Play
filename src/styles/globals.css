@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/*
+ * PLACEHOLDER LOOK. The visual direction is not chosen yet (PRD section 10).
+ * Change the values here and every screen follows. Keep text contrast at WCAG AA.
+ */
+:root {
+  --paper: #fff8ec;
+  --surface: #ffffff;
+  --ink: #1d1a16;
+  --accent: #ffc94d;
+}
+[data-game="impostor"] {
+  --accent: #ff9a76;
+}
+[data-game="powerpoint-party"] {
+  --accent: #ffc94d;
+}
+[data-game="debate-arena"] {
+  --accent: #8ecbff;
+}
+[data-game="charades"] {
+  --accent: #8fe0a0;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-paper text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 4px solid #1f5fe0;
+    outline-offset: 3px;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

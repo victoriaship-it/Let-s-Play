@@ -1,0 +1,97 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function addNames(page: Page, ...names: string[]) {
+  for (const name of names) {
+    await page.getByLabel("Player name").fill(name);
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByRole("list", { name: "Players" }).getByText(name)).toBeVisible();
+  }
+}
+
+test("from the start screen to every game, and names survive a refresh", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Start playing" }).click();
+  await addNames(page, "Ada", "Bayo", "Chi");
+
+  await page.getByRole("link", { name: "Choose a game" }).click();
+  await expect(page.getByText("Needs 1 more player")).toBeVisible();
+
+  await page.getByRole("link", { name: "Players", exact: true }).click();
+  await addNames(page, "Dami");
+  await page.reload();
+  await expect(page.getByText("Dami")).toBeVisible();
+
+  for (const [game, hasSecrets] of [
+    ["Impostor", true],
+    ["PowerPoint Party", false],
+    ["Debate Arena", false],
+    ["Charades", true],
+  ] as const) {
+    await page.goto("/games");
+    await page.getByRole("link", { name: `Choose ${game}` }).click();
+    await expect(page.getByRole("heading", { name: game, level: 1 })).toBeVisible();
+    await expect(page.getByText("Is this showing on a TV?")).toHaveCount(hasSecrets ? 1 : 0);
+    await page.getByRole("main").getByRole("link", { name: /let's play$/i }).click();
+    await expect(page.getByText("This game is still being built.")).toBeVisible();
+  }
+});
+
+test("scores can be corrected, undone, kept through a refresh and cleared", async ({ page }) => {
+  await page.goto("/players");
+  await addNames(page, "Ada", "Bayo", "Chi");
+  await page.getByRole("link", { name: "Scores" }).click();
+  await page.getByRole("button", { name: "Correct a score" }).click();
+  await page.getByRole("button", { name: "Give 1 to Bayo" }).click();
+  await page.getByRole("button", { name: "Give 1 to Bayo" }).click();
+  await page.getByRole("button", { name: "Undo last change" }).click();
+  await page.reload();
+
+  const first = page.getByRole("list", { name: "Ranking" }).getByRole("listitem").first();
+  await expect(first).toContainText("Bayo");
+  await expect(first).toContainText("1 pt");
+
+  await page.getByRole("link", { name: "End the night" }).click();
+  await expect(page.getByRole("heading", { name: "Winner" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Back to scores" }).click();
+  await page.getByRole("button", { name: "Start a new night" }).click();
+  await page.getByRole("button", { name: "Clear scores, keep the names" }).click();
+  await expect(first).toContainText("0 pts");
+});
+
+test("nothing spills off the side of the screen", async ({ page }) => {
+  await page.goto("/players");
+  await page.getByRole("button", { name: "Fill with numbers" }).click();
+  for (const path of ["/", "/players", "/games", "/games/impostor", "/leaderboard", "/awards"]) {
+    await page.goto(path);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, path).toBe(0);
+  }
+});
+
+test("pages not opened before still work without internet", async ({ page, context }) => {
+  await page.goto("/players");
+  await addNames(page, "Ada", "Bayo", "Chi", "Dami");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await context.setOffline(true);
+
+  await page.reload();
+  await expect(page.getByText("Dami")).toBeVisible();
+  await page.getByRole("link", { name: "Choose a game" }).click();
+  await page.getByRole("link", { name: "Choose Charades" }).click();
+  await expect(page.getByText("Is this showing on a TV?")).toBeVisible();
+  await page.goto("/games/debate-arena/play");
+  await expect(page.getByText("This game is still being built.")).toBeVisible();
+});
+
+test("the page does not reload when the internet comes back", async ({ page, context }) => {
+  await page.goto("/players");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.getByLabel("Player name").fill("Half typed");
+  await context.setOffline(true);
+  await context.setOffline(false);
+  await page.waitForTimeout(1000);
+  await expect(page.getByLabel("Player name")).toHaveValue("Half typed");
+});

@@ -1,0 +1,116 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { drawPrompt, type PromptFilter } from "../content/prompts";
+import {
+  addNumberedPlayers,
+  addPlayer,
+  removePlayer,
+  renamePlayer,
+  type NameProblem,
+} from "../players/players";
+import { correctScore, createScoreEvents, undoLast, type Award } from "../scoring/scoring";
+import type { GameId, NightSession, Prompt } from "../types";
+import { createSession, migrateSession, SESSION_VERSION, STORAGE_KEY } from "./session";
+import { createSafeStorage } from "./storage";
+
+type NightStore = NightSession & {
+  addPlayer: (name: string) => NameProblem | null;
+  renamePlayer: (id: string, name: string) => NameProblem | null;
+  removePlayer: (id: string) => void;
+  addNumberedPlayers: (total: number) => void;
+  awardPoints: (awards: Award[], gameId: GameId) => void;
+  correctScore: (playerId: string, newTotal: number) => void;
+  undoLastScore: () => void;
+  drawPrompt: (gameId: GameId, prompts: readonly Prompt[], filter?: PromptFilter) => Prompt | null;
+  setCustomPrompts: (gameId: GameId, prompts: string[]) => void;
+  setCurrentGame: (game: NightSession["currentGame"]) => void;
+  startNewNight: (keepPlayers: boolean) => void;
+};
+
+/** True once the browser has refused to save. Kept outside the saved night. */
+export const useStorageBlocked = create(() => false);
+
+export const useNight = create<NightStore>()(
+  persist(
+    (set, get) => ({
+      ...createSession(),
+
+      addPlayer: (name) => {
+        const { players, problem } = addPlayer(get().players, name);
+        if (!problem) set({ players });
+        return problem;
+      },
+      renamePlayer: (id, name) => {
+        const { players, problem } = renamePlayer(get().players, id, name);
+        if (!problem) set({ players });
+        return problem;
+      },
+      removePlayer: (id) => set((s) => ({ players: removePlayer(s.players, id) })),
+      addNumberedPlayers: (total) =>
+        set((s) => ({ players: addNumberedPlayers(s.players, total) })),
+
+      awardPoints: (awards, gameId) =>
+        set((s) => ({ scoreEvents: [...s.scoreEvents, ...createScoreEvents(awards, gameId)] })),
+      correctScore: (playerId, newTotal) =>
+        set((s) => ({ scoreEvents: correctScore(s.scoreEvents, playerId, newTotal) })),
+      undoLastScore: () => set((s) => ({ scoreEvents: undoLast(s.scoreEvents) })),
+
+      drawPrompt: (gameId, prompts, filter) => {
+        const drawn = drawPrompt(prompts, get().usedPromptIds[gameId], filter);
+        if (!drawn) return null;
+        set((s) => ({ usedPromptIds: { ...s.usedPromptIds, [gameId]: drawn.usedIds } }));
+        return drawn.prompt;
+      },
+      setCustomPrompts: (gameId, prompts) =>
+        set((s) => ({ customPrompts: { ...s.customPrompts, [gameId]: prompts } })),
+      setCurrentGame: (currentGame) => set({ currentGame }),
+
+      startNewNight: (keepPlayers) =>
+        set((s) => ({
+          ...createSession(),
+          customPrompts: s.customPrompts,
+          players: keepPlayers ? s.players.filter((p) => p.active) : [],
+        })),
+    }),
+    {
+      name: STORAGE_KEY,
+      version: SESSION_VERSION,
+      storage: createJSONStorage(() =>
+        createSafeStorage(
+          () => window.localStorage,
+          () => useStorageBlocked.setState(true, true),
+        ),
+      ),
+      migrate: (saved) => migrateSession(saved),
+      merge: (saved, current) => (saved ? { ...current, ...migrateSession(saved) } : current),
+      partialize: ({
+        version,
+        players,
+        scoreEvents,
+        usedPromptIds,
+        customPrompts,
+        currentGame,
+      }): NightSession => ({
+        version,
+        players,
+        scoreEvents,
+        usedPromptIds,
+        customPrompts,
+        currentGame,
+      }),
+      // Loaded by NightProvider after the first render, so server and browser markup match.
+      skipHydration: true,
+    },
+  ),
+);
+
+/** False until the saved night has loaded. Screens wait for it before showing names or scores. */
+export const useNightReady = () =>
+  useSyncExternalStore(
+    (notify) => useNight.persist.onFinishHydration(notify),
+    () => useNight.persist.hasHydrated(),
+    () => false,
+  );
