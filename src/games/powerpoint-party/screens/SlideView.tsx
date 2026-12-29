@@ -6,7 +6,7 @@ const MEDIUM = "text-[clamp(1.375rem,min(5vw,7vh),3.75rem)] leading-tight font-b
 const SMALL = "text-[clamp(1.0625rem,min(2.4vw,4.5vh),2.25rem)] font-bold text-balance";
 
 /** Every slice is also labelled with its number, so colour is not the only sign. */
-const SHADES = ["#1d1a16", "#ffc94d", "#ff9a76", "#8ecbff"];
+const SHADES = ["#3f0528", "#ff8f4a", "#d9e650", "#4cbfb0"];
 
 /** Draws one surprise slide. Everything is text and simple shapes made here. */
 export function SlideView({ slide }: { slide: Slide }) {
@@ -31,7 +31,7 @@ export function SlideView({ slide }: { slide: Slide }) {
     case "made-up-statistic":
       return (
         <Frame>
-          <p className="text-[clamp(3.5rem,min(15vw,28vh),13rem)] leading-none font-black">{slide.figure}</p>
+          <p className="font-display text-[clamp(3rem,min(13vw,28vh),12rem)] leading-none">{slide.figure}</p>
           <h2 className={MEDIUM}>{slide.title}</h2>
           <p className={SMALL}>{slide.source}</p>
         </Frame>
@@ -61,7 +61,7 @@ export function SlideView({ slide }: { slide: Slide }) {
               ["Before", slide.before],
               ["After", slide.after],
             ].map(([label, text]) => (
-              <div key={label} className="rounded-3xl border-4 border-ink bg-surface p-[3vmin]">
+              <div key={label} className="rounded-md bg-surface p-[3vmin]">
                 <dt className={SMALL}>{label}</dt>
                 <dd className={MEDIUM}>{text}</dd>
               </div>
@@ -82,7 +82,7 @@ export function SlideView({ slide }: { slide: Slide }) {
                   </span>
                 )}
                 <span
-                  className={`${SMALL} rounded-3xl border-4 border-ink bg-surface px-[3vmin] py-[2vmin]`}
+                  className={`${SMALL} rounded-md bg-surface px-[3vmin] py-[2vmin]`}
                 >
                   {step}
                 </span>
@@ -131,7 +131,7 @@ function Bars({ data }: { data: readonly [string, number][] }) {
           <span className={SMALL}>{label}</span>
           <span className="flex items-center gap-3">
             <span
-              className="h-[clamp(1.5rem,5vmin,3.5rem)] min-w-1 rounded-r-xl border-2 border-ink bg-ink"
+              className="h-[clamp(1.5rem,5vmin,3.5rem)] min-w-1 rounded-r-xl bg-ink"
               style={{ width: `${value * 0.8}%` }}
             />
             <span className={SMALL}>{value}</span>
@@ -151,7 +151,7 @@ function Pie({ data }: { data: readonly [string, number][] }) {
     <div className="flex flex-col items-center gap-[4vmin] sm:flex-row">
       <div
         aria-hidden
-        className="size-[clamp(9rem,36vmin,26rem)] rounded-full border-4 border-ink"
+        className="size-[clamp(9rem,36vmin,26rem)] rounded-full "
         style={{ background: `conic-gradient(${slices.join(", ")})` }}
       />
       <ul className="grid gap-2 text-left">
@@ -159,7 +159,7 @@ function Pie({ data }: { data: readonly [string, number][] }) {
           <li key={label} className={`${SMALL} flex items-center gap-3`}>
             <span
               aria-hidden
-              className="size-6 shrink-0 rounded-md border-2 border-ink"
+              className="size-6 shrink-0 rounded-md "
               style={{ background: SHADES[index] }}
             />
             {value}% {label}

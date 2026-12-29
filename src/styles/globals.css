@@ -1,26 +1,42 @@
 @import "tailwindcss";
 
 /*
- * PLACEHOLDER LOOK. The visual direction is not chosen yet (PRD section 10).
- * Change the values here and every screen follows. Keep text contrast at WCAG AA.
+ * THE LOOK. Each game wears its own cloth, like aso ebi: a full page of colour, one accent
+ * that clashes with it on purpose, and a woven strip (see components/Cloth.tsx).
+ * Text is always zobo, a dark hibiscus red. tests/unit/theme.test.ts checks the contrast.
+ * Outlines are only for things people can press or type in.
  */
-:root {
-  --paper: #fff8ec;
-  --surface: #ffffff;
-  --ink: #1d1a16;
-  --accent: #ffc94d;
+:root,
+[data-game="house"] {
+  --ink: #3f0528;
+  --paper: #e8a3c0;
+  --surface: #fdeaf1;
+  --accent: #d9e650;
+  --thread: #ff7a3d;
 }
 [data-game="impostor"] {
-  --accent: #ff9a76;
+  --paper: #aebb3f;
+  --surface: #f4f7d6;
+  --accent: #ff9ccb;
+  --thread: #ff7a3d;
 }
 [data-game="powerpoint-party"] {
-  --accent: #ffc94d;
+  --paper: #ff8f4a;
+  --surface: #ffeadb;
+  --accent: #c9b8ff;
+  --thread: #d9e650;
 }
 [data-game="debate-arena"] {
-  --accent: #8ecbff;
+  --paper: #4cbfb0;
+  --surface: #dff7f2;
+  --accent: #ffa9bf;
+  --thread: #d9e650;
 }
 [data-game="charades"] {
-  --accent: #8fe0a0;
+  --paper: #b4a2f4;
+  --surface: #efeaff;
+  --accent: #dceb4e;
+  --thread: #ff8f4a;
 }
 
 @theme inline {
@@ -28,18 +44,37 @@
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-accent: var(--accent);
+  --color-thread: var(--thread);
+  --font-sans: var(--font-familjen), system-ui, sans-serif;
+  --font-display: var(--font-danfo), var(--font-familjen), serif;
 }
 
 @layer base {
   body {
-    @apply min-h-dvh bg-paper text-ink antialiased;
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1 {
+    @apply font-display font-normal;
   }
   :focus-visible {
-    outline: 4px solid #1f5fe0;
+    outline: 4px solid var(--ink);
     outline-offset: 3px;
   }
   button {
     cursor: pointer;
+  }
+}
+
+/* The one unprompted movement: the cloth unrolls when the start page opens. */
+.unroll {
+  animation: unroll 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes unroll {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 

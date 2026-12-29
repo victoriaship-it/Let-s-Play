@@ -18,6 +18,7 @@ export default defineConfig({
     command: `npm run build && npm run start -- --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     timeout: 180_000,
-    reuseExistingServer: !process.env.CI,
+    // Always a fresh build. Reusing a server could test an old version.
+    reuseExistingServer: false,
   },
 });

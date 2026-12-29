@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Party games for the whole room.",
     start_url: "/",
     display: "standalone",
-    background_color: "#fff8ec",
-    theme_color: "#fff8ec",
+    background_color: "#e8a3c0",
+    theme_color: "#e8a3c0",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

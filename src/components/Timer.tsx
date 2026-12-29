@@ -16,14 +16,17 @@ export function Timer({
   onFinish?: () => void;
   autoStart?: boolean;
 }) {
-  const { remainingMs, running, finished, start, pause, restart } = useTimer(durationMs, {
-    onFinish,
-    autoStart,
-  });
+  const { remainingMs, running, finished, start, pause, restart } = useTimer(
+    durationMs,
+    {
+      onFinish,
+      autoStart,
+    },
+  );
   return (
     <section
       aria-label={label}
-      className={`rounded-3xl border-2 border-ink p-6 text-center ${finished ? "bg-ink text-paper" : "bg-surface"}`}
+      className={`rounded-md p-6 text-center ${finished ? "bg-ink text-paper" : "bg-surface"}`}
     >
       <p className="font-bold">{label}</p>
       <p role="timer" className="text-8xl font-black tabular-nums sm:text-9xl">

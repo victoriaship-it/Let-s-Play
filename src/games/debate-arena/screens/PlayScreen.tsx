@@ -83,7 +83,7 @@ export function PlayScreen() {
       {(["for", "against"] as const).map((side) => (
         <div
           key={side}
-          className={`rounded-3xl border-2 border-ink p-5 ${side === "for" ? "bg-accent" : "bg-surface"}`}
+          className={`rounded-md p-5 ${side === "for" ? "bg-accent" : "bg-surface"}`}
         >
           <dt className="text-xl font-bold">{SIDE_NAMES[side]}</dt>
           <dd className="text-3xl font-black break-words">{namesOn(side)}</dd>
@@ -149,7 +149,7 @@ export function PlayScreen() {
           <Timer label="Time to prepare" durationMs={round.settings.prepareMs} autoStart />
           {sides}
           <Button
-            className="min-h-16 text-xl"
+            className="min-h-16 text-xl wrap-anywhere"
             onClick={() => update({ ...round, phase: "speak", speechIndex: 0 })}
           >
             {namesOn("for")}, you&apos;re up

@@ -106,7 +106,7 @@ function PlayerRow({ player }: { player: Player }) {
 
   if (draft === null) {
     return (
-      <li className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-surface p-2 pl-4">
+      <li className="flex items-center gap-2 rounded-md bg-surface p-2 pl-4">
         <span className="min-w-0 flex-1 truncate text-lg font-bold">{player.name}</span>
         <Button
           variant="secondary"

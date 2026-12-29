@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 
 const base =
-  "inline-flex min-h-12 items-center justify-center rounded-2xl border-2 border-ink px-5 py-2 text-center font-bold transition-transform active:translate-y-0.5";
+  "inline-flex min-h-12 items-center justify-center rounded-full border-2 border-ink px-5 py-2 text-center font-bold transition-transform active:translate-y-0.5";
 const variants = {
   primary: "bg-ink text-paper",
-  secondary: "bg-surface text-ink",
+  secondary: "bg-transparent text-ink hover:bg-surface",
   accent: "bg-accent text-ink",
 };
 const disabledStyle = "disabled:cursor-not-allowed disabled:opacity-50";
@@ -32,5 +32,7 @@ export function ButtonLink({
   className = "",
   ...props
 }: ComponentProps<typeof Link> & Variant) {
-  return <Link className={`${base} ${variants[variant]} ${className}`} {...props} />;
+  return (
+    <Link className={`${base} ${variants[variant]} ${className}`} {...props} />
+  );
 }

@@ -24,7 +24,7 @@ export default async function GamePage({ params }: Props) {
   return (
     <Screen title={definition.name} game={definition.id}>
       <p className="text-xl">{definition.description}</p>
-      <section className="rounded-3xl border-2 border-ink bg-surface p-5">
+      <section className="rounded-md bg-surface p-5">
         <h2 className="mb-3 text-2xl font-black">How to play</h2>
         <ol className="grid list-decimal gap-2 pl-6 text-lg">
           {rules.map((rule) => (

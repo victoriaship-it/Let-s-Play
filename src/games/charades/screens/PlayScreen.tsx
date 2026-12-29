@@ -199,7 +199,7 @@ function TurnScreen({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p
           role="timer"
-          className={`rounded-2xl border-2 border-ink px-4 text-6xl font-black tabular-nums ${remainingMs <= 10_000 ? "bg-ink text-paper" : "bg-surface"}`}
+          className={`rounded-md px-4 text-5xl font-black tabular-nums sm:text-6xl ${remainingMs <= 10_000 ? "bg-ink text-paper" : "bg-surface"}`}
         >
           {formatTime(remainingMs)}
         </p>
@@ -216,7 +216,7 @@ function TurnScreen({
       <SecretReveal compact secretKey={`${round.attempts.length}`}>
         <span className="break-words">{round.prompt}</span>
       </SecretReveal>
-      <div className="sticky bottom-0 grid grid-cols-[1fr_2fr] gap-4 bg-paper py-3">
+      <div className="sticky bottom-0 -mt-3 grid grid-cols-[1fr_2fr] gap-4 bg-paper py-3">
         <Button
           variant="secondary"
           className="min-h-20 border-dashed text-xl"
@@ -245,7 +245,7 @@ function TeamScores({ round }: { round: CharadesRound }) {
         .map((team) => (
           <li
             key={team.id}
-            className="flex justify-between rounded-2xl border-2 border-ink bg-accent px-4 py-3 text-lg font-black"
+            className="flex justify-between rounded-md bg-accent px-4 py-3 text-lg font-black"
           >
             <span>{team.name}</span>
             <span className="tabular-nums">{round.correctByTeam[team.id] ?? 0} correct</span>

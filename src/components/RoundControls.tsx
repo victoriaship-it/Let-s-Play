@@ -3,19 +3,32 @@
 import { useState } from "react";
 import { Button } from "./Button";
 
-type Skip = { label: string; question: string; confirm: string; onSkip: () => void };
+type Skip = {
+  label: string;
+  question: string;
+  confirm: string;
+  onSkip: () => void;
+};
 
 /** Quiet host controls under every round. Both ask before doing anything. */
-export function RoundControls({ skip, onEnd }: { skip?: Skip; onEnd: () => void }) {
+export function RoundControls({
+  skip,
+  onEnd,
+}: {
+  skip?: Skip;
+  onEnd: () => void;
+}) {
   const [asking, setAsking] = useState<"skip" | "end" | null>(null);
   const isSkip = asking === "skip" && skip !== undefined;
 
   return (
     <footer className="mx-auto grid max-w-4xl gap-3 px-4 pb-8">
       {isSkip || asking === "end" ? (
-        <div className="grid gap-3 rounded-3xl border-2 border-ink bg-surface p-4">
+        <div className="grid gap-3 rounded-md bg-surface p-4">
           <p className="font-bold">
-            {isSkip ? skip.question : "End this round? Nobody gets points for it."}
+            {isSkip
+              ? skip.question
+              : "End this round? Nobody gets points for it."}
           </p>
           <div className="flex flex-wrap gap-3">
             <Button
@@ -28,7 +41,11 @@ export function RoundControls({ skip, onEnd }: { skip?: Skip; onEnd: () => void 
             >
               {isSkip ? skip.confirm : "Yes, end it"}
             </Button>
-            <Button variant="secondary" autoFocus onClick={() => setAsking(null)}>
+            <Button
+              variant="secondary"
+              autoFocus
+              onClick={() => setAsking(null)}
+            >
               No, carry on
             </Button>
           </div>
@@ -36,11 +53,17 @@ export function RoundControls({ skip, onEnd }: { skip?: Skip; onEnd: () => void 
       ) : (
         <div className="flex flex-wrap gap-6">
           {skip && (
-            <button className="min-h-11 underline" onClick={() => setAsking("skip")}>
+            <button
+              className="min-h-11 underline"
+              onClick={() => setAsking("skip")}
+            >
               {skip.label}
             </button>
           )}
-          <button className="min-h-11 underline" onClick={() => setAsking("end")}>
+          <button
+            className="min-h-11 underline"
+            onClick={() => setAsking("end")}
+          >
             End round
           </button>
         </div>

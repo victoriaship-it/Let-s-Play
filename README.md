@@ -2,7 +2,7 @@
 
 Party games for the whole room, with Nigerian humour. One phone or laptop, no accounts.
 
-**Status:** all four games are playable. The colours and type are placeholders.
+**Status:** all four games are playable. The look is explained at the top of `src/styles/globals.css`.
 
 ## Run it
 

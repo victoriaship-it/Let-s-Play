@@ -57,7 +57,7 @@ function ScoreEditor({ standing: { player, points } }: { standing: Standing }) {
   const correctScore = useNight((s) => s.correctScore);
   const step = (by: number) => correctScore(player.id, points + by);
   return (
-    <li className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-surface p-2 pl-4">
+    <li className="flex items-center gap-2 rounded-md bg-surface p-2 pl-4">
       <span className="min-w-0 flex-1 truncate text-lg font-bold">{player.name}</span>
       <Button variant="secondary" aria-label={`Take 1 from ${player.name}`} onClick={() => step(-1)}>
         −
@@ -89,7 +89,7 @@ function NewNight() {
     <section
       role="alertdialog"
       aria-labelledby="new-night-title"
-      className="grid gap-3 rounded-3xl border-2 border-ink bg-accent p-5"
+      className="grid gap-3 rounded-md bg-accent p-5"
     >
       <h2 id="new-night-title" className="text-xl font-black">
         This clears every score. Are you sure?

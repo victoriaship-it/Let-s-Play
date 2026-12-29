@@ -176,7 +176,7 @@ export function ResultScreen({
 
   return (
     <Screen title={everyoneCaught ? "Caught!" : `${listNames(escaped.map(nameOf))} fooled you`}>
-      <dl className="grid gap-4 rounded-3xl border-2 border-ink bg-accent p-5 sm:grid-cols-2">
+      <dl className="grid gap-4 rounded-md bg-accent p-5 sm:grid-cols-2">
         <div>
           <dt className="font-bold">{round.impostorIds.length > 1 ? "Impostors" : "Impostor"}</dt>
           <dd className="text-3xl font-black break-words">

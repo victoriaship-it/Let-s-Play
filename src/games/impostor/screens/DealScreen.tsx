@@ -24,7 +24,7 @@ export function DealScreen({ round, nameOf, update }: RoundProps) {
         <p className="text-xl">
           {round.dealt + 1} of {round.playerIds.length}. Everybody else, look away.
         </p>
-        <Button className="min-h-20 text-xl" onClick={() => setReady(true)}>
+        <Button className="min-h-20 text-xl wrap-anywhere" onClick={() => setReady(true)}>
           I&apos;m {name}
         </Button>
       </Screen>

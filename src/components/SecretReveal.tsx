@@ -84,9 +84,13 @@ export function SecretReveal({
         id={secretId}
         aria-live="polite"
         data-testid="secret"
-        className={`grid place-items-center rounded-3xl border-2 border-dashed border-ink bg-surface text-center text-3xl font-black ${compact ? "min-h-28 p-3" : "min-h-64 p-6"}`}
+        className={`grid place-items-center rounded-md border-2 border-dashed border-ink bg-surface text-center text-3xl font-black ${compact ? "min-h-28 p-3" : "min-h-64 p-6"}`}
       >
-        {visible ? children : <span className="text-lg font-bold">Hidden. Cover your screen.</span>}
+        {visible ? (
+          children
+        ) : (
+          <span className="text-lg font-bold">Hidden. Cover your screen.</span>
+        )}
       </div>
       <Button
         variant="accent"

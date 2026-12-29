@@ -92,7 +92,7 @@ export function SettingsScreen({
             <section
               key={team.id}
               aria-label={team.name}
-              className="min-w-0 rounded-3xl border-2 border-ink bg-surface p-4"
+              className="min-w-0 rounded-md bg-surface p-4"
             >
               <h3 className="text-lg font-black">{team.name}</h3>
               <ul>

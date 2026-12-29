@@ -1,9 +1,17 @@
 import type { ReactNode } from "react";
 
 export const toggleItem = <T,>(list: readonly T[], item: T): T[] =>
-  list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
+  list.includes(item)
+    ? list.filter((other) => other !== item)
+    : [...list, item];
 
-export function ChoiceGroup({ legend, children }: { legend: string; children: ReactNode }) {
+export function ChoiceGroup({
+  legend,
+  children,
+}: {
+  legend: string;
+  children: ReactNode;
+}) {
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 text-xl font-black">{legend}</legend>
