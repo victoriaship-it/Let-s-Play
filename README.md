@@ -6,7 +6,7 @@ Party games for the whole room, with Nigerian humour. One phone or laptop, no ac
 
 ## Run it
 
-Needs Node 22.12 or newer.
+Needs Node 24.
 
 ```bash
 npm install
