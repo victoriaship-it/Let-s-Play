@@ -4,15 +4,15 @@ import { useState } from "react";
 import { Button, ButtonLink } from "@/components/Button";
 import { Scoreboard } from "@/components/Scoreboard";
 import { Actions, Screen } from "@/components/Screen";
-import { getStandings, type Standing } from "@/core/scoring/scoring";
+import { getStandings, lastChange, type Standing } from "@/core/scoring/scoring";
 import { useNight, useNightReady } from "@/core/session/store";
 
 export function LeaderboardScreen() {
   const ready = useNightReady();
   const players = useNight((s) => s.players);
   const events = useNight((s) => s.scoreEvents);
-  const undoLastScore = useNight((s) => s.undoLastScore);
   const [editing, setEditing] = useState(false);
+  const [undoing, setUndoing] = useState(false);
   const standings = getStandings(players, events);
 
   if (!ready) return <Screen title="Scores">{null}</Screen>;
@@ -42,18 +42,69 @@ export function LeaderboardScreen() {
         <Button variant="secondary" onClick={() => setEditing(!editing)}>
           {editing ? "Done" : "Correct a score"}
         </Button>
-        <Button variant="secondary" disabled={events.length === 0} onClick={undoLastScore}>
+        <Button
+          variant="secondary"
+          disabled={events.length === 0 || undoing}
+          onClick={() => setUndoing(true)}
+        >
           Undo last change
         </Button>
       </div>
-      <Actions>
-        <ButtonLink href="/games">Choose a game</ButtonLink>
-        <ButtonLink href="/awards" variant="secondary">
-          End the night
-        </ButtonLink>
-      </Actions>
-      <NewNight />
+      {undoing && events.length > 0 ? (
+        // The bottom buttons would cover the question on a phone.
+        <UndoLast onClose={() => setUndoing(false)} />
+      ) : (
+        <>
+          <Actions>
+            <ButtonLink href="/games">Choose a game</ButtonLink>
+            <ButtonLink href="/awards" variant="secondary">
+              End the night
+            </ButtonLink>
+          </Actions>
+          <NewNight />
+        </>
+      )}
     </Screen>
+  );
+}
+
+/** Says exactly what will be taken back, because it can't be put back afterwards. */
+function UndoLast({ onClose }: { onClose: () => void }) {
+  const players = useNight((s) => s.players);
+  const events = useNight((s) => s.scoreEvents);
+  const undoLastScore = useNight((s) => s.undoLastScore);
+  return (
+    <section
+      role="alertdialog"
+      aria-labelledby="undo-title"
+      className="grid max-w-xl gap-3 rounded-3xl bg-accent p-5"
+    >
+      <h2 id="undo-title" className="text-xl font-black">
+        Take this back?
+      </h2>
+      <ul className="grid gap-1" aria-label="Points to take back">
+        {lastChange(events).map(({ playerId, points, reasons }) => (
+          <li key={playerId} className="break-words">
+            <span className="font-bold">
+              {players.find((p) => p.id === playerId)?.name ?? "Someone"} {points > 0 ? "+" : "−"}
+              {Math.abs(points)}
+            </span>{" "}
+            {reasons.join(", ")}
+          </li>
+        ))}
+      </ul>
+      <Button autoFocus variant="secondary" onClick={onClose}>
+        No, leave it
+      </Button>
+      <Button
+        onClick={() => {
+          undoLastScore();
+          onClose();
+        }}
+      >
+        Yes, take it back
+      </Button>
+    </section>
   );
 }
 

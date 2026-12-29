@@ -11,7 +11,7 @@ import { scoreExcuse, WORDS_PER_TURN } from "./rules";
 
 type Card = { offence: string; words: string[]; used: string[]; freed: boolean };
 
-function Turn({ phase, card, playerId, nameOf, talkMs, go, finish }: TurnProps<Card>) {
+function Turn({ phase, card, playerId, nameOf, talkMs, timerKey, go, finish }: TurnProps<Card>) {
   const accused = nameOf(playerId);
   const offence = <Big testId="offence">{card.offence}</Big>;
   const usedAll = card.used.length === card.words.length;
@@ -42,7 +42,7 @@ function Turn({ phase, card, playerId, nameOf, talkMs, go, finish }: TurnProps<C
   if (phase === "excuse") {
     return (
       <Screen title={`${accused} can explain`}>
-        <Timer label="Talk your way out of it" durationMs={talkMs} autoStart />
+        <Timer label="Talk your way out of it" durationMs={talkMs} autoStart saveAs={timerKey} />
         <ChoiceGroup legend="Tick each word when you hear it">
           {card.words.map((word) => (
             <Choice
@@ -105,6 +105,7 @@ const config: TurnGameConfig<Card> = {
   talkSeconds: [30, 45, 60, 90],
   defaultSeconds: 60,
   firstPhase: "charge",
+  decidePhase: "vote",
   skipPhases: ["charge"],
   deal: (draw, main) => ({
     offence: main().text,

@@ -4,10 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RoundControls } from "@/components/RoundControls";
 import { Screen } from "@/components/Screen";
+import { SomebodyLeft } from "@/components/SomebodyLeft";
 import { activePlayers } from "@/core/players/players";
 import { useNight, useNightReady } from "@/core/session/store";
 import { prompts } from "../content";
-import { createRound, type ImpostorRound, type ImpostorSettings } from "../rules";
+import { createRound, maxImpostorCount, type ImpostorRound, type ImpostorSettings } from "../rules";
 import { DealScreen } from "./DealScreen";
 import { CluesScreen, DiscussScreen, GuessScreen, ResultScreen, VoteScreen } from "./RoundScreens";
 import { SettingsScreen } from "./SettingsScreen";
@@ -34,8 +35,11 @@ export function PlayScreen() {
   const update = (state: ImpostorRound) =>
     setCurrentGame({ gameId: "impostor", phase: state.phase, state });
 
-  const deal = (settings: ImpostorSettings) => {
+  const deal = (chosen: ImpostorSettings) => {
     const playerIds = activePlayers(allPlayers).map((p) => p.id);
+    // People may have left since the settings were chosen.
+    const impostorCount = Math.min(chosen.impostorCount, maxImpostorCount(playerIds.length));
+    const settings = { ...chosen, impostorCount };
     const prompt = drawPrompt("impostor", prompts, settings);
     if (!prompt) return;
     update(createRound(playerIds, { word: prompt.text, category: prompt.category }, settings));
@@ -71,6 +75,19 @@ export function PlayScreen() {
           router.push(href);
         }}
       />
+    );
+  }
+
+  const leavers = round.playerIds.filter((id) => !allPlayers.some((p) => p.id === id && p.active));
+  if (leavers.length > 0 && round.phase !== "guess") {
+    return (
+      <SomebodyLeft
+        names={leavers.map(props.nameOf)}
+        action="Deal again"
+        onAction={() => deal(round.settings)}
+      >
+        They may have been the impostor, so everybody needs a new role and a new word.
+      </SomebodyLeft>
     );
   }
 

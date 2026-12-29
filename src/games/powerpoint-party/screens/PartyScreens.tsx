@@ -69,7 +69,12 @@ export function PrepareScreen({ config, round, update }: PartyProps) {
     <Screen title="Get ready">
       <p className="font-display text-2xl text-balance">{round.topic}</p>
       <p className="text-lg">{config.prepareHint}</p>
-      <Timer label="Time to prepare" durationMs={round.settings.prepareMs} autoStart />
+      <Timer
+        label="Time to prepare"
+        durationMs={round.settings.prepareMs}
+        autoStart
+        saveAs={`${config.id}:prepare-${round.actIndex}`}
+      />
       <Actions>
         <Button onClick={() => update({ ...round, phase: "present", slideIndex: 0 })}>
           Start presenting

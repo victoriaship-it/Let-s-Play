@@ -13,6 +13,7 @@ export function PresentScreen({ config, round, update }: PartyProps) {
   const finish = (timeUp: boolean) => update({ ...round, phase: "applause", timeUp });
   const { remainingMs, running, start, pause } = useTimer(round.settings.presentMs, {
     autoStart: true,
+    saveAs: `${config.id}:present-${round.actIndex}`,
     onFinish: () => finish(true),
   });
 

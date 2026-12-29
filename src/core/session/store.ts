@@ -12,8 +12,8 @@ import {
   type NameProblem,
 } from "../players/players";
 import { correctScore, createScoreEvents, undoLast, type Award } from "../scoring/scoring";
-import type { GameId, NightSession, Prompt } from "../types";
-import { createSession, migrateSession, SESSION_VERSION, STORAGE_KEY } from "./session";
+import type { GameId, NightSession, Prompt, SavedTimer } from "../types";
+import { createSession, migrateSession, SESSION_VERSION, STORAGE_KEY, switchGame } from "./session";
 import { createSafeStorage } from "./storage";
 
 type NightStore = NightSession & {
@@ -27,6 +27,9 @@ type NightStore = NightSession & {
   drawPrompt: (gameId: GameId, prompts: readonly Prompt[], filter?: PromptFilter) => Prompt | null;
   setCustomPrompts: (gameId: GameId, prompts: string[]) => void;
   setCurrentGame: (game: NightSession["currentGame"]) => void;
+  /** Goes back to an unfinished round of this game, if there is one. */
+  resumeGame: (gameId: GameId) => void;
+  saveTimer: (timer: SavedTimer) => void;
   startNewNight: (keepPlayers: boolean) => void;
 };
 
@@ -66,7 +69,23 @@ export const useNight = create<NightStore>()(
       },
       setCustomPrompts: (gameId, prompts) =>
         set((s) => ({ customPrompts: { ...s.customPrompts, [gameId]: prompts } })),
-      setCurrentGame: (currentGame) => set({ currentGame }),
+      setCurrentGame: (game) =>
+        set((s) => {
+          if (!game) return { currentGame: null };
+          if (s.currentGame?.gameId !== game.gameId) return switchGame(s, game);
+          return { currentGame: { ...game, timer: s.currentGame.timer } };
+        }),
+      resumeGame: (gameId) =>
+        set((s) => {
+          const paused = s.pausedGames[gameId];
+          return paused && s.currentGame?.gameId !== gameId ? switchGame(s, paused) : s;
+        }),
+      saveTimer: (timer) =>
+        set((s) =>
+          s.currentGame && timer.key.startsWith(`${s.currentGame.gameId}:`)
+            ? { currentGame: { ...s.currentGame, timer } }
+            : s,
+        ),
 
       startNewNight: (keepPlayers) =>
         set((s) => ({
@@ -93,6 +112,7 @@ export const useNight = create<NightStore>()(
         usedPromptIds,
         customPrompts,
         currentGame,
+        pausedGames,
       }): NightSession => ({
         version,
         players,
@@ -100,6 +120,7 @@ export const useNight = create<NightStore>()(
         usedPromptIds,
         customPrompts,
         currentGame,
+        pausedGames,
       }),
       // Loaded by NightProvider after the first render, so server and browser markup match.
       skipHydration: true,

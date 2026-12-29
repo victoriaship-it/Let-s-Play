@@ -27,3 +27,23 @@ export function movePlayer(teams: readonly Team[], playerId: string, toTeamId: s
     return { ...team, playerIds: team.id === toTeamId ? [...others, playerId] : others };
   });
 }
+
+/** Teams in the middle of a game: people who left are out, and new people join the smallest team. */
+export function teamsNow(teams: readonly Team[], activeIds: readonly string[]): Team[] {
+  const now = teams.map((team) => ({
+    ...team,
+    playerIds: team.playerIds.filter((id) => activeIds.includes(id)),
+  }));
+  const bySize = () => [...now].sort((a, b) => a.playerIds.length - b.playerIds.length);
+  const placed = new Set(now.flatMap((team) => team.playerIds));
+  for (const id of activeIds) if (!placed.has(id)) bySize()[0]!.playerIds.push(id);
+
+  // A team that lost everybody gets somebody from the biggest one.
+  for (const team of now) {
+    const biggest = bySize().at(-1)!;
+    if (team.playerIds.length === 0 && biggest.playerIds.length > 1) {
+      team.playerIds.push(biggest.playerIds.pop()!);
+    }
+  }
+  return now;
+}

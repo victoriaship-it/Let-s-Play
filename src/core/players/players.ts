@@ -38,8 +38,7 @@ export function checkName(
 type Result = { players: Player[]; problem: NameProblem | null };
 
 export function addPlayer(players: Player[], name: string): Result {
-  const problem =
-    activePlayers(players).length >= MAX_PLAYERS ? "full" : checkName(name, players);
+  const problem = activePlayers(players).length >= MAX_PLAYERS ? "full" : checkName(name, players);
   if (problem) return { players, problem };
 
   // Someone who left and came back keeps their score.
@@ -69,12 +68,17 @@ export function renamePlayer(players: Player[], id: string, name: string): Resul
 export const removePlayer = (players: Player[], id: string): Player[] =>
   players.map((p) => (p.id === id ? { ...p, active: false } : p));
 
-/** Tops the list up to `total` active players with the lowest free "Player N" names. */
+/**
+ * Tops the list up to `total` active players with the lowest free "Player N" names. The name of
+ * somebody who left is not free, because whoever got it would also get their points.
+ */
 export function addNumberedPlayers(players: Player[], total: number): Player[] {
   const target = Math.min(total, MAX_PLAYERS);
   let result = players;
   for (let n = 1; activePlayers(result).length < target; n++) {
-    result = addPlayer(result, `Player ${n}`).players;
+    const name = `Player ${n}`;
+    if (result.some((p) => !p.active && sameName(p.name, name))) continue;
+    result = addPlayer(result, name).players;
   }
   return result;
 }

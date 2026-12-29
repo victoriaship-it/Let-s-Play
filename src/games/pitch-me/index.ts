@@ -17,7 +17,7 @@ export const definition: GameDefinition = {
 export const rules = [
   "The buyer secretly sees the one thing that will make them buy.",
   "The seller gets a useless product and one minute to sell it.",
-  "The buyer says yes or no, and the secret comes out.",
+  "The secret comes out, and the room decides if the seller found it.",
   "Finding the secret is worth 3 points. Pure charm is worth 2.",
 ] as const;
 

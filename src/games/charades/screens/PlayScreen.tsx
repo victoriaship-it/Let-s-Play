@@ -12,6 +12,7 @@ import { SecretReveal } from "@/components/SecretReveal";
 import { activePlayers } from "@/core/players/players";
 import { useNight, useNightReady } from "@/core/session/store";
 import { playTimeUp, prepareSound } from "@/core/sound";
+import { teamsNow } from "@/core/teams/teams";
 import { formatTime } from "@/core/timer/timer";
 import { useTimer } from "@/core/timer/useTimer";
 import { prompts } from "../content";
@@ -39,7 +40,17 @@ export function PlayScreen() {
 
   if (!ready) return <Screen title="Charades">{null}</Screen>;
 
-  const round = currentGame?.gameId === GAME ? (currentGame.state as CharadesRound | null) : null;
+  const saved = currentGame?.gameId === GAME ? (currentGame.state as CharadesRound | null) : null;
+  const round =
+    saved && saved.phase !== "result"
+      ? {
+          ...saved,
+          teams: teamsNow(
+            saved.teams,
+            activePlayers(allPlayers).map((p) => p.id),
+          ),
+        }
+      : saved;
   const update = (state: CharadesRound) =>
     setCurrentGame({ gameId: GAME, phase: state.phase, state });
 
@@ -56,6 +67,7 @@ export function PlayScreen() {
   const nameOf = (id: string) => allPlayers.find((p) => p.id === id)?.name ?? "Someone";
   const { team, actorId, number, isLast } = getTurn(round);
   const actor = nameOf(actorId);
+  const guessers = team.playerIds.filter((id) => id !== actorId).map(nameOf);
   const nextPrompt = () => drawPrompt(GAME, prompts, round.settings)?.text ?? "Anything you like";
   const leave = (href: string) => {
     setCurrentGame(null);
@@ -83,12 +95,10 @@ export function PlayScreen() {
       {round.phase === "ready" && (
         <Screen title={`Pass to ${actor}`}>
           <p className="text-lg">
-            {actor} is acting. Only {team.name} guesses:{" "}
-            {team.playerIds
-              .filter((id) => id !== actorId)
-              .map(nameOf)
-              .join(", ")}
-            .
+            {actor} is acting.{" "}
+            {guessers.length
+              ? `Only ${team.name} guesses: ${guessers.join(", ")}.`
+              : `${team.name} has nobody left to guess, so borrow one person from another team.`}
           </p>
           <p className="font-bold">
             Turn {number} of {round.settings.turnsPerTeam}
@@ -183,6 +193,7 @@ function TurnScreen({
 }) {
   const { remainingMs, running, start, pause, restart } = useTimer(round.settings.turnMs, {
     autoStart: true,
+    saveAs: `${GAME}:turn-${round.turn}`,
     onFinish: onTimeUp,
   });
   const correct = round.attempts.filter((a) => a.correct).length;
@@ -206,9 +217,15 @@ function TurnScreen({
           </Button>
         </div>
       </div>
-      <SecretReveal compact secretKey={`${round.attempts.length}`}>
-        <span className="break-words">{round.prompt}</span>
-      </SecretReveal>
+      {running ? (
+        <SecretReveal compact secretKey={`${round.attempts.length}`}>
+          <span className="break-words">{round.prompt}</span>
+        </SecretReveal>
+      ) : (
+        <p className="grid min-h-28 place-items-center rounded-2xl border-2 border-dashed border-line bg-paper p-3 text-center font-bold">
+          The clock is stopped, so the word is hidden.
+        </p>
+      )}
       <div className="sticky bottom-0 z-10 mt-auto grid grid-cols-[1fr_2fr] gap-3 bg-surface py-3">
         <Button
           variant="secondary"

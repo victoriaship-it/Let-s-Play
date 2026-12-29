@@ -88,10 +88,18 @@ export const createPartyRound = (settings: PartySettings, acts: string[][]): Par
   awards: [],
 });
 
-export function finishParty(
-  round: PartyRound,
-  winners: PartyRound["winners"],
-): PartyRound {
+/** Drops people who left before their turn came. Acts that have been on stay. */
+export const withoutLeavers = (round: PartyRound, activeIds: readonly string[]): PartyRound => {
+  const started = round.phase === "order" ? 0 : round.actIndex + 1;
+  return {
+    ...round,
+    acts: round.acts
+      .map((act, index) => (index < started ? act : act.filter((id) => activeIds.includes(id))))
+      .filter((act) => act.length > 0),
+  };
+};
+
+export function finishParty(round: PartyRound, winners: PartyRound["winners"]): PartyRound {
   const awards = VOTE_CATEGORIES.flatMap((category) =>
     scoreCategory(
       category,

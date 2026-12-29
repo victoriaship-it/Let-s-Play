@@ -33,14 +33,14 @@ async function readSecret(page: Page, secret: string) {
 
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
-test("Pitch Me If You Can: the reason stays hidden until the buyer decides", async ({ page }) => {
+test("Pitch Me If You Can: the reason stays hidden until the pitch is over", async ({ page }) => {
   await start(page, "pitch-me");
   await button(page, "Set the order").click();
   await button(page, /^Start with/).click();
 
   for (const [turn, choice] of [
-    /found my reason/,
-    /convinced me anyway/,
+    /found the reason/,
+    /would still buy it/,
     /carry your market/,
   ].entries()) {
     const { reason } = await card(page);
@@ -64,7 +64,10 @@ test("Pitch Me If You Can: the reason stays hidden until the buyer decides", asy
     await expect(page.getByTestId("product-photo")).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("timer")).toBeVisible();
     await button(page, "The pitch is over").click();
-    await expect(page.getByText(reason)).toHaveCount(0);
+    await expect(page.getByTestId("reason")).toHaveText(reason);
+    // A wrong tap can be put right, and only the last answer counts.
+    await button(page, /found the reason/).click();
+    await button(page, "Change the result").click();
     await button(page, choice).click();
     await expect(page.getByTestId("reason")).toHaveText(reason);
     expect(await fits(page)).toBeLessThanOrEqual(0);

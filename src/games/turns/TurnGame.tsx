@@ -16,7 +16,14 @@ import type { Award } from "@/core/scoring/scoring";
 import { useNight, useNightReady } from "@/core/session/store";
 import type { GameId, Player, Prompt } from "@/core/types";
 import { suggestPresenters } from "../powerpoint-party/rules";
-import { createTurnRound, endTurn, type TurnRound, type TurnSettings } from "./rules";
+import {
+  createTurnRound,
+  endTurn,
+  reopenTurn,
+  withoutLeavers,
+  type TurnRound,
+  type TurnSettings,
+} from "./rules";
 
 export type Draw = (prompts: readonly Prompt[], filter?: PromptFilter) => Prompt;
 
@@ -28,6 +35,8 @@ export type TurnProps<Card> = {
   playerIds: string[];
   nameOf: (playerId: string) => string;
   talkMs: number;
+  /** For the timer of this turn. */
+  timerKey: string;
   go: (phase: string, card?: Card) => void;
   /** Ends the turn and moves to the "reveal" phase. */
   finish: (awards: Award[], card?: Card) => void;
@@ -48,6 +57,8 @@ export type TurnGameConfig<Card> = {
   talkSeconds: readonly number[];
   defaultSeconds: number;
   firstPhase: string;
+  /** Where the result of a turn is chosen. "Change the result" goes back here. */
+  decidePhase: string;
   /** Prompts can be swapped with "Skip" during these phases. */
   skipPhases: readonly string[];
   deal: (draw: Draw, main: () => Prompt, playerId: string, playerIds: string[]) => Card;
@@ -68,12 +79,14 @@ export function TurnGame<Card>({ config }: { config: TurnGameConfig<Card> }) {
 
   if (!ready) return <Screen title={name}>{null}</Screen>;
 
-  const round = currentGame?.gameId === id ? (currentGame.state as TurnRound<Card> | null) : null;
   const update = (state: TurnRound<Card>) =>
     setCurrentGame({ gameId: id, phase: state.phase, state });
   const players = activePlayers(allPlayers);
+  const playerIds = players.map((p) => p.id);
+  const saved = currentGame?.gameId === id ? (currentGame.state as TurnRound<Card> | null) : null;
+  const round = saved && withoutLeavers(saved, playerIds);
 
-  if (!round) {
+  if (!round || round.order.length === 0) {
     return (
       <Settings
         config={config}
@@ -84,7 +97,6 @@ export function TurnGame<Card>({ config }: { config: TurnGameConfig<Card> }) {
     );
   }
 
-  const playerIds = players.map((p) => p.id);
   const nameOf = (playerId: string) => allPlayers.find((p) => p.id === playerId)?.name ?? "Someone";
   const leave = (href: string) => {
     setCurrentGame(null);
@@ -180,6 +192,7 @@ export function TurnGame<Card>({ config }: { config: TurnGameConfig<Card> }) {
         playerIds={playerIds}
         nameOf={nameOf}
         talkMs={round.settings.talkMs}
+        timerKey={`${id}:turn-${round.turn}`}
         go={(phase, card = round.card!) => update({ ...round, phase, card })}
         finish={(awards, card = round.card!) => update(endTurn({ ...round, card }, awards))}
       />
@@ -197,6 +210,12 @@ export function TurnGame<Card>({ config }: { config: TurnGameConfig<Card> }) {
               }}
             >
               {nextId ? `Next up: ${nameOf(nextId)}` : "Finish the round"}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => update(reopenTurn(round, config.decidePhase))}
+            >
+              Change the result
             </Button>
           </Actions>
         </div>

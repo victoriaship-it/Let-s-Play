@@ -40,6 +40,29 @@ export const endTurn = <Card>(round: TurnRound<Card>, won: Award[]): TurnRound<C
     ? round
     : { ...round, phase: "reveal", turnAwards: won, awards: [...round.awards, ...won] };
 
+/** Takes back the points of a turn, so a wrong tap can be put right. */
+export const reopenTurn = <Card>(round: TurnRound<Card>, phase: string): TurnRound<Card> =>
+  round.phase === "reveal"
+    ? {
+        ...round,
+        phase,
+        turnAwards: [],
+        awards: round.awards.slice(0, round.awards.length - round.turnAwards.length),
+      }
+    : round;
+
+/** Drops people who left before their turn came. Turns already taken stay. */
+export const withoutLeavers = <Card>(
+  round: TurnRound<Card>,
+  activeIds: readonly string[],
+): TurnRound<Card> => {
+  const started = round.phase === "order" ? 0 : round.turn + 1;
+  return {
+    ...round,
+    order: round.order.filter((id, index) => index < started || activeIds.includes(id)),
+  };
+};
+
 /** The next player after this one, going round the whole group. */
 export function playerAfter(playerIds: readonly string[], playerId: string, steps = 1): string {
   const at = playerIds.indexOf(playerId);

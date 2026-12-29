@@ -1,3 +1,5 @@
+import type { TimerState } from "./timer/timer";
+
 export type GameId =
   | "powerpoint-party"
   | "make-it-make-sense"
@@ -45,6 +47,11 @@ export type Prompt = {
   subject?: SensitiveSubject;
 };
 
+export type SavedGame = { gameId: GameId; phase: string; state: unknown; timer?: SavedTimer };
+
+/** `key` says which turn the time belongs to. `resume` is true if it was running when they left. */
+export type SavedTimer = { key: string; timer: TimerState; resume: boolean };
+
 export type NightSession = {
   version: number;
   players: Player[];
@@ -52,7 +59,9 @@ export type NightSession = {
   usedPromptIds: Record<GameId, string[]>;
   customPrompts: Record<GameId, string[]>;
   /** `state` must never hold anything that would show a secret straight after a refresh. */
-  currentGame: { gameId: GameId; phase: string; state: unknown } | null;
+  currentGame: SavedGame | null;
+  /** Unfinished rounds of other games. Opening one of those games carries on from there. */
+  pausedGames: Partial<Record<GameId, SavedGame>>;
 };
 
 export type GameDefinition = {

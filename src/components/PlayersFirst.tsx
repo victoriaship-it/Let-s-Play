@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { activePlayers } from "@/core/players/players";
 import { useNight, useNightReady } from "@/core/session/store";
 import type { GameId } from "@/core/types";
@@ -25,10 +25,33 @@ export function PlayersFirst(props: Props) {
 function Gate({ game, minPlayers, notice, children }: Props) {
   const count = activePlayers(useNight((s) => s.players)).length;
   const inRound = useNight((s) => s.currentGame?.gameId === game && s.currentGame.state !== null);
+  const over = useNight((s) => s.currentGame?.phase === "result");
+  const setCurrentGame = useNight((s) => s.setCurrentGame);
+  const resumeGame = useNight((s) => s.resumeGame);
+  const paused = useNight(
+    (s) => s.currentGame?.gameId !== game && s.pausedGames[game] !== undefined,
+  );
+  useEffect(() => {
+    if (paused) resumeGame(game);
+  }, [paused, resumeGame, game]);
   const [choosing, setChoosing] = useState(count < minPlayers);
   const missing = missingPlayers(count, minPlayers);
 
-  if (inRound) return children;
+  if (paused) return null;
+  if (inRound && (over || !missing)) return children;
+  if (inRound) {
+    return (
+      <Screen title="Not enough players">
+        <p className="text-lg">{missing} Your round is saved and will carry on after that.</p>
+        <PlayersForm minPlayers={minPlayers} />
+        <Actions>
+          <Button variant="secondary" onClick={() => setCurrentGame(null)}>
+            End this round
+          </Button>
+        </Actions>
+      </Screen>
+    );
+  }
   if (choosing || missing) {
     return (
       <Screen title="Who is playing?">

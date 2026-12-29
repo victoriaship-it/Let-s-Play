@@ -32,7 +32,11 @@ export function DiscussScreen({ round, update }: RoundProps) {
   const many = round.impostorIds.length > 1;
   return (
     <Screen title={many ? "Who are the impostors?" : "Who is the impostor?"}>
-      <Timer label="Argue it out" durationMs={round.settings.discussionMs} />
+      <Timer
+        label="Argue it out"
+        durationMs={round.settings.discussionMs}
+        saveAs={`impostor:${round.secret.word}`}
+      />
       <Actions>
         <Button onClick={() => update({ ...round, phase: "vote" })}>Time to vote</Button>
       </Actions>

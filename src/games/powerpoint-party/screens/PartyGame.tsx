@@ -12,6 +12,7 @@ import {
   createPartyRound,
   makeActs,
   pickSlideTypes,
+  withoutLeavers,
   type PartyRound,
   type PartySettings,
 } from "../rules";
@@ -63,11 +64,16 @@ export function PartyGame({ config }: { config: PartyConfig }) {
 
   if (!ready) return <Screen title={name}>{null}</Screen>;
 
-  const round = currentGame?.gameId === GAME ? (currentGame.state as PartyRound | null) : null;
-  const update = (state: PartyRound) =>
-    setCurrentGame({ gameId: GAME, phase: state.phase, state });
+  const saved = currentGame?.gameId === GAME ? (currentGame.state as PartyRound | null) : null;
+  const round =
+    saved &&
+    withoutLeavers(
+      saved,
+      activePlayers(allPlayers).map((p) => p.id),
+    );
+  const update = (state: PartyRound) => setCurrentGame({ gameId: GAME, phase: state.phase, state });
 
-  if (!round) {
+  if (!round || round.acts.length === 0) {
     return (
       <SettingsScreen
         config={config}
@@ -154,9 +160,12 @@ export function PartyGame({ config }: { config: PartyConfig }) {
           round.phase === "topic" || round.phase === "prepare"
             ? {
                 label: "Skip this topic",
-                question: "Is this topic wrong for the group? Get a different one.",
-                confirm: "Yes, new topic",
-                onSkip: () => update({ ...round, phase: "topic", ...drawTopic() }),
+                // Always allowed, but after the swap the room has to agree. The clock does not restart.
+                question: round.swapped
+                  ? "The swap is used. Does everybody agree that this topic is wrong for the group?"
+                  : "Is this topic wrong for the group? Get a different one. This uses the swap.",
+                confirm: round.swapped ? "Yes, we all agree" : "Yes, new topic",
+                onSkip: () => update({ ...round, phase: "topic", swapped: true, ...drawTopic() }),
               }
             : undefined
         }

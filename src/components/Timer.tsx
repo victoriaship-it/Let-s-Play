@@ -10,15 +10,19 @@ export function Timer({
   label,
   onFinish,
   autoStart,
+  saveAs,
 }: {
   durationMs: number;
   label: string;
   onFinish?: () => void;
   autoStart?: boolean;
+  /** See useTimer. */
+  saveAs?: string;
 }) {
   const { remainingMs, running, finished, start, pause, restart } = useTimer(durationMs, {
     onFinish,
     autoStart,
+    saveAs,
   });
   return (
     <section

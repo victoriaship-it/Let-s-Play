@@ -8,6 +8,7 @@ import { RoundControls } from "@/components/RoundControls";
 import { RoundEnd } from "@/components/RoundEnd";
 import { RoundPoints } from "@/components/RoundPoints";
 import { Actions, Screen } from "@/components/Screen";
+import { SomebodyLeft } from "@/components/SomebodyLeft";
 import { Timer } from "@/components/Timer";
 import { customToPrompts } from "@/core/content/prompts";
 import { activePlayers } from "@/core/players/players";
@@ -17,6 +18,7 @@ import {
   createDebate,
   finishDebate,
   getSpeeches,
+  maxSideSize,
   type DebateRound,
   type DebateSettings,
   type Side,
@@ -72,6 +74,15 @@ export function PlayScreen() {
     awardPoints(finished.awards, GAME);
   };
 
+  const newSides = () => {
+    // People may have left since the settings were chosen.
+    const sideSize = Math.min(round.settings.sideSize, maxSideSize(playerIds.length));
+    update(createDebate({ ...round.settings, sideSize }, round.topic, playerIds));
+  };
+  const leavers = [...round.sides.for, ...round.sides.against].filter(
+    (id) => !playerIds.includes(id),
+  );
+
   const topic = <Big testId="topic">{round.topic}</Big>;
   const sides = (
     <dl className="grid grid-cols-2 gap-3">
@@ -100,6 +111,20 @@ export function PlayScreen() {
     );
   }
 
+  if (leavers.length > 0 && round.phase !== "vote") {
+    return (
+      <SomebodyLeft
+        names={leavers.map(nameOf)}
+        action="Pick new people and sides"
+        onAction={newSides}
+      >
+        They were debating, so this topic needs new people.
+      </SomebodyLeft>
+    );
+  }
+
+  // New people or a new topic always get a fresh clock.
+  const clock = `${GAME}:${round.sides.for.join()}:${round.topic}`;
   const speeches = getSpeeches(round.settings);
   const speech = speeches[round.speechIndex]!;
   const nextSpeech = speeches[round.speechIndex + 1];
@@ -113,10 +138,7 @@ export function PlayScreen() {
           <p className="text-lg">You don&apos;t have to believe it. You only have to win.</p>
           <Actions>
             <Button onClick={() => update({ ...round, phase: "prepare" })}>Start preparing</Button>
-            <Button
-              variant="secondary"
-              onClick={() => update(createDebate(round.settings, round.topic, playerIds))}
-            >
+            <Button variant="secondary" onClick={newSides}>
               Pick new people and sides
             </Button>
           </Actions>
@@ -125,7 +147,12 @@ export function PlayScreen() {
       {round.phase === "prepare" && (
         <Screen title="Prepare your points">
           {topic}
-          <Timer label="Time to prepare" durationMs={round.settings.prepareMs} autoStart />
+          <Timer
+            label="Time to prepare"
+            durationMs={round.settings.prepareMs}
+            autoStart
+            saveAs={`${clock}:prepare`}
+          />
           {sides}
           <Actions>
             <Button
@@ -143,6 +170,7 @@ export function PlayScreen() {
             key={round.speechIndex}
             label={speech.kind === "opening" ? "Make your case" : "Reply to what they said"}
             durationMs={speech.ms}
+            saveAs={`${clock}:speech-${round.speechIndex}`}
           />
           {topic}
           <Actions>

@@ -73,6 +73,9 @@ test("scores can be corrected, undone, kept through a refresh and cleared", asyn
   await page.getByRole("button", { name: "Give 1 to Bayo" }).click();
   await page.getByRole("button", { name: "Give 1 to Bayo" }).click();
   await page.getByRole("button", { name: "Undo last change" }).click();
+  await expect(page.getByRole("list", { name: "Points to take back" })).toContainText("Bayo +1");
+  await expect(page.getByRole("button", { name: "Yes, take it back" })).toBeInViewport({ ratio: 1 });
+  await page.getByRole("button", { name: "Yes, take it back" }).click();
   await page.reload();
 
   const first = page.getByRole("list", { name: "Ranking" }).getByRole("listitem").first();

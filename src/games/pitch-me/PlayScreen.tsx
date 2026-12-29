@@ -33,7 +33,7 @@ function Product({ name, large = false }: { name: string; large?: boolean }) {
   );
 }
 
-function Turn({ phase, card, playerId, nameOf, talkMs, go, finish }: TurnProps<Card>) {
+function Turn({ phase, card, playerId, nameOf, talkMs, timerKey, go, finish }: TurnProps<Card>) {
   const seller = nameOf(playerId);
   const buyer = nameOf(card.buyerId);
 
@@ -69,7 +69,7 @@ function Turn({ phase, card, playerId, nameOf, talkMs, go, finish }: TurnProps<C
   if (phase === "pitch") {
     return (
       <Screen title={`${seller} is selling`}>
-        <Timer label={`Convince ${buyer}`} durationMs={talkMs} autoStart />
+        <Timer label={`Convince ${buyer}`} durationMs={talkMs} autoStart saveAs={timerKey} />
         <Product name={card.product} />
         <Actions>
           <Button onClick={() => go("decide")}>The pitch is over</Button>
@@ -79,9 +79,12 @@ function Turn({ phase, card, playerId, nameOf, talkMs, go, finish }: TurnProps<C
   }
   if (phase === "decide") {
     return (
-      <Screen title={`${buyer}, are you buying?`}>
-        <Product name={card.product} />
-        <p className="text-lg">Be honest. We will all see your secret reason next.</p>
+      <Screen title={`Did ${seller} find the secret?`}>
+        <p className="font-bold">{buyer} was only going to buy if</p>
+        <Big testId="reason">{card.reason}</Big>
+        <p className="text-lg">
+          Everybody except {seller}, raise your hand. The answer with the most hands wins.
+        </p>
         {(["secret", "charm", "none"] as const).map((sale) => (
           <Button
             key={sale}
@@ -114,6 +117,7 @@ const config: TurnGameConfig<Card> = {
   talkSeconds: [45, 60, 90],
   defaultSeconds: 60,
   firstPhase: "buyer",
+  decidePhase: "decide",
   skipPhases: ["product"],
   deal: (draw, main, playerId, playerIds) => ({
     product: main().text,

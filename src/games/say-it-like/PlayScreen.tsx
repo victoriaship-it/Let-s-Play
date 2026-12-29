@@ -13,7 +13,17 @@ type Card = { character: string; sentence: string; options: string[]; guesserId:
 
 const everybody = prompts.map((prompt) => prompt.text);
 
-function Turn({ phase, card, playerId, playerIds, nameOf, talkMs, go, finish }: TurnProps<Card>) {
+function Turn({
+  phase,
+  card,
+  playerId,
+  playerIds,
+  nameOf,
+  talkMs,
+  timerKey,
+  go,
+  finish,
+}: TurnProps<Card>) {
   const reader = nameOf(playerId);
   const options = (
     <ul aria-label="Who it could be" className="grid gap-2 sm:grid-cols-2">
@@ -46,7 +56,12 @@ function Turn({ phase, card, playerId, playerIds, nameOf, talkMs, go, finish }: 
         <Big testId="sentence">{card.sentence}</Big>
         <p className="font-bold">Everybody else, shout who {reader} is:</p>
         {options}
-        <Timer label="Say only this sentence, as often as you like" durationMs={talkMs} autoStart />
+        <Timer
+          label="Say only this sentence, as often as you like"
+          durationMs={talkMs}
+          autoStart
+          saveAs={timerKey}
+        />
         <Actions>
           <Button onClick={() => go("guess")}>Somebody got it, or time is up</Button>
         </Actions>
@@ -94,6 +109,7 @@ const config: TurnGameConfig<Card> = {
   talkSeconds: [30, 45, 60],
   defaultSeconds: 45,
   firstPhase: "secret",
+  decidePhase: "guess",
   skipPhases: ["secret"],
   deal: (draw, main) => {
     const character = main().text;

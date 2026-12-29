@@ -36,6 +36,16 @@ export function undoLast(events: readonly ScoreEvent[]): ScoreEvent[] {
   return last ? events.filter((e) => e.batchId !== last.batchId) : [];
 }
 
+/** What undoLast would take back: one line for each person, with everything they got. */
+export function lastChange(events: readonly ScoreEvent[]) {
+  const last = events.at(-1);
+  const batch = events.filter((e) => e.batchId === last?.batchId);
+  return [...new Set(batch.map((e) => e.playerId))].map((playerId) => {
+    const mine = batch.filter((e) => e.playerId === playerId);
+    return { playerId, points: totalFor(mine, playerId), reasons: mine.map((e) => e.reason) };
+  });
+}
+
 export type Standing = { player: Player; points: number; rank: number };
 
 /** Tied players share a rank: 1, 1, 3. Players who left stay listed if they scored. */

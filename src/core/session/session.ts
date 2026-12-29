@@ -1,4 +1,4 @@
-import type { GameId, NightSession } from "../types";
+import type { GameId, NightSession, SavedGame } from "../types";
 
 export const SESSION_VERSION = 1;
 export const STORAGE_KEY = "lets-play:night";
@@ -21,6 +21,7 @@ export const createSession = (): NightSession => ({
   usedPromptIds: emptyByGame(),
   customPrompts: emptyByGame(),
   currentGame: null,
+  pausedGames: {},
 });
 
 /** Fills gaps in saved data. Add a step here whenever SESSION_VERSION goes up. */
@@ -35,5 +36,18 @@ export function migrateSession(saved: unknown): NightSession {
     usedPromptIds: { ...fresh.usedPromptIds, ...old.usedPromptIds },
     customPrompts: { ...fresh.customPrompts, ...old.customPrompts },
     currentGame: old.currentGame ?? null,
+    pausedGames: old.pausedGames ?? {},
   };
+}
+
+/** Moves on to another game. The one on screen is kept if it is not finished. */
+export function switchGame(
+  { currentGame, pausedGames }: Pick<NightSession, "currentGame" | "pausedGames">,
+  next: SavedGame,
+): Pick<NightSession, "currentGame" | "pausedGames"> {
+  const paused = { ...pausedGames };
+  const unfinished = currentGame && currentGame.state !== null && currentGame.phase !== "result";
+  if (unfinished) paused[currentGame.gameId] = currentGame;
+  delete paused[next.gameId];
+  return { currentGame: next, pausedGames: paused };
 }
