@@ -11,7 +11,7 @@ import { Actions, Screen } from "@/components/Screen";
 import { SecretReveal } from "@/components/SecretReveal";
 import { activePlayers } from "@/core/players/players";
 import { useNight, useNightReady } from "@/core/session/store";
-import { playTimeUp, prepareSound } from "@/core/sound";
+import { playTimeUp } from "@/core/sound";
 import { teamsNow } from "@/core/teams/teams";
 import { formatTime } from "@/core/timer/timer";
 import { useTimer } from "@/core/timer/useTimer";
@@ -107,7 +107,6 @@ export function PlayScreen() {
           <Actions>
             <Button
               onClick={() => {
-                if (round.settings.sound) prepareSound();
                 update({ ...round, phase: "play", prompt: nextPrompt() });
               }}
             >

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { GameId } from "@/core/types";
 import { BackToGames } from "./BackToGames";
+import { GameDevice } from "./GameDevice";
 import { DRAWINGS, FIELD } from "./art/GameArt";
 import { StageContext } from "./Screen";
 
@@ -33,6 +34,7 @@ export function Stage({
       data-game={game}
       className="flex flex-1 flex-col lg:mx-auto lg:grid lg:w-full lg:max-w-[2100px] lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-6 lg:px-20 lg:pt-4 lg:pb-8 xl:px-[150px]"
     >
+      <GameDevice />
       <div className={`${FIELD[game]} flex items-start gap-3 px-4 py-1 sm:px-10 lg:hidden`}>
         <BackToGames />
         <details className="min-w-0 flex-1">

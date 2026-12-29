@@ -1,26 +1,25 @@
 "use client";
 
+import { playTimeUp } from "@/core/sound";
 import { formatTime } from "@/core/timer/timer";
 import { useTimer } from "@/core/timer/useTimer";
 import { Button } from "./Button";
 
-/** Give it a `key` that changes each turn, so a new turn starts with a fresh timer. */
+/** Buzzes when the time is up. Give it a `key` that changes each turn, so a new turn starts with a fresh timer. */
 export function Timer({
   durationMs,
   label,
-  onFinish,
   autoStart,
   saveAs,
 }: {
   durationMs: number;
   label: string;
-  onFinish?: () => void;
   autoStart?: boolean;
   /** See useTimer. */
   saveAs?: string;
 }) {
   const { remainingMs, running, finished, start, pause, restart } = useTimer(durationMs, {
-    onFinish,
+    onFinish: playTimeUp,
     autoStart,
     saveAs,
   });

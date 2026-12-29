@@ -1,6 +1,6 @@
 let context: AudioContext | undefined;
 
-/** Phones only allow sound after a tap, so call this from the button that starts a turn. */
+/** Phones only allow sound after a tap, so call this from a tap. */
 export function prepareSound() {
   try {
     context ??= new AudioContext();

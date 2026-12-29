@@ -21,6 +21,8 @@ export const metadata: Metadata = {
     template: "%s | Let's Play",
   },
   description: "Free party games with Nigerian humour. One phone or laptop, no accounts.",
+  // The picture for shared links is opengraph-image.png, next to this file.
+  openGraph: { type: "website", siteName: "Let's Play", locale: "en_NG" },
 };
 
 export const viewport: Viewport = { themeColor: "#f0e9ff" };

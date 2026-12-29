@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/Button";
+import { playTimeUp } from "@/core/sound";
 import { formatTime } from "@/core/timer/timer";
 import { useTimer } from "@/core/timer/useTimer";
 import type { PartyProps } from "./PartyGame";
@@ -14,7 +15,10 @@ export function PresentScreen({ config, round, update }: PartyProps) {
   const { remainingMs, running, start, pause } = useTimer(round.settings.presentMs, {
     autoStart: true,
     saveAs: `${config.id}:present-${round.actIndex}`,
-    onFinish: () => finish(true),
+    onFinish: () => {
+      playTimeUp();
+      finish(true);
+    },
   });
 
   const last = round.slideIds.length - 1;
