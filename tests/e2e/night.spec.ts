@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 const START_TEXT: Record<string, string> = {
   Impostor: "Deal the roles",
   "PowerPoint Party": "Set the order",
+  "Debate Arena": "Pick a topic and sides",
+  Charades: "Start with these teams",
 };
 
 async function addNames(page: Page, ...names: string[]) {
@@ -38,7 +40,7 @@ test("from the start screen to every game, and names survive a refresh", async (
     await expect(page.getByText("Is this showing on a TV?")).toHaveCount(hasSecrets ? 1 : 0);
     await page.getByRole("main").getByRole("link", { name: /let's play$/i }).click();
     await expect(
-      page.getByText(START_TEXT[game] ?? "This game is still being built."),
+      page.getByText(START_TEXT[game]!),
     ).toBeVisible();
   }
 });
@@ -69,7 +71,7 @@ test("scores can be corrected, undone, kept through a refresh and cleared", asyn
 test("nothing spills off the side of the screen", async ({ page }) => {
   await page.goto("/players");
   await page.getByRole("button", { name: "Fill with numbers" }).click();
-  for (const path of ["/", "/players", "/games", "/games/impostor", "/leaderboard", "/awards"]) {
+  for (const path of ["/", "/players", "/games", "/games/impostor", "/games/impostor/play", "/games/powerpoint-party/play", "/games/debate-arena/play", "/games/charades/play", "/leaderboard", "/awards"]) {
     await page.goto(path);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -90,7 +92,7 @@ test("pages not opened before still work without internet", async ({ page, conte
   await page.getByRole("link", { name: "Choose Charades" }).click();
   await expect(page.getByText("Is this showing on a TV?")).toBeVisible();
   await page.goto("/games/debate-arena/play");
-  await expect(page.getByText("This game is still being built.")).toBeVisible();
+  await expect(page.getByText("Pick a topic and sides")).toBeVisible();
 });
 
 test("the page does not reload when the internet comes back", async ({ page, context }) => {

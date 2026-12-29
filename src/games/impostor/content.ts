@@ -1,7 +1,7 @@
-import type { Prompt, SensitiveSubject } from "@/core/types";
+import { definePrompts } from "@/core/content/definePrompts";
+import type { SensitiveSubject } from "@/core/types";
 
-type Level = NonNullable<Prompt["difficulty"]>;
-type Words = Record<Level, readonly string[]>;
+type Words = Record<"easy" | "medium" | "hard", readonly string[]>;
 
 /**
  * Secret words by category. A good word is one everybody in the room can give a clue about.
@@ -81,22 +81,4 @@ const subjects: Record<string, SensitiveSubject> = {
   Politician: "politics",
 };
 
-const slug = (text: string) =>
-  text
-    .normalize("NFD")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-");
-
-export const categories: readonly string[] = Object.keys(words);
-
-export const prompts: readonly Prompt[] = categories.flatMap((category) =>
-  (["easy", "medium", "hard"] as const).flatMap((difficulty) =>
-    words[category]![difficulty].map((text) => ({
-      id: `impostor:${slug(category)}:${slug(text)}`,
-      text,
-      category,
-      difficulty,
-      subject: subjects[text],
-    })),
-  ),
-);
+export const { categories, prompts } = definePrompts("impostor", words, (text) => subjects[text]);

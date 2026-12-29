@@ -10,26 +10,33 @@ import { Button } from "./Button";
  */
 export function SecretReveal({
   children,
+  secretKey = "",
+  compact = false,
   onSeen,
 }: {
   children: ReactNode;
+  /** Change this with the secret, so a new secret always starts hidden. */
+  secretKey?: string;
+  /** A shorter card, for screens that need room for other buttons. */
+  compact?: boolean;
   /** Called each time the secret is hidden after being shown. */
   onSeen?: () => void;
 }) {
-  const [visible, setVisible] = useState(false);
+  const [shownKey, setShownKey] = useState<string | null>(null);
+  const visible = shownKey === secretKey;
   const [tapMode, setTapMode] = useState(false);
   const secretId = useId();
 
   const hide = () => {
     if (!visible) return;
-    setVisible(false);
+    setShownKey(null);
     onSeen?.();
   };
 
   useEffect(() => {
     if (!visible) return;
     const hideNow = () => {
-      setVisible(false);
+      setShownKey(null);
       onSeen?.();
     };
     window.addEventListener("blur", hideNow);
@@ -45,7 +52,7 @@ export function SecretReveal({
   const holdHandlers = {
     onPointerDown: (event: React.PointerEvent) => {
       if (event.button !== 0) return;
-      setVisible(true);
+      setShownKey(secretKey);
       try {
         // Keeps the hold alive if a long secret pushes the button away from the pointer.
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -59,7 +66,7 @@ export function SecretReveal({
     onKeyDown: (event: React.KeyboardEvent) => {
       if (event.key !== " ") return;
       event.preventDefault();
-      if (!event.repeat) setVisible(true);
+      if (!event.repeat) setShownKey(secretKey);
     },
     onKeyUp: (event: React.KeyboardEvent) => {
       if (event.key === " ") hide();
@@ -67,17 +74,17 @@ export function SecretReveal({
     onBlur: hide,
   };
   const tapHandlers = {
-    onClick: () => (visible ? hide() : setVisible(true)),
+    onClick: () => (visible ? hide() : setShownKey(secretKey)),
     "aria-pressed": visible,
   };
 
   return (
-    <div className="grid gap-4">
+    <div className={`grid ${compact ? "gap-2" : "gap-4"}`}>
       <div
         id={secretId}
         aria-live="polite"
         data-testid="secret"
-        className="grid min-h-64 place-items-center rounded-3xl border-2 border-dashed border-ink bg-surface p-6 text-center text-3xl font-black"
+        className={`grid place-items-center rounded-3xl border-2 border-dashed border-ink bg-surface text-center text-3xl font-black ${compact ? "min-h-28 p-3" : "min-h-64 p-6"}`}
       >
         {visible ? children : <span className="text-lg font-bold">Hidden. Cover your screen.</span>}
       </div>
@@ -96,7 +103,7 @@ export function SecretReveal({
           className="size-5"
           checked={tapMode}
           onChange={(event) => {
-            setVisible(false);
+            setShownKey(null);
             setTapMode(event.target.checked);
           }}
         />

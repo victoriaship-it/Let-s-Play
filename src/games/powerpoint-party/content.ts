@@ -1,4 +1,5 @@
-import type { Prompt, SensitiveSubject } from "@/core/types";
+import { definePrompts } from "@/core/content/definePrompts";
+import type { SensitiveSubject } from "@/core/types";
 
 const topics: Record<string, readonly string[]> = {
   Friendship: [
@@ -135,20 +136,4 @@ const topicSubjects: Record<string, SensitiveSubject> = {
   "How one microphone can delay a whole church programme": "religion",
 };
 
-const slug = (text: string) =>
-  text
-    .normalize("NFD")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-export const categories: readonly string[] = Object.keys(topics);
-
-export const prompts: readonly Prompt[] = categories.flatMap((category) =>
-  topics[category]!.map((text) => ({
-    id: `ppt:${slug(text)}`,
-    text,
-    category,
-    subject: topicSubjects[text],
-  })),
-);
+export const { categories, prompts } = definePrompts("ppt", topics, (text) => topicSubjects[text]);

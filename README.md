@@ -2,7 +2,7 @@
 
 Party games for the whole room, with Nigerian humour. One phone or laptop, no accounts.
 
-**Status:** Impostor and PowerPoint Party are playable. Players, scores, awards and saving work. Debate Arena and Charades have their rules and scoring, but their play screens are still placeholders.
+**Status:** all four games are playable. The colours and type are placeholders.
 
 ## Run it
 
@@ -37,7 +37,7 @@ tests/          unit/ and e2e/
 ## Working on it
 
 - **Add prompts:** edit `content.ts` in the game's folder. Give each prompt a unique id. Mark religion or politics prompts with `subject`, so the host can turn them off.
-- **Build a game:** replace `screens/PlayScreen.tsx` in its folder. Scoring is already in `rules.ts`.
+- **Change a game:** rules and scoring are in its `rules.ts`, and what people see is in `screens/`.
 - **Add a page:** also list it in `src/app/serwist/[path]/route.ts`, or it won't open offline.
 - **Change the look:** the colours in `src/styles/globals.css` are placeholders.
 - **Secrets:** show them only through `SecretReveal`, and never save whether one is visible.
