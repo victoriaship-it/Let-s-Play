@@ -15,7 +15,6 @@ import { customToPrompts, filterPrompts } from "@/core/content/prompts";
 import { MIN_PLAYERS } from "@/core/players/players";
 import { useNight } from "@/core/session/store";
 import type { Player } from "@/core/types";
-import { categories, prompts } from "../content";
 import {
   BIG_GROUP,
   DEFAULT_PREPARE_MS,
@@ -23,20 +22,24 @@ import {
   suggestPresenters,
   type PartySettings,
 } from "../rules";
+import type { PartyConfig } from "./PartyGame";
 
 const PREPARE = [30, 60, 90];
 const PRESENT = [60, 90, 120, 180];
 
 export function SettingsScreen({
+  config,
   players,
   initial,
   onStart,
 }: {
+  config: PartyConfig;
   players: readonly Player[];
   initial?: PartySettings;
   onStart: (settings: PartySettings, presenterIds: string[]) => void;
 }) {
-  const custom = useNight((s) => s.customPrompts["powerpoint-party"]);
+  const { categories, prompts } = config;
+  const custom = useNight((s) => s.customPrompts[config.id]);
   const [presenters, setPresenters] = useState(() => suggestPresenters(players.map((p) => p.id)));
   const [settings, setSettings] = useState<PartySettings>(
     initial ?? {
@@ -51,8 +54,8 @@ export function SettingsScreen({
 
   if (players.length < MIN_PLAYERS) {
     return (
-      <Screen title="PowerPoint Party">
-        <p className="text-xl">PowerPoint Party needs at least {MIN_PLAYERS} players.</p>
+      <Screen title={config.name}>
+        <p className="text-xl">{config.name} needs at least {MIN_PLAYERS} players.</p>
         <ButtonLink href="/players">Add players</ButtonLink>
       </Screen>
     );
@@ -71,7 +74,7 @@ export function SettingsScreen({
   const minutes = Math.ceil((actCount * (settings.prepareMs + settings.presentMs)) / 60_000);
 
   return (
-    <Screen title="PowerPoint Party">
+    <Screen title={config.name}>
       <Button
         className="min-h-16 text-xl"
         disabled={problem !== null}
@@ -116,7 +119,7 @@ export function SettingsScreen({
           In pairs
         </Choice>
       </ChoiceGroup>
-      <CustomPrompts gameId="powerpoint-party" example="Why Tunde is always last to pay" />
+      {config.customExample && <CustomPrompts gameId={config.id} example={config.customExample} />}
       <ChoiceGroup legend="Time to prepare">
         {PREPARE.map((seconds) => (
           <Choice
@@ -149,11 +152,13 @@ export function SettingsScreen({
         chosen={settings.categories}
         onChange={(chosen) => change({ categories: chosen })}
       />
-      <SubjectChoices
-        legend="Allow topics about"
-        excluded={settings.excludedSubjects}
-        onChange={(excludedSubjects) => change({ excludedSubjects })}
-      />
+      {prompts.some((prompt) => prompt.subject) && (
+        <SubjectChoices
+          legend="Allow topics about"
+          excluded={settings.excludedSubjects}
+          onChange={(excludedSubjects) => change({ excludedSubjects })}
+        />
+      )}
     </Screen>
   );
 }

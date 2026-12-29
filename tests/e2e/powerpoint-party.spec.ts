@@ -1,14 +1,22 @@
 import { expect, test, type Page } from "@playwright/test";
-import { slides } from "../../src/games/powerpoint-party/slides";
+import {
+  getSlide,
+  prompts,
+  slides as deckSlides,
+  slidesFor,
+} from "../../src/games/make-it-make-sense/decks";
+import { slides as partySlides } from "../../src/games/powerpoint-party/slides";
 
 const STORAGE_KEY = "lets-play:night";
 
-async function openSettings(page: Page, count: number) {
+async function openSettings(page: Page, count: number, game = "powerpoint-party") {
   await page.goto("/players");
   await page.getByRole("combobox").selectOption(String(count));
   await page.getByRole("button", { name: "Fill with numbers" }).click();
-  await expect(page.getByRole("list", { name: "Players" }).getByRole("listitem")).toHaveCount(count);
-  await page.goto("/games/powerpoint-party");
+  await expect(page.getByRole("list", { name: "Players" }).getByRole("listitem")).toHaveCount(
+    count,
+  );
+  await page.goto(`/games/${game}`);
   await page.getByRole("main").getByRole("link", { name: "Let's play" }).click();
   await expect(page.getByRole("button", { name: "Set the order" })).toBeVisible();
 }
@@ -92,52 +100,95 @@ test("twelve players: six suggested, pairs, and only our own topics", async ({ p
   await expect(page.getByTestId("topic")).toHaveText(/illegal|finished the meat/);
 });
 
-test("every slide fits on a small phone, a sideways phone and a TV", async ({ page }, info) => {
-  test.slow();
-  await openSettings(page, 3);
+test("Make It Make Sense: slides belong to the topic, also after a swap", async ({ page }) => {
+  await openSettings(page, 3, "make-it-make-sense");
+  await expect(page.getByText("24 topics to pick from")).toBeVisible();
+  await expect(page.getByLabel("New topic")).toHaveCount(0);
   await button(page, "Set the order").click();
   await button(page, /^Start with/).click();
-  await button(page, "I'll take it").click();
-  await page.evaluate(
-    ([key, slideIds]) => {
-      const saved = JSON.parse(localStorage.getItem(key as string)!);
-      saved.state.currentGame.state = {
-        ...saved.state.currentGame.state,
-        phase: "present",
-        slideIds,
-        slideIndex: 0,
-      };
-      localStorage.setItem(key as string, JSON.stringify(saved));
-    },
-    [STORAGE_KEY, slides.map((s) => s.id)] as const,
-  );
-  await page.reload();
-  const sizes =
-    info.project.name === "phone"
-      ? [
-          { width: 360, height: 640 },
-          { width: 740, height: 360 },
-        ]
-      : [
-          { width: 1280, height: 720 },
-          { width: 1920, height: 1080 },
-        ];
-  const tooBig: string[] = [];
-  for (const [index, slide] of slides.entries()) {
-    await expect(page.getByText(`Slide ${index + 1} of`)).toBeVisible();
-    for (const size of sizes) {
-      await page.setViewportSize(size);
-      const over = await page.getByTestId("slide").evaluate((el) => {
-        const inner = el.firstElementChild!.getBoundingClientRect();
-        return Math.max(
-          el.scrollWidth - el.clientWidth,
-          el.scrollHeight - el.clientHeight,
-          inner.height - el.clientHeight,
-        );
-      });
-      if (over > 1) tooBig.push(`${slide.id} at ${size.width}x${size.height}: ${Math.round(over)}px`);
-    }
-    if (index < slides.length - 1) await page.keyboard.press("ArrowRight");
+  await button(page, "Swap it").click();
+  const topic = await page.getByTestId("topic").innerText();
+  const saved = () =>
+    page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key)!).state.currentGame.state,
+      STORAGE_KEY,
+    );
+  const { slideIds } = await saved();
+  expect(slideIds).toHaveLength(5);
+  const written = prompts.find((prompt) => prompt.text === topic)!;
+  expect(slideIds).toEqual(slidesFor(written.id).map((slide) => slide.id));
+
+  for (let act = 0; act < 3; act++) {
+    await button(page, "I'll take it").click();
+    await button(page, "Start presenting").click();
+    const { slideIds: shown } = await saved();
+    await expect(page.getByTestId("slide")).toContainText(getSlide(shown[0])!.title);
+    for (let i = 0; i < 4; i++) await button(page, "Next").click();
+    await button(page, "Finish").click();
+    await button(page, act < 2 ? /^Next up/ : "Time to vote").click();
   }
-  expect(tooBig).toEqual([]);
+  for (const vote of ["Funniest", "Most convincing", "Most unhinged"])
+    await page.getByRole("group", { name: vote }).getByText("Player 2").click();
+  await button(page, "Give the points").click();
+  await button(page, "See the scores").click();
+  await expect(
+    page.getByRole("list", { name: "Ranking" }).getByRole("listitem").first(),
+  ).toHaveText(/Player 2\s*6/);
 });
+
+for (const [game, slides] of [
+  ["powerpoint-party", partySlides],
+  ["make-it-make-sense", deckSlides],
+] as const)
+  test(`every ${game} slide fits on a small phone, a sideways phone and a TV`, async ({
+    page,
+  }, info) => {
+    test.slow();
+    await openSettings(page, 3, game);
+    await button(page, "Set the order").click();
+    await button(page, /^Start with/).click();
+    await button(page, "I'll take it").click();
+    await page.evaluate(
+      ([key, slideIds]) => {
+        const saved = JSON.parse(localStorage.getItem(key as string)!);
+        saved.state.currentGame.state = {
+          ...saved.state.currentGame.state,
+          phase: "present",
+          slideIds,
+          slideIndex: 0,
+        };
+        localStorage.setItem(key as string, JSON.stringify(saved));
+      },
+      [STORAGE_KEY, slides.map((s) => s.id)] as const,
+    );
+    await page.reload();
+    const sizes =
+      info.project.name === "phone"
+        ? [
+            { width: 360, height: 640 },
+            { width: 740, height: 360 },
+          ]
+        : [
+            { width: 1280, height: 720 },
+            { width: 1920, height: 1080 },
+          ];
+    const tooBig: string[] = [];
+    for (const [index, slide] of slides.entries()) {
+      await expect(page.getByText(`Slide ${index + 1} of`)).toBeVisible();
+      for (const size of sizes) {
+        await page.setViewportSize(size);
+        const over = await page.getByTestId("slide").evaluate((el) => {
+          const inner = el.firstElementChild!.getBoundingClientRect();
+          return Math.max(
+            el.scrollWidth - el.clientWidth,
+            el.scrollHeight - el.clientHeight,
+            inner.height - el.clientHeight,
+          );
+        });
+        if (over > 1)
+          tooBig.push(`${slide.id} at ${size.width}x${size.height}: ${Math.round(over)}px`);
+      }
+      if (index < slides.length - 1) await page.keyboard.press("ArrowRight");
+    }
+    expect(tooBig).toEqual([]);
+  });

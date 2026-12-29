@@ -72,7 +72,7 @@ export function VoteScreen({ round, nameOf, update }: RoundProps) {
           return (
             <li key={id}>
               <Button
-                variant={selected ? "accent" : "secondary"}
+                variant={selected ? "primary" : "secondary"}
                 className="w-full min-w-0 text-lg"
                 aria-pressed={selected}
                 disabled={!selected && places > 1 && accused.length === places}
@@ -129,11 +129,11 @@ export function GuessScreen({ round, nameOf, update }: RoundProps) {
       {caught.map((id) => (
         <label
           key={id}
-          className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-line bg-surface px-4 text-lg font-bold has-checked:bg-accent"
+          className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-line bg-surface px-4 text-lg font-bold has-checked:border-primary has-checked:bg-primary has-checked:text-white"
         >
           <input
             type="checkbox"
-            className="size-6 accent-primary"
+            className="size-6 accent-plum"
             checked={guessed.includes(id)}
             onChange={(event) =>
               setGuessed(

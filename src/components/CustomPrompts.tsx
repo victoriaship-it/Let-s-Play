@@ -9,7 +9,15 @@ import { Button } from "./Button";
 const MAX_LENGTH = 120;
 
 /** The group's own topics. They stay on this device and are always shown as plain text. */
-export function CustomPrompts({ gameId, example }: { gameId: GameId; example: string }) {
+export function CustomPrompts({
+  gameId,
+  example,
+  noun = ["topic", "topics"],
+}: {
+  gameId: GameId;
+  example: string;
+  noun?: readonly [one: string, many: string];
+}) {
   const topics = useNight((s) => s.customPrompts[gameId]);
   const setCustomPrompts = useNight((s) => s.setCustomPrompts);
   const [draft, setDraft] = useState("");
@@ -18,14 +26,14 @@ export function CustomPrompts({ gameId, example }: { gameId: GameId; example: st
   return (
     <section aria-labelledby="own-topics" className="grid gap-2">
       <h2 id="own-topics" className="text-xl font-black">
-        Your own topics
+        Your own {noun[1]}
       </h2>
       <form
         className="grid gap-1"
         onSubmit={(event) => {
           event.preventDefault();
           const text = cleanName(draft);
-          if (!text) return setProblem("Type a topic first.");
+          if (!text) return setProblem(`Type your ${noun[0]} first.`);
           if (topics.some((t) => t.toLowerCase() === text.toLowerCase())) {
             return setProblem("You already added that one.");
           }
@@ -36,7 +44,7 @@ export function CustomPrompts({ gameId, example }: { gameId: GameId; example: st
       >
         <div className="flex gap-2">
           <input
-            aria-label="New topic"
+            aria-label={`New ${noun[0]}`}
             aria-describedby="own-topics-help"
             maxLength={MAX_LENGTH}
             className="min-h-12 w-full min-w-0 rounded-2xl border-2 border-line bg-surface px-4"

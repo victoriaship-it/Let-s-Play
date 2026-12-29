@@ -93,8 +93,8 @@ describe("Debate Arena", () => {
 });
 
 describe("registry", () => {
-  it("lists four games with unique prompt ids", () => {
-    expect(games).toHaveLength(4);
+  it("lists eight games with unique prompt ids", () => {
+    expect(games).toHaveLength(8);
     const promptIds = games.flatMap((g) => g.prompts.map((p) => p.id));
     expect(new Set(promptIds).size).toBe(promptIds.length);
   });

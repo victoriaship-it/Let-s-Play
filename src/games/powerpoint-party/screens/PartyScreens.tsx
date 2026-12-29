@@ -8,7 +8,7 @@ import { Screen } from "@/components/Screen";
 import { Timer } from "@/components/Timer";
 import { useNight } from "@/core/session/store";
 import { finishParty, makeActs, VOTE_CATEGORIES, type PartyRound } from "../rules";
-import type { PartyProps } from "./PlayScreen";
+import type { PartyProps } from "./PartyGame";
 
 export function OrderScreen({
   round,
@@ -68,13 +68,12 @@ export function TopicScreen({
   );
 }
 
-export function PrepareScreen({ round, update }: PartyProps) {
+export function PrepareScreen({ config, round, update }: PartyProps) {
   return (
     <Screen title="Get ready">
       <p className="text-2xl font-bold text-balance">{round.topic}</p>
       <p className="text-lg">
-        Plan your opening line. You will see five slides, for the first time, together with
-        everybody else. Tap the slide to move on.
+        {config.prepareHint}
       </p>
       <Timer label="Time to prepare" durationMs={round.settings.prepareMs} autoStart />
       <Button
@@ -108,7 +107,7 @@ export function ApplauseScreen({
   );
 }
 
-export function VoteScreen({ round, actName, update }: PartyProps) {
+export function VoteScreen({ config, round, actName, update }: PartyProps) {
   const [winners, setWinners] = useState<PartyRound["winners"]>(round.winners);
   const unfinished = VOTE_CATEGORIES.some((category) => winners[category].length === 0);
 
@@ -140,7 +139,7 @@ export function VoteScreen({ round, actName, update }: PartyProps) {
           // Points are added once, as the round moves to its result.
           const finished = finishParty(round, winners);
           update(finished);
-          useNight.getState().awardPoints(finished.awards, "powerpoint-party");
+          useNight.getState().awardPoints(finished.awards, config.id);
         }}
       >
         {unfinished ? "Pick a winner for all three" : "Give the points"}

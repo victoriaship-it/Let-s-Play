@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
-import { GameIcon } from "@/components/GameIcon";
+import { GameArt } from "@/components/art/GameArt";
 import { Screen } from "@/components/Screen";
 import { activePlayers } from "@/core/players/players";
 import { useNight, useNightReady } from "@/core/session/store";
@@ -21,16 +21,14 @@ export function GameLibrary() {
 
   return (
     <Screen title="Pick a game">
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {games.map(({ definition: game }) => {
           const reason = ready ? whyUnavailable(game, count) : null;
           return (
             <li key={game.id} data-game={game.id} className="flex flex-col rounded-3xl bg-surface">
               <div className="flex flex-1 flex-col gap-3 p-5">
-                <div className="flex items-center gap-4">
-                  <GameIcon game={game.id} />
-                  <h2 className="text-2xl font-black">{game.name}</h2>
-                </div>
+                <GameArt game={game.id} className="h-40" />
+                <h2 className="text-3xl">{game.name}</h2>
                 <p className="flex-1 text-lg">{game.description}</p>
                 <ul className="flex flex-wrap gap-2 text-sm font-bold">
                   {[

@@ -20,9 +20,13 @@ describe("colours", () => {
     ["ink", "sun"],
     ["ink", "aqua"],
     ["ink", "lilac"],
+    ["plum", "paper"],
+    ["plum", "sun-pale"],
     ["primary", "paper"],
     ["primary", "surface"],
     ["primary", "sun-pale"],
+    ["accent", "primary"],
+    ["surface", "plum"],
   ])("%s is easy to read on %s", (text, background) => {
     const [light, dark] = [luminance(colour(text)), luminance(colour(background))].sort(
       (a, b) => b - a,

@@ -1,10 +1,22 @@
-export type GameId = "powerpoint-party" | "impostor" | "charades" | "debate-arena";
+export type GameId =
+  | "powerpoint-party"
+  | "make-it-make-sense"
+  | "impostor"
+  | "charades"
+  | "debate-arena"
+  | "pitch-me"
+  | "family-meeting"
+  | "say-it-like";
 
 export const GAME_IDS: readonly GameId[] = [
   "impostor",
   "powerpoint-party",
+  "make-it-make-sense",
   "debate-arena",
   "charades",
+  "pitch-me",
+  "family-meeting",
+  "say-it-like",
 ];
 
 export type Player = { id: string; name: string; active: boolean };

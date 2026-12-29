@@ -15,7 +15,7 @@ export function Screen({
   return (
     <main
       data-game={game}
-      className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] max-w-4xl gap-6 px-4 py-5 sm:py-8"
+      className="gutter grid grid-cols-[minmax(0,1fr)] gap-6 py-5 sm:py-8"
     >
       <StartAtTop step={title} />
       <h1

@@ -14,13 +14,13 @@ export const SLIDE_TYPES = [
 
 export type SlideType = (typeof SLIDE_TYPES)[number];
 
-type SlideContent =
+export type SlideContent =
   | { type: "dramatic-title"; title: string; body: string }
   | { type: "fake-chart"; title: string; chart: "bar" | "pie"; data: [label: string, value: number][] }
   | { type: "suspicious-diagram"; title: string; steps: string[] }
   | { type: "made-up-statistic"; figure: string; title: string; source: string }
   | { type: "expert-advice"; title: string; expert: string }
-  | { type: "before-and-after"; title: string; before: string; after: string }
+  | { type: "before-and-after"; title: string; before: string; after: string; labels?: [string, string] }
   | { type: "timeline"; title: string; events: [when: string, what: string][] }
   | { type: "unexpected-object"; object: string; title: string }
   | { type: "closing-demand"; title: string; body: string };

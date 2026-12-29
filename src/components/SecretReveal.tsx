@@ -89,7 +89,6 @@ export function SecretReveal({
         {visible ? children : <span className="text-lg font-bold">Hidden. Cover your screen.</span>}
       </div>
       <Button
-        variant="accent"
         aria-controls={secretId}
         className="min-h-20 touch-none text-xl select-none"
         onContextMenu={(event) => event.preventDefault()}
@@ -100,7 +99,7 @@ export function SecretReveal({
       <label className="flex min-h-11 items-center justify-center gap-2">
         <input
           type="checkbox"
-          className="size-5"
+          className="size-5 accent-plum"
           checked={tapMode}
           onChange={(event) => {
             setShownKey(null);

@@ -139,10 +139,10 @@ export function PlayScreen() {
             <ul className="grid gap-2">
               {round.attempts.map((attempt, index) => (
                 <li key={index}>
-                  <label className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-paper bg-surface px-4 text-lg font-bold text-ink has-checked:bg-accent">
+                  <label className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-paper bg-surface px-4 text-lg font-bold text-ink has-checked:border-primary has-checked:bg-primary has-checked:text-white">
                     <input
                       type="checkbox"
-                      className="size-6 shrink-0 accent-primary"
+                      className="size-6 shrink-0 accent-plum"
                       checked={attempt.correct}
                       onChange={() =>
                         update({
@@ -159,7 +159,7 @@ export function PlayScreen() {
               ))}
             </ul>
             <Button
-              variant="accent"
+              variant="onDark"
               className="min-h-16 text-xl"
               onClick={() => {
                 const next = confirmTurn(round);

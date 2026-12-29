@@ -189,7 +189,7 @@ export function PlayScreen() {
             {(["for", "against"] as const).map((side) => (
               <Button
                 key={side}
-                variant={side === "for" ? "accent" : "secondary"}
+                variant="secondary"
                 className="min-h-24 flex-col text-xl"
                 onClick={() => finish(side)}
               >

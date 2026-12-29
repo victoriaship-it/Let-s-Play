@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/Button";
+import { Person } from "@/components/art/Person";
 import { pickRandom } from "@/core/random/random";
 import { prompts } from "@/games/powerpoint-party/content";
 import { SlideView } from "@/games/powerpoint-party/screens/SlideView";
@@ -16,14 +17,17 @@ const SHORT = [
   "unexpected-object",
   "closing-demand",
 ];
-const demoSlides = slides.filter((slide) => SHORT.includes(slide.type));
+const demoSlides = slides.filter(
+  // Pie charts carry a list under them on a phone, which is too tall for the small frame.
+  (slide) => SHORT.includes(slide.type) && !(slide.type === "fake-chart" && slide.chart === "pie"),
+);
 const demoTopics = prompts.filter((topic) => !topic.subject);
 
 /** The real game in small: a random topic with a slide that has nothing to do with it. */
 export function SlideDemo() {
   const [shown, setShown] = useState<{ topic: string; slide: Slide }>({
     topic: "How to borrow money from a friend and remain friends",
-    slide: slides.find((slide) => slide.type === "unexpected-object")!,
+    slide: slides.find((slide) => slide.type === "fake-chart")!,
   });
   const next = () =>
     setShown({
@@ -32,28 +36,44 @@ export function SlideDemo() {
     });
 
   return (
-    <section
-      aria-label="Try a PowerPoint Party slide"
-      className="grid min-w-0 gap-4 rounded-3xl bg-surface p-4 shadow-[0_24px_60px_-24px_rgb(106_79_207/0.45)] sm:p-6"
-    >
-      <div className="min-h-[4.5rem]">
-        <p>Your topic</p>
-        <p className="text-lg leading-snug font-bold text-balance sm:text-xl">{shown.topic}</p>
-      </div>
-      <div
-        aria-live="polite"
-        data-testid="demo-slide"
-        className="@container-size h-80 overflow-hidden rounded-2xl bg-sun-pale"
-      >
-        <div className="grid h-full items-center p-4 [--slide-h:1cqh] [--slide-min:1cqmin] [--slide-w:1cqw]">
-          <SlideView slide={shown.slide} />
+    <section aria-label="Try a PowerPoint Party slide" className="min-w-0">
+      <Button variant="secondary" onClick={next} className="mb-5">
+        Give me another
+      </Button>
+      <div className="grid min-w-0 sm:grid-cols-[1fr_11rem] sm:items-end">
+        <div className="min-w-0 rounded-[1.75rem] bg-primary p-3 sm:p-4">
+          <div
+            data-testid="demo-slide"
+            className="@container-size h-80 overflow-hidden rounded-2xl bg-surface sm:h-[22rem]"
+          >
+            <div className="grid h-full items-center p-4 [--slide-h:1cqh] [--slide-min:1cqmin] [--slide-w:1cqw]">
+              <SlideView slide={shown.slide} />
+            </div>
+          </div>
+          <p
+            aria-live="polite"
+            className="grid min-h-20 content-center px-2 pt-3 text-lg leading-snug text-white"
+          >
+            <span>
+              Bayo&apos;s topic: <strong className="font-display">{shown.topic}</strong>
+            </span>
+          </p>
         </div>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-[24ch]">Now explain it with a straight face.</p>
-        <Button variant="accent" onClick={next}>
-          Give me another
-        </Button>
+        <svg
+          viewBox="-16 -20 232 440"
+          aria-hidden
+          className="mx-auto -mb-1 h-64 sm:-ml-12 sm:h-[25rem] sm:max-w-none"
+        >
+          <Person
+            who="bayo"
+            mood="shout"
+            look={[-4, -1]}
+            legs
+            left={[2, 150, 2, 92]}
+            right={[196, 206, 164, 262]}
+          />
+          <path d="M2 92l-10-50" stroke="#6b3f22" strokeWidth="7" strokeLinecap="round" />
+        </svg>
       </div>
     </section>
   );

@@ -1,146 +1,236 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/Button";
-import { GameIcon } from "@/components/GameIcon";
-import { games } from "@/games/registry";
+import { Footer } from "@/components/Footer";
+import { PartyPopper } from "@/components/PartyPopper";
+import { Champion } from "@/components/art/Champion";
+import { GoatHead } from "@/components/art/Goat";
+import type { GameId } from "@/core/types";
+import { getGame } from "@/games/registry";
+import { CharadesDemo } from "./CharadesDemo";
+import { DeckDemo } from "./DeckDemo";
+import { DebateDemo } from "./DebateDemo";
+import { FamilyDemo } from "./FamilyDemo";
+import { GistDemo } from "./GistDemo";
+import { GuessTheImpostor } from "./GuessTheImpostor";
+import { Parlour } from "./Parlour";
+import { PitchDemo } from "./PitchDemo";
 import { SlideDemo } from "./SlideDemo";
+import { VoiceDemo } from "./VoiceDemo";
 
-const STEPS = [
-  ["Add everybody's name", "Three to twenty people, all on one phone or laptop."],
-  ["Pick a game", "The rules fit on one screen. The app keeps time and keeps score."],
-  ["Crown somebody", "Scores carry from game to game, and the night ends with awards."],
-] as const;
+const wide = "gutter";
+const big = "text-[clamp(2.75rem,5.6vw,6rem)] leading-[0.95]";
+const medium = "text-[clamp(2.25rem,5vw,4rem)] leading-none text-balance";
 
-const JOKES = [
-  "Why Tunde is always last to pay",
-  "Bayo should never hold the remote",
-  "The night Chidinma cooked",
-] as const;
+function About({ game: id, children }: { game: GameId; children: ReactNode }) {
+  const { definition: game } = getGame(id)!;
+  return (
+    <div className="grid content-start justify-items-start gap-5">
+      <p className="max-w-[46ch] text-lg leading-relaxed">{children}</p>
+      <p className="font-bold">
+        {game.minPlayers} to {game.maxPlayers} players, about {game.estimatedMinutes} minutes, best
+        on a {game.bestScreen === "phone" ? "phone" : "laptop or TV"}
+      </p>
+      <ButtonLink href={`/games/${id}`}>Play {game.name}</ButtonLink>
+    </div>
+  );
+}
 
 const FACTS = [
-  ["Free, with no accounts", "Nobody has to download anything or sign up."],
+  ["It costs nothing", "There is nothing to download and nobody has to sign up."],
   [
-    "Works without internet",
-    "Open it once with a connection. After that, bad network is not your problem.",
+    "Bad network is fine",
+    "Open the site once with a connection. After that it works without internet.",
   ],
-  ["Private", "Names, scores and your own topics stay on your device."],
-  ["Keeps the peace", "Turn off religion and politics before you start, if your group needs that."],
+  ["Your business stays yours", "Names, scores and your own topics never leave your device."],
+  ["No fighting", "You can turn off religion and politics before a game starts."],
 ] as const;
-
-const wide = "mx-auto w-full max-w-6xl px-4";
-const heading = "text-4xl leading-tight font-black text-balance sm:text-5xl";
 
 export default function StartPage() {
   return (
-    <main>
-      <section
-        className={`${wide} grid items-center gap-10 pt-8 pb-16 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pt-14 lg:pb-24`}
-      >
-        <div className="grid min-w-0 gap-6">
-          <h1 className="text-[clamp(2.75rem,6vw,4.75rem)] leading-[1.02] font-black text-balance">
-            Get the whole room laughing
-          </h1>
-          <p className="max-w-[42ch] text-xl leading-relaxed">
-            Four party games with Nigerian humour, for the friends already in your house. One phone
-            or laptop, no wahala.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/players" className="min-h-16 px-8 text-xl">
-              Start playing
-            </ButtonLink>
-            <ButtonLink href="#games" variant="secondary" className="min-h-16 px-8 text-xl">
-              See the games
-            </ButtonLink>
-          </div>
-        </div>
-        <SlideDemo />
-      </section>
+    <>
+      <main>
+        <Parlour />
 
-      <section id="games" className="scroll-mt-4 bg-surface py-16 lg:py-24">
-        <div className={`${wide} grid gap-10`}>
-          <h2 className={heading}>Four games, one long night</h2>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {games.map(({ definition: game }) => (
-              <li key={game.id}>
-                <Link
-                  data-tile={game.id}
-                  href={`/games/${game.id}`}
-                  className="flex h-full gap-5 rounded-3xl bg-tile-pale p-5 ring-tile transition-shadow hover:ring-4 sm:p-7"
-                >
-                  <GameIcon game={game.id} className="size-16 sm:size-20" />
-                  <span className="grid min-w-0 content-start gap-2">
-                    <strong className="text-2xl font-black">{game.name}</strong>
-                    <span className="text-lg">{game.description}</span>
-                    <span>
-                      {game.minPlayers} to {game.maxPlayers} players, about {game.estimatedMinutes}{" "}
-                      minutes
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="bg-primary py-16 text-white lg:py-24">
-        <div className={`${wide} grid gap-10`}>
-          <h2 className={heading}>You can start in a minute</h2>
-          <ol className="grid gap-8 md:grid-cols-3">
-            {STEPS.map(([title, text], index) => (
-              <li key={title} className="grid content-start gap-3">
-                <span
-                  aria-hidden
-                  className="grid size-12 place-items-center rounded-full bg-sun text-xl font-black text-ink"
-                >
-                  {index + 1}
-                </span>
-                <h3 className="text-2xl font-black">{title}</h3>
-                <p className="max-w-[34ch] text-lg">{text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="bg-sun-pale py-16 lg:py-24">
-        <div className={`${wide} grid items-center gap-10 lg:grid-cols-2`}>
-          <div className="grid gap-5">
-            <h2 className={heading}>Put your own people in it</h2>
-            <p className="max-w-[44ch] text-xl leading-relaxed">
-              Add your group&apos;s inside jokes to PowerPoint Party and Debate Arena. Somebody will
-              have to defend them in front of everyone.
-            </p>
-          </div>
-          <ul className="grid gap-3" aria-label="Examples of your own topics">
-            {JOKES.map((joke) => (
-              <li key={joke} className="rounded-2xl bg-surface p-5 text-xl font-bold">
-                {joke}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="bg-surface py-16 lg:py-24">
-        <div className={`${wide} grid gap-10`}>
-          <h2 className={heading}>Made for a full parlour</h2>
-          <dl className="grid gap-x-14 gap-y-8 sm:grid-cols-2">
-            {FACTS.map(([title, text]) => (
-              <div key={title} className="grid content-start gap-1">
-                <dt className="text-xl font-black">{title}</dt>
-                <dd className="max-w-[44ch] text-lg">{text}</dd>
+        <section id="games" className="overflow-hidden bg-accent pt-20 lg:pt-32">
+          <div className={wide}>
+            <div className="grid gap-10 xl:min-h-[38rem] lg:grid-cols-[5fr_7fr] lg:gap-16">
+              <div className="grid content-center gap-6 lg:pb-24">
+                <h2 className={big}>Impostor</h2>
+                <About game="impostor">
+                  Everybody sees the same secret word, except one person who sees nothing. Take
+                  turns to give a clue. Say too little and we suspect you. Say too much and the
+                  impostor catches on. Then argue, and vote.
+                </About>
               </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+              <GuessTheImpostor />
+            </div>
+          </div>
+        </section>
 
-      <section className={`${wide} grid justify-items-center gap-6 py-20 text-center lg:py-28`}>
-        <h2 className={heading}>Who is in the room?</h2>
-        <ButtonLink href="/players" className="min-h-16 px-8 text-xl">
-          Add your players
-        </ButtonLink>
-      </section>
-    </main>
+        <section className="bg-surface pt-16 lg:pt-24">
+          <div className={wide}>
+            <h2 className={`${big} mb-8 lg:mb-12`}>PowerPoint Party</h2>
+            <div className="grid gap-10 lg:grid-cols-[1.9fr_1fr] lg:gap-10">
+              <SlideDemo />
+              <div className="pb-16 lg:order-last lg:pb-24">
+                <About game="powerpoint-party">
+                  You get a ridiculous topic, then five slides you have never seen, and they will
+                  not match. Stand up and explain them as if you made them yourself. The room votes
+                  for the best nonsense.
+                </About>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-paper py-16 lg:py-24">
+          <div className={`${wide} grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16`}>
+            <div className="grid content-center gap-6">
+              <h2 className={big}>Debate Arena</h2>
+              <About game="debate-arena">
+                The app gives you a silly matter and picks your side for you. You may have to defend
+                something you have fought all your life. Everybody else votes for the better
+                argument, not the truth.
+              </About>
+            </div>
+            <DebateDemo />
+          </div>
+        </section>
+
+        <section className="overflow-hidden bg-lilac pt-16 lg:pt-24">
+          <div className={`${wide} grid gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16`}>
+            <div className="grid content-center gap-6 lg:order-last lg:pb-24">
+              <h2 className={big}>Make It Make Sense</h2>
+              <About game="make-it-make-sense">
+                PowerPoint Party for people who like evidence. This time all five slides were made
+                for your topic, with charts, facts and experts to back you up. You still have to
+                convince the room.
+              </About>
+            </div>
+            <DeckDemo />
+          </div>
+        </section>
+
+        <section className="bg-surface pt-16 lg:pt-24">
+          <div className={wide}>
+            <CharadesDemo>
+              <div className="grid gap-6">
+                <h2 className={big}>Charades</h2>
+                <About game="charades">
+                  Act it out while your team shouts answers. No talking, no pointing, no begging.
+                  Expect danfo conductors, aunties tying gele, and somebody&apos;s uncle at a
+                  wedding.
+                </About>
+              </div>
+            </CharadesDemo>
+          </div>
+        </section>
+
+        <section className="overflow-hidden bg-paper pt-16 lg:pt-24">
+          <div className={`${wide} grid gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16`}>
+            <div className="grid content-center gap-6 lg:order-last lg:pb-24">
+              <h2 className={big}>Pitch Me If You Can</h2>
+              <About game="pitch-me">
+                You have one minute to sell something nobody needs. The buyer has a secret reason to
+                say yes, and you have to stumble on it. Flatter them, beg them, sing if you must.
+              </About>
+            </div>
+            <PitchDemo />
+          </div>
+        </section>
+
+        <section className="overflow-hidden bg-surface pt-16 lg:pt-24">
+          <div className={`${wide} grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16`}>
+            <div className="grid content-center gap-6 lg:pb-24">
+              <h2 className={big}>Family Meeting</h2>
+              <About game="family-meeting">
+                You are in trouble, and everybody is seated. Explain yourself, but your excuse must
+                include three strange words. Then the family votes, and family does not always mean
+                mercy.
+              </About>
+            </div>
+            <FamilyDemo />
+          </div>
+        </section>
+
+        <section className="overflow-hidden bg-accent pt-16 lg:pt-24">
+          <div className={`${wide} grid gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16`}>
+            <div className="grid content-center gap-6 lg:order-last lg:pb-24">
+              <h2 className={big}>Say It Like</h2>
+              <About game="say-it-like">
+                One normal sentence, one secret character. Say it like a conductor, a landlord or
+                somebody crying at the airport, and see who can tell. If they guess right, you both
+                score.
+              </About>
+            </div>
+            <VoiceDemo />
+          </div>
+        </section>
+
+        <PartyPopper className="overflow-hidden bg-primary pt-16 text-white lg:pt-24">
+          <div className={`${wide} grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-16`}>
+            <div className="lg:pb-24">
+              <h2 className={medium}>Somebody must win tonight</h2>
+              <ol className="mt-10 grid gap-8">
+                {[
+                  ["Add everybody's name", "Three to twenty people, all on one device."],
+                  ["Pick a game", "The rules fit on one screen. The app keeps time and score."],
+                  [
+                    "Crown the winner",
+                    "Points carry from game to game, and the night ends with awards.",
+                  ],
+                ].map(([title, text]) => (
+                  <li key={title}>
+                    <h3 className="text-2xl text-accent sm:text-3xl">{title}</h3>
+                    <p className="mt-1 max-w-[44ch] text-lg">{text}</p>
+                  </li>
+                ))}
+              </ol>
+              <ButtonLink href="/players" variant="onDark" className="mt-10 min-h-14 px-7 text-lg">
+                Add your players
+              </ButtonLink>
+            </div>
+            <Champion className="mx-auto w-full max-w-md self-end" />
+          </div>
+        </PartyPopper>
+
+        <section className="overflow-hidden bg-accent pt-16 lg:pt-24">
+          <div className={wide}>
+            <GistDemo>
+              <h2 className={big}>Bring your own gist</h2>
+              <p className="max-w-[44ch] text-lg leading-relaxed">
+                The best topics are the ones only your friends understand. Add your own to games
+                like PowerPoint Party, Debate Arena and Family Meeting, and somebody has to defend
+                them in front of everyone.
+              </p>
+            </GistDemo>
+          </div>
+        </section>
+
+        <section className="overflow-hidden bg-surface pt-16 lg:pt-24">
+          <div className={`${wide} grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-16`}>
+            <div className="grid content-between gap-8">
+              <h2 className={medium}>Even the goat can use it</h2>
+              <svg
+                viewBox="0 4 160 146"
+                aria-hidden
+                className="mx-auto block w-56 max-lg:hidden lg:w-80"
+              >
+                <GoatHead tie />
+              </svg>
+            </div>
+            <dl className="grid gap-8 pb-16 sm:grid-cols-2 lg:pb-24">
+              {FACTS.map(([title, text]) => (
+                <div key={title}>
+                  <dt className="font-display text-2xl leading-tight">{title}</dt>
+                  <dd className="mt-2 max-w-[36ch] text-lg">{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
   );
 }

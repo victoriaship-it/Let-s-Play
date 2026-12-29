@@ -11,6 +11,9 @@ const pages = [
   "/games",
   "/leaderboard",
   "/awards",
+  "/privacy",
+  "/terms",
+  "/faq",
   "/~offline",
   ...GAME_IDS.flatMap((id) => [`/games/${id}`, `/games/${id}/play`]),
 ];

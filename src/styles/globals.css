@@ -1,15 +1,18 @@
 @import "tailwindcss";
 
 /*
- * THE LOOK. Purple leads: pale lilac pages, white cards, purple for the main button and the
- * timer. Coral, yellow and aqua only appear in small places, such as each game's icon.
- * One typeface, no patterns. tests/unit/theme.test.ts checks that text is easy to read.
+ * THE LOOK. Light purple leads: pale lilac pages and white cards, with very dark purple for text, the
+ * main button and the timer. The landing page alternates lilac with white, cream and butter. Coral, yellow and aqua only appear in small places, such as each game's icon.
+ * Headings are Grandstander, text is Lexend, and Danfo is only for the logo. The people are drawn
+ * in src/components/art and turn up in every game. tests/unit/theme.test.ts checks that text is easy to read.
  */
 :root {
   --ink: #2c2a4a;
   --paper: #f0e9ff;
   --surface: #ffffff;
-  --primary: #6a4fcf;
+  --primary: #2c2a4a;
+  --plum: #6a4fcf;
+  --cloud: #fbfaf7;
   --accent: #dabfff;
   --line: #907ad6;
   --coral: #ff9470;
@@ -23,22 +26,6 @@
   --slide-h: 1vh;
   --slide-min: 1vmin;
 }
-[data-tile="impostor"] {
-  --tile: var(--coral);
-  --tile-pale: #ffe8df;
-}
-[data-tile="powerpoint-party"] {
-  --tile: var(--sun);
-  --tile-pale: var(--sun-pale);
-}
-[data-tile="debate-arena"] {
-  --tile: var(--aqua);
-  --tile-pale: #dcf5f3;
-}
-[data-tile="charades"] {
-  --tile: var(--lilac);
-  --tile-pale: #ece3ff;
-}
 
 @theme inline {
   --color-paper: var(--paper);
@@ -46,29 +33,50 @@
   --color-ink: var(--ink);
   --color-primary: var(--primary);
   --color-accent: var(--accent);
+  --color-plum: var(--plum);
+  --color-cloud: var(--cloud);
   --color-line: var(--line);
   --color-coral: var(--coral);
   --color-sun: var(--sun);
   --color-aqua: var(--aqua);
   --color-lilac: var(--lilac);
-  --color-tile: var(--tile);
-  --color-tile-pale: var(--tile-pale);
   --color-sun-pale: var(--sun-pale);
   --font-sans: var(--font-lexend), system-ui, sans-serif;
+  --font-display: var(--font-grandstander), var(--font-lexend), sans-serif;
+  --font-logo: var(--font-danfo), var(--font-grandstander), serif;
   --font-weight-black: 700;
   --font-weight-bold: 600;
+}
+
+/* The same margin on both sides of the menu, the start page and the footer: 150px on a laptop. */
+@utility gutter {
+  @apply mx-auto w-full max-w-[2100px] px-4 sm:px-10 lg:px-20 xl:px-[150px];
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Keeps headings and focused buttons clear of the pinned menu. */
+    scroll-padding-top: 5rem;
   }
   body {
     @apply bg-paper font-sans text-ink antialiased;
   }
+  /* The start page can lose its light, and the menu goes dark with it. */
+  body:has([data-light="off"]) {
+    background: #17152b;
+  }
+  body:has([data-light="off"]) header {
+    background: #17152b;
+    color: white;
+  }
   h1,
-  h2 {
-    letter-spacing: -0.025em;
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.02em;
   }
   :focus-visible {
     outline: 4px solid var(--ink);
@@ -82,6 +90,37 @@
   }
 }
 
+/* Small signs of life in the drawings. */
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5s infinite;
+}
+.peek {
+  animation: peek 9s ease-in-out infinite;
+}
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes peek {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0);
+  }
+  70%,
+  85% {
+    transform: translateY(5.5rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -90,6 +129,7 @@
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

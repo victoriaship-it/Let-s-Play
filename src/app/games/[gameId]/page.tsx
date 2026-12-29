@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
-import { GameIcon } from "@/components/GameIcon";
+import { GameArt } from "@/components/art/GameArt";
 import { Screen } from "@/components/Screen";
 import { TvWarning } from "@/components/TvWarning";
 import { GAME_IDS } from "@/core/types";
@@ -25,7 +25,7 @@ export default async function GamePage({ params }: Props) {
   return (
     <Screen title={definition.name} game={definition.id}>
       <div className="flex items-center gap-4">
-        <GameIcon game={definition.id} />
+        <GameArt game={definition.id} className="size-28 shrink-0 sm:size-36" />
         <p className="min-w-0 text-xl">{definition.description}</p>
       </div>
       <section className="rounded-2xl bg-surface p-5">

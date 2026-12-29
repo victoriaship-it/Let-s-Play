@@ -37,7 +37,7 @@ export function Timer({
       </p>
       <div className="mt-2 flex justify-center gap-3">
         {!finished && (
-          <Button variant="accent" onClick={running ? pause : start}>
+          <Button variant={running ? "secondary" : "primary"} onClick={running ? pause : start}>
             {running ? "Pause" : remainingMs < durationMs ? "Resume" : "Start"}
           </Button>
         )}

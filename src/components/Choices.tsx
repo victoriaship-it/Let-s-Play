@@ -26,8 +26,8 @@ export function Choice({
   onChange: () => void;
 }) {
   return (
-    <label className="flex min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 font-bold has-checked:bg-accent has-disabled:cursor-not-allowed has-disabled:opacity-50">
-      <input type={type} className="size-5 shrink-0 accent-primary" {...input} />
+    <label className="flex min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 font-bold has-checked:border-primary has-checked:bg-primary has-checked:text-white has-disabled:cursor-not-allowed has-disabled:opacity-50">
+      <input type={type} className="size-5 shrink-0 accent-plum" {...input} />
       <span className="min-w-0 truncate">{children}</span>
     </label>
   );

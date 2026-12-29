@@ -1,6 +1,7 @@
 "use client";
 
 import { ButtonLink } from "@/components/Button";
+import { Champion } from "@/components/art/Champion";
 import { fitText } from "@/components/fitText";
 import { Screen } from "@/components/Screen";
 import { getNightAwards } from "@/core/scoring/awards";
@@ -41,6 +42,7 @@ export function AwardsScreen() {
           <p className="text-lg font-bold">
             {winners[0]!.points} {winners[0]!.points === 1 ? "point" : "points"}
           </p>
+          <Champion className="mx-auto mt-4 -mb-6 w-52 sm:w-64" />
         </div>
       </section>
       <ul className="grid gap-3 sm:grid-cols-3">

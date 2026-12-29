@@ -2,8 +2,12 @@ import type { ComponentType } from "react";
 import { GAME_IDS, type GameDefinition, type GameId, type Prompt } from "@/core/types";
 import * as charades from "./charades";
 import * as debateArena from "./debate-arena";
+import * as familyMeeting from "./family-meeting";
 import * as impostor from "./impostor";
+import * as makeItMakeSense from "./make-it-make-sense";
+import * as pitchMe from "./pitch-me";
 import * as powerpointParty from "./powerpoint-party";
+import * as sayItLike from "./say-it-like";
 
 export type GameModule = {
   definition: GameDefinition;
@@ -18,8 +22,12 @@ export type GameModule = {
 const modules: Record<GameId, GameModule> = {
   impostor,
   "powerpoint-party": powerpointParty,
+  "make-it-make-sense": makeItMakeSense,
   "debate-arena": debateArena,
   charades,
+  "pitch-me": pitchMe,
+  "family-meeting": familyMeeting,
+  "say-it-like": sayItLike,
 };
 
 export const games: readonly GameModule[] = GAME_IDS.map((id) => modules[id]);

@@ -5,9 +5,13 @@ export const STORAGE_KEY = "lets-play:night";
 
 const emptyByGame = (): Record<GameId, string[]> => ({
   "powerpoint-party": [],
+  "make-it-make-sense": [],
   impostor: [],
   charades: [],
   "debate-arena": [],
+  "pitch-me": [],
+  "family-meeting": [],
+  "say-it-like": [],
 });
 
 export const createSession = (): NightSession => ({

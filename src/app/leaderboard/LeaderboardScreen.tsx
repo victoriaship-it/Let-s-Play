@@ -45,7 +45,7 @@ export function LeaderboardScreen() {
         </Button>
       </div>
       <ButtonLink href="/games">Choose a game</ButtonLink>
-      <ButtonLink href="/awards" variant="accent">
+      <ButtonLink href="/awards" variant="secondary">
         End the night
       </ButtonLink>
       <NewNight />

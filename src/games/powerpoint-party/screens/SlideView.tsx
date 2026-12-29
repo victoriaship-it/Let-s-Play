@@ -31,7 +31,7 @@ export function SlideView({ slide }: { slide: Slide }) {
     case "made-up-statistic":
       return (
         <Frame>
-          <p className="font-black text-primary text-[clamp(3rem,min(13*var(--slide-w),28*var(--slide-h)),12rem)] leading-none">{slide.figure}</p>
+          <p className="font-black text-plum text-[clamp(3rem,min(13*var(--slide-w),28*var(--slide-h)),12rem)] leading-none">{slide.figure}</p>
           <h2 className={MEDIUM}>{slide.title}</h2>
           <p className={SMALL}>{slide.source}</p>
         </Frame>
@@ -58,8 +58,8 @@ export function SlideView({ slide }: { slide: Slide }) {
           <h2 className={MEDIUM}>{slide.title}</h2>
           <dl className="grid w-full gap-4 sm:grid-cols-2">
             {[
-              ["Before", slide.before],
-              ["After", slide.after],
+              [slide.labels?.[0] ?? "Before", slide.before],
+              [slide.labels?.[1] ?? "After", slide.after],
             ].map(([label, text]) => (
               <div key={label} className="rounded-2xl bg-surface p-[calc(3*var(--slide-min))]">
                 <dt className={SMALL}>{label}</dt>

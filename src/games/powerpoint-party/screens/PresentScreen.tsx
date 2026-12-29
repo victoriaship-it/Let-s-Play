@@ -4,12 +4,11 @@ import { useEffect } from "react";
 import { Button } from "@/components/Button";
 import { formatTime } from "@/core/timer/timer";
 import { useTimer } from "@/core/timer/useTimer";
-import { getSlide } from "../slides";
-import type { PartyProps } from "./PlayScreen";
+import type { PartyProps } from "./PartyGame";
 import { SlideView } from "./SlideView";
 
 /** Covers the whole screen. Tap the slide, use the arrow keys, or press the buttons to move. */
-export function PresentScreen({ round, update }: PartyProps) {
+export function PresentScreen({ config, round, update }: PartyProps) {
   const finish = (timeUp: boolean) => update({ ...round, phase: "applause", timeUp });
   const { remainingMs, running, start, pause } = useTimer(round.settings.presentMs, {
     autoStart: true,
@@ -17,7 +16,7 @@ export function PresentScreen({ round, update }: PartyProps) {
   });
 
   const last = round.slideIds.length - 1;
-  const slide = getSlide(round.slideIds[round.slideIndex]!);
+  const slide = config.getSlide(round.slideIds[round.slideIndex]!);
   const go = (by: number) => {
     const slideIndex = Math.min(last, Math.max(0, round.slideIndex + by));
     if (slideIndex !== round.slideIndex) update({ ...round, slideIndex });
@@ -34,7 +33,7 @@ export function PresentScreen({ round, update }: PartyProps) {
 
   const urgent = remainingMs <= 10_000;
   return (
-    <main className="fixed inset-0 z-10 grid grid-rows-[auto_1fr_auto] bg-paper">
+    <main className="fixed inset-0 z-30 grid grid-rows-[auto_1fr_auto] bg-paper">
       <div className="flex items-center justify-between gap-4 px-4 py-2">
         <div className="min-w-0">
           <p className="line-clamp-3 text-[clamp(1rem,1.8vw,1.75rem)] leading-tight font-black">
@@ -54,7 +53,7 @@ export function PresentScreen({ round, update }: PartyProps) {
       <div
         data-testid="slide"
         aria-live="polite"
-        className="grid cursor-pointer items-center overflow-y-auto px-4 py-2 select-none"
+        className={`grid cursor-pointer items-center overflow-y-auto px-4 py-2 select-none ${(slide && config.groundFor?.(slide)) ?? ""}`}
         onClick={() => go(1)}
       >
         {slide && <SlideView slide={slide} />}
