@@ -32,7 +32,9 @@ test("from the start screen to every game, and names survive a refresh", async (
     await expect(page.getByRole("heading", { name: game, level: 1 })).toBeVisible();
     await expect(page.getByText("Is this showing on a TV?")).toHaveCount(hasSecrets ? 1 : 0);
     await page.getByRole("main").getByRole("link", { name: /let's play$/i }).click();
-    await expect(page.getByText("This game is still being built.")).toBeVisible();
+    await expect(
+      page.getByText(game === "Impostor" ? "Deal the roles" : "This game is still being built."),
+    ).toBeVisible();
   }
 });
 

@@ -51,3 +51,71 @@ export function scoreImpostor(
     return awards;
   });
 }
+
+export type ImpostorSettings = {
+  categories: string[];
+  difficulties: ("easy" | "medium" | "hard")[];
+  excludedSubjects: ("religion" | "politics")[];
+  impostorCount: number;
+  discussionMs: number;
+};
+
+export type Phase = "deal" | "clues" | "discuss" | "vote" | "guess" | "result";
+
+/** Everything needed to carry on after a refresh. It holds no "secret is showing" flag. */
+export type ImpostorRound = {
+  settings: ImpostorSettings;
+  phase: Phase;
+  playerIds: string[];
+  impostorIds: string[];
+  secret: { word: string; category: string };
+  /** How many people have checked their role. */
+  dealt: number;
+  firstClueId: string;
+  /** True during the one repeat vote after a tie. */
+  tieBreak: boolean;
+  accusedIds: string[];
+  awards: Award[];
+};
+
+export function createRound(
+  playerIds: readonly string[],
+  secret: ImpostorRound["secret"],
+  settings: ImpostorSettings,
+  rng: Rng = Math.random,
+): ImpostorRound {
+  return {
+    settings,
+    phase: "deal",
+    playerIds: [...playerIds],
+    impostorIds: assignImpostors(playerIds, settings.impostorCount, rng),
+    secret,
+    dealt: 0,
+    // Drawn on its own, so going first says nothing about who the impostor is.
+    firstClueId: shuffle(playerIds, rng)[0]!,
+    tieBreak: false,
+    accusedIds: [],
+    awards: [],
+  };
+}
+
+/** A full vote names one person per impostor. Only a repeated tie can leave a place empty. */
+export const canReveal = (round: ImpostorRound, accusedCount: number) =>
+  round.tieBreak
+    ? accusedCount <= round.impostorIds.length
+    : accusedCount === round.impostorIds.length;
+
+export const caughtImpostors = (round: ImpostorRound) =>
+  round.impostorIds.filter((id) => round.accusedIds.includes(id));
+
+export function finishRound(round: ImpostorRound, guessedIds: readonly string[]): ImpostorRound {
+  const awards = scoreImpostor(
+    round.playerIds,
+    round.impostorIds.map((impostorId) => ({
+      impostorId,
+      caught: round.accusedIds.includes(impostorId),
+      guessedWord: guessedIds.includes(impostorId),
+    })),
+  );
+  return { ...round, phase: "result", awards };
+}

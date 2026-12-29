@@ -13,7 +13,7 @@ export function SecretReveal({
   onSeen,
 }: {
   children: ReactNode;
-  /** Called the first time the secret is hidden after being shown. */
+  /** Called each time the secret is hidden after being shown. */
   onSeen?: () => void;
 }) {
   const [visible, setVisible] = useState(false);
@@ -28,7 +28,10 @@ export function SecretReveal({
 
   useEffect(() => {
     if (!visible) return;
-    const hideNow = () => setVisible(false);
+    const hideNow = () => {
+      setVisible(false);
+      onSeen?.();
+    };
     window.addEventListener("blur", hideNow);
     window.addEventListener("pagehide", hideNow);
     document.addEventListener("visibilitychange", hideNow);
@@ -37,11 +40,18 @@ export function SecretReveal({
       window.removeEventListener("pagehide", hideNow);
       document.removeEventListener("visibilitychange", hideNow);
     };
-  }, [visible]);
+  }, [visible, onSeen]);
 
   const holdHandlers = {
     onPointerDown: (event: React.PointerEvent) => {
-      if (event.button === 0) setVisible(true);
+      if (event.button !== 0) return;
+      setVisible(true);
+      try {
+        // Keeps the hold alive if a long secret pushes the button away from the pointer.
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // The touch has already ended. The release event still hides the secret.
+      }
     },
     onPointerUp: hide,
     onPointerLeave: hide,
@@ -67,7 +77,7 @@ export function SecretReveal({
         id={secretId}
         aria-live="polite"
         data-testid="secret"
-        className="grid min-h-48 place-items-center rounded-3xl border-2 border-dashed border-ink bg-surface p-6 text-center text-3xl font-black"
+        className="grid min-h-64 place-items-center rounded-3xl border-2 border-dashed border-ink bg-surface p-6 text-center text-3xl font-black"
       >
         {visible ? children : <span className="text-lg font-bold">Hidden. Cover your screen.</span>}
       </div>
