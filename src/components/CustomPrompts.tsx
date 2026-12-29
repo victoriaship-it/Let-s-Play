@@ -25,7 +25,7 @@ export function CustomPrompts({
 
   return (
     <section aria-labelledby="own-topics" className="grid gap-2">
-      <h2 id="own-topics" className="text-xl font-black">
+      <h2 id="own-topics" className="font-sans text-base font-bold tracking-normal">
         Your own {noun[1]}
       </h2>
       <form
@@ -55,14 +55,14 @@ export function CustomPrompts({
             Add
           </Button>
         </div>
-        <p id="own-topics-help" role="status">
+        <p id="own-topics-help" role="status" className="text-sm">
           {problem || `Inside jokes stay on this device. Try: ${example}`}
         </p>
       </form>
       <ul className="grid gap-2">
         {topics.map((topic) => (
-          <li key={topic} className="flex items-center gap-2 rounded-2xl bg-surface p-2 pl-4">
-            <span className="min-w-0 flex-1 font-bold break-words">{topic}</span>
+          <li key={topic} className="flex items-center gap-2 rounded-2xl bg-paper p-1.5 pl-4">
+            <span className="min-w-0 flex-1 break-words">{topic}</span>
             <Button
               variant="secondary"
               aria-label={`Remove ${topic}`}

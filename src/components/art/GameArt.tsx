@@ -3,7 +3,7 @@ import type { GameId } from "@/core/types";
 import { Person } from "./Person";
 import { Microphone, Slipper } from "./props";
 
-const DRAWINGS: Record<GameId, ReactNode> = {
+export const DRAWINGS: Record<GameId, ReactNode> = {
   impostor: <Person who="chidinma" mood="worried" look={[5, 0]} left={[14, 230, 82, 150]} />,
   "powerpoint-party": (
     <>
@@ -72,21 +72,22 @@ const DRAWINGS: Record<GameId, ReactNode> = {
     </>
   ),
 };
-const FIELD: Record<GameId, string> = {
+/** Each game's colour. Neighbours on the Games page never share one. */
+export const FIELD: Record<GameId, string> = {
   impostor: "bg-accent",
-  "powerpoint-party": "bg-sun",
+  "powerpoint-party": "bg-coral",
   "make-it-make-sense": "bg-lilac",
   "debate-arena": "bg-aqua",
-  charades: "bg-coral",
-  "pitch-me": "bg-paper",
-  "family-meeting": "bg-sun-pale",
-  "say-it-like": "bg-lilac",
+  charades: "bg-aqua",
+  "pitch-me": "bg-lilac",
+  "family-meeting": "bg-accent",
+  "say-it-like": "bg-coral",
 };
 
 /** Somebody from the cast for each game. Decoration: the name is always written next to it. */
 export function GameArt({ game, className = "" }: { game: GameId; className?: string }) {
   return (
-    <span aria-hidden className={`block overflow-hidden rounded-3xl ${FIELD[game]} ${className}`}>
+    <span aria-hidden className={`block overflow-hidden ${FIELD[game]} ${className}`}>
       <svg
         viewBox="-60 -52 320 262"
         className="block h-full w-full"

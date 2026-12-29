@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fillWithNumbers } from "./players";
 import {
   getSlide,
   prompts,
@@ -10,14 +11,11 @@ import { slides as partySlides } from "../../src/games/powerpoint-party/slides";
 const STORAGE_KEY = "lets-play:night";
 
 async function openSettings(page: Page, count: number, game = "powerpoint-party") {
-  await page.goto("/players");
-  await page.getByRole("combobox").selectOption(String(count));
-  await page.getByRole("button", { name: "Fill with numbers" }).click();
+  await fillWithNumbers(page, count);
   await expect(page.getByRole("list", { name: "Players" }).getByRole("listitem")).toHaveCount(
     count,
   );
-  await page.goto(`/games/${game}`);
-  await page.getByRole("main").getByRole("link", { name: "Let's play" }).click();
+  await page.goto(`/games/${game}/play`);
   await expect(page.getByRole("button", { name: "Set the order" })).toBeVisible();
 }
 
@@ -84,12 +82,13 @@ test("time running out ends the presentation", async ({ page }) => {
 test("twelve players: six suggested, pairs, and only our own topics", async ({ page }) => {
   await openSettings(page, 12);
   await expect(page.getByText("6 presentations")).toBeVisible();
-  await page.getByText("In pairs").click();
+  await page.getByText("In pairs", { exact: true }).click();
   await expect(page.getByText("3 presentations")).toBeVisible();
   for (const topic of ["Why Auntie's stew is <b>illegal</b>", "Who finished the meat"]) {
     await page.getByLabel("New topic").fill(topic);
     await button(page, "Add").click();
   }
+  await page.getByText("More options").click();
   await button(page, "Clear all").click();
   await page.getByText("Your own topics").last().click();
   await expect(page.getByText("2 topics to pick from")).toBeVisible();

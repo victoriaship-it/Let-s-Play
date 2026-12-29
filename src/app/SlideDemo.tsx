@@ -8,19 +8,6 @@ import { prompts } from "@/games/powerpoint-party/content";
 import { SlideView } from "@/games/powerpoint-party/screens/SlideView";
 import { slides, type Slide } from "@/games/powerpoint-party/slides";
 
-/** Types that stay short enough for a small frame. */
-const SHORT = [
-  "dramatic-title",
-  "fake-chart",
-  "made-up-statistic",
-  "expert-advice",
-  "unexpected-object",
-  "closing-demand",
-];
-const demoSlides = slides.filter(
-  // Pie charts carry a list under them on a phone, which is too tall for the small frame.
-  (slide) => SHORT.includes(slide.type) && !(slide.type === "fake-chart" && slide.chart === "pie"),
-);
 const demoTopics = prompts.filter((topic) => !topic.subject);
 
 /** The real game in small: a random topic with a slide that has nothing to do with it. */
@@ -32,7 +19,7 @@ export function SlideDemo() {
   const next = () =>
     setShown({
       topic: pickRandom(demoTopics.filter((t) => t.text !== shown.topic))!.text,
-      slide: pickRandom(demoSlides.filter((s) => s.id !== shown.slide.id))!,
+      slide: pickRandom(slides.filter((s) => s.id !== shown.slide.id))!,
     });
 
   return (
@@ -42,13 +29,8 @@ export function SlideDemo() {
       </Button>
       <div className="grid min-w-0 sm:grid-cols-[1fr_11rem] sm:items-end">
         <div className="min-w-0 rounded-[1.75rem] bg-primary p-3 sm:p-4">
-          <div
-            data-testid="demo-slide"
-            className="@container-size h-80 overflow-hidden rounded-2xl bg-surface sm:h-[22rem]"
-          >
-            <div className="grid h-full items-center p-4 [--slide-h:1cqh] [--slide-min:1cqmin] [--slide-w:1cqw]">
-              <SlideView slide={shown.slide} />
-            </div>
+          <div data-testid="demo-slide" className="h-80 overflow-hidden rounded-2xl sm:h-[22rem]">
+            <SlideView slide={shown.slide} />
           </div>
           <p
             aria-live="polite"

@@ -20,11 +20,6 @@
   --aqua: #58cdcb;
   --lilac: #b79cf5;
   --sun-pale: #fff2d4;
-
-  /* Slides are sized from these, so the same slide fits a TV or the small demo. */
-  --slide-w: 1vw;
-  --slide-h: 1vh;
-  --slide-min: 1vmin;
 }
 
 @theme inline {
@@ -49,6 +44,13 @@
 }
 
 /* The same margin on both sides of the menu, the start page and the footer: 150px on a laptop. */
+/* Inside a slide: when it is wider than it is tall. */
+@custom-variant wide {
+  @container (min-aspect-ratio: 6 / 5) {
+    @slot;
+  }
+}
+
 @utility gutter {
   @apply mx-auto w-full max-w-[2100px] px-4 sm:px-10 lg:px-20 xl:px-[150px];
 }
@@ -61,14 +63,6 @@
   }
   body {
     @apply bg-paper font-sans text-ink antialiased;
-  }
-  /* The start page can lose its light, and the menu goes dark with it. */
-  body:has([data-light="off"]) {
-    background: #17152b;
-  }
-  body:has([data-light="off"]) header {
-    background: #17152b;
-    color: white;
   }
   h1,
   h2,
@@ -88,6 +82,19 @@
   button {
     cursor: pointer;
   }
+}
+
+/* The start page can lose its light, and the menu goes dark with it. This is outside the layers, so
+ * that it wins over the menu's own background. */
+body:has([data-light="off"]),
+body:has([data-light="off"]) header {
+  background: #17152b;
+}
+body:has([data-light="off"]) header {
+  color: white;
+}
+body:has([data-light="off"]) header :focus-visible {
+  outline-color: white;
 }
 
 /* Small signs of life in the drawings. */
@@ -121,6 +128,70 @@
   }
 }
 
+/* Slides. --u is the size everything on a slide is measured in. */
+.slide > * {
+  --u: min(1.9cqw, 1.15cqh);
+}
+@container (min-aspect-ratio: 6 / 5) {
+  .slide > * {
+    --u: min(1cqw, 1.95cqh);
+  }
+}
+.slide-pop {
+  animation: slide-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
+}
+.slide-rise {
+  animation: slide-rise 0.6s cubic-bezier(0.2, 1.2, 0.5, 1) backwards;
+}
+.slide-drop {
+  animation: slide-drop 0.8s cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+}
+.slide-grow {
+  transform-origin: bottom;
+  animation: slide-grow 0.7s cubic-bezier(0.3, 1.3, 0.6, 1) backwards;
+}
+.slide-spin {
+  animation: slide-spin 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+.slide-drive {
+  animation: slide-drive 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+.slide-still * {
+  animation: none;
+}
+@keyframes slide-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@keyframes slide-rise {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes slide-drop {
+  from {
+    translate: 0 -120%;
+  }
+}
+@keyframes slide-grow {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes slide-spin {
+  from {
+    rotate: -300deg;
+    scale: 0.2;
+  }
+}
+@keyframes slide-drive {
+  from {
+    translate: -90cqw 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -129,6 +200,7 @@
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

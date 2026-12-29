@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { Button } from "@/components/Button";
+import { RoundEnd } from "@/components/RoundEnd";
 import { RoundPoints } from "@/components/RoundPoints";
-import { Screen } from "@/components/Screen";
+import { Actions, Screen } from "@/components/Screen";
 import { Timer } from "@/components/Timer";
 import { useNight } from "@/core/session/store";
 import { canReveal, caughtImpostors, finishRound } from "../rules";
@@ -14,13 +15,15 @@ const listNames = (names: string[]) => names.join(" and ");
 export function CluesScreen({ round, nameOf, update }: RoundProps) {
   return (
     <Screen title={`${nameOf(round.firstClueId)} starts`}>
-      <p className="text-xl">
+      <p className="text-lg">
         Go round the room. Everybody gives one clue about the word, one word if you can. Too obvious
         and the impostor will catch it.
       </p>
-      <Button className="min-h-16 text-xl" onClick={() => update({ ...round, phase: "discuss" })}>
-        Everyone has given a clue
-      </Button>
+      <Actions>
+        <Button onClick={() => update({ ...round, phase: "discuss" })}>
+          Everyone has given a clue
+        </Button>
+      </Actions>
     </Screen>
   );
 }
@@ -30,9 +33,9 @@ export function DiscussScreen({ round, update }: RoundProps) {
   return (
     <Screen title={many ? "Who are the impostors?" : "Who is the impostor?"}>
       <Timer label="Argue it out" durationMs={round.settings.discussionMs} />
-      <Button className="min-h-16 text-xl" onClick={() => update({ ...round, phase: "vote" })}>
-        Time to vote
-      </Button>
+      <Actions>
+        <Button onClick={() => update({ ...round, phase: "vote" })}>Time to vote</Button>
+      </Actions>
     </Screen>
   );
 }
@@ -57,7 +60,7 @@ export function VoteScreen({ round, nameOf, update }: RoundProps) {
 
   return (
     <Screen title={round.tieBreak ? "Vote once more" : "Point at the impostor"}>
-      <p className="text-xl">
+      <p className="text-lg">
         {round.tieBreak
           ? `Only choose between the tied people. If it ties again, ${
               places > 1 ? "leave that place empty" : "pick nobody"
@@ -73,7 +76,7 @@ export function VoteScreen({ round, nameOf, update }: RoundProps) {
             <li key={id}>
               <Button
                 variant={selected ? "primary" : "secondary"}
-                className="w-full min-w-0 text-lg"
+                className="w-full min-w-0"
                 aria-pressed={selected}
                 disabled={!selected && places > 1 && accused.length === places}
                 onClick={() => toggle(id)}
@@ -87,18 +90,18 @@ export function VoteScreen({ round, nameOf, update }: RoundProps) {
           );
         })}
       </ul>
-      <Button
-        className="min-h-16 text-xl"
-        disabled={!canReveal(round, accused.length)}
-        onClick={reveal}
-      >
-        {round.tieBreak && accused.length === 0 ? "Tied again, nobody is accused" : "Reveal the truth"}
-      </Button>
-      {!round.tieBreak && (
-        <Button variant="secondary" onClick={() => update({ ...round, tieBreak: true })}>
-          It&apos;s a tie
+      <Actions>
+        <Button disabled={!canReveal(round, accused.length)} onClick={reveal}>
+          {round.tieBreak && accused.length === 0
+            ? "Tied again, nobody is accused"
+            : "Reveal the truth"}
         </Button>
-      )}
+        {!round.tieBreak && (
+          <Button variant="secondary" onClick={() => update({ ...round, tieBreak: true })}>
+            It&apos;s a tie
+          </Button>
+        )}
+      </Actions>
     </Screen>
   );
 }
@@ -112,24 +115,24 @@ export function GuessScreen({ round, nameOf, update }: RoundProps) {
   if (!wordShown) {
     return (
       <Screen title={`You caught ${names}!`}>
-        <p className="text-xl">
+        <p className="text-lg">
           One last chance, {names}. The category was {round.secret.category}. Say the word out loud
           now{caught.length > 1 ? ", one guess each" : ""}.
         </p>
-        <Button className="min-h-16 text-xl" onClick={() => setWordShown(true)}>
-          They have guessed, show the word
-        </Button>
+        <Actions>
+          <Button onClick={() => setWordShown(true)}>They have guessed, show the word</Button>
+        </Actions>
       </Screen>
     );
   }
 
   return (
     <Screen title={round.secret.word}>
-      <p className="text-xl">Who got it right?</p>
+      <p className="text-lg">Who got it right?</p>
       {caught.map((id) => (
         <label
           key={id}
-          className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-line bg-surface px-4 text-lg font-bold has-checked:border-primary has-checked:bg-primary has-checked:text-white"
+          className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-line bg-surface px-4 font-bold has-checked:border-primary has-checked:bg-primary has-checked:text-white"
         >
           <input
             type="checkbox"
@@ -144,12 +147,9 @@ export function GuessScreen({ round, nameOf, update }: RoundProps) {
           {nameOf(id)} guessed the word
         </label>
       ))}
-      <Button
-        className="min-h-16 text-xl"
-        onClick={() => finishAndScore(round, guessed, update)}
-      >
-        Give the points
-      </Button>
+      <Actions>
+        <Button onClick={() => finishAndScore(round, guessed, update)}>Give the points</Button>
+      </Actions>
     </Screen>
   );
 }
@@ -179,25 +179,17 @@ export function ResultScreen({
       <dl className="grid gap-4 rounded-2xl bg-accent p-5 sm:grid-cols-2">
         <div>
           <dt className="font-bold">{round.impostorIds.length > 1 ? "Impostors" : "Impostor"}</dt>
-          <dd className="text-3xl font-black break-words">
+          <dd className="font-display text-2xl break-words">
             {listNames(round.impostorIds.map(nameOf))}
           </dd>
         </div>
         <div>
           <dt className="font-bold">The word</dt>
-          <dd className="text-3xl font-black break-words">{round.secret.word}</dd>
+          <dd className="font-display text-2xl break-words">{round.secret.word}</dd>
         </div>
       </dl>
       <RoundPoints awards={round.awards} nameOf={nameOf} />
-      <Button className="min-h-16 text-xl" onClick={onPlayAgain}>
-        Play again
-      </Button>
-      <Button variant="secondary" onClick={() => onLeave("/leaderboard")}>
-        See the scores
-      </Button>
-      <Button variant="secondary" onClick={() => onLeave("/games")}>
-        Choose another game
-      </Button>
+      <RoundEnd onPlayAgain={onPlayAgain} onLeave={onLeave} />
     </Screen>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, ButtonLink } from "@/components/Button";
+import { Button } from "@/components/Button";
 import {
   CategoryChoices,
   Choice,
@@ -10,9 +10,9 @@ import {
   toggleItem,
 } from "@/components/Choices";
 import { CustomPrompts } from "@/components/CustomPrompts";
-import { Screen } from "@/components/Screen";
+import { MoreOptions } from "@/components/MoreOptions";
+import { Actions, Screen } from "@/components/Screen";
 import { customToPrompts, filterPrompts } from "@/core/content/prompts";
-import { MIN_PLAYERS } from "@/core/players/players";
 import { useNight } from "@/core/session/store";
 import type { Player } from "@/core/types";
 import {
@@ -52,15 +52,6 @@ export function SettingsScreen({
   );
   const change = (part: Partial<PartySettings>) => setSettings({ ...settings, ...part });
 
-  if (players.length < MIN_PLAYERS) {
-    return (
-      <Screen title={config.name}>
-        <p className="text-xl">{config.name} needs at least {MIN_PLAYERS} players.</p>
-        <ButtonLink href="/players">Add players</ButtonLink>
-      </Screen>
-    );
-  }
-
   const topicCount = settings.categories.length
     ? filterPrompts([...prompts, ...customToPrompts(custom)], settings).length
     : 0;
@@ -74,19 +65,7 @@ export function SettingsScreen({
   const minutes = Math.ceil((actCount * (settings.prepareMs + settings.presentMs)) / 60_000);
 
   return (
-    <Screen title={config.name}>
-      <Button
-        className="min-h-16 text-xl"
-        disabled={problem !== null}
-        onClick={() => onStart(settings, presenters)}
-      >
-        Set the order
-      </Button>
-      <p role="status" className="font-bold">
-        {problem ??
-          `${actCount} presentations, about ${minutes} minutes. ${topicCount} ${topicCount === 1 ? "topic" : "topics"} to pick from.`}
-      </p>
-
+    <Screen title="Set up the game">
       <ChoiceGroup legend="Who is presenting?">
         {players.map((player) => (
           <Choice
@@ -120,45 +99,59 @@ export function SettingsScreen({
         </Choice>
       </ChoiceGroup>
       {config.customExample && <CustomPrompts gameId={config.id} example={config.customExample} />}
-      <ChoiceGroup legend="Time to prepare">
-        {PREPARE.map((seconds) => (
-          <Choice
-            key={seconds}
-            type="radio"
-            name="prepare"
-            checked={settings.prepareMs === seconds * 1000}
-            onChange={() => change({ prepareMs: seconds * 1000 })}
-          >
-            {seconds} sec
-          </Choice>
-        ))}
-      </ChoiceGroup>
-      <ChoiceGroup legend="Time to present">
-        {PRESENT.map((seconds) => (
-          <Choice
-            key={seconds}
-            type="radio"
-            name="present"
-            checked={settings.presentMs === seconds * 1000}
-            onChange={() => change({ presentMs: seconds * 1000 })}
-          >
-            {seconds / 60} min
-          </Choice>
-        ))}
-      </ChoiceGroup>
-      <CategoryChoices
-        all={custom.length ? ["custom", ...categories] : categories}
-        labels={{ custom: "Your own topics" }}
-        chosen={settings.categories}
-        onChange={(chosen) => change({ categories: chosen })}
-      />
-      {prompts.some((prompt) => prompt.subject) && (
-        <SubjectChoices
-          legend="Allow topics about"
-          excluded={settings.excludedSubjects}
-          onChange={(excludedSubjects) => change({ excludedSubjects })}
+      <MoreOptions hint="Time, categories and touchy subjects">
+        <ChoiceGroup legend="Time to prepare">
+          {PREPARE.map((seconds) => (
+            <Choice
+              key={seconds}
+              type="radio"
+              name="prepare"
+              checked={settings.prepareMs === seconds * 1000}
+              onChange={() => change({ prepareMs: seconds * 1000 })}
+            >
+              {seconds} sec
+            </Choice>
+          ))}
+        </ChoiceGroup>
+        <ChoiceGroup legend="Time to present">
+          {PRESENT.map((seconds) => (
+            <Choice
+              key={seconds}
+              type="radio"
+              name="present"
+              checked={settings.presentMs === seconds * 1000}
+              onChange={() => change({ presentMs: seconds * 1000 })}
+            >
+              {seconds / 60} min
+            </Choice>
+          ))}
+        </ChoiceGroup>
+        <CategoryChoices
+          all={custom.length ? ["custom", ...categories] : categories}
+          labels={{ custom: "Your own topics" }}
+          chosen={settings.categories}
+          onChange={(chosen) => change({ categories: chosen })}
         />
-      )}
+        {prompts.some((prompt) => prompt.subject) && (
+          <SubjectChoices
+            legend="Allow topics about"
+            excluded={settings.excludedSubjects}
+            onChange={(excludedSubjects) => change({ excludedSubjects })}
+          />
+        )}
+      </MoreOptions>
+      <Actions
+        note={
+          <p role="status" className="text-sm font-bold">
+            {problem ??
+              `${actCount} presentations, about ${minutes} minutes. ${topicCount} ${topicCount === 1 ? "topic" : "topics"} to pick from.`}
+          </p>
+        }
+      >
+        <Button disabled={problem !== null} onClick={() => onStart(settings, presenters)}>
+          Set the order
+        </Button>
+      </Actions>
     </Screen>
   );
 }

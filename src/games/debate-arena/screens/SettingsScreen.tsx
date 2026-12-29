@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Button, ButtonLink } from "@/components/Button";
+import { Button } from "@/components/Button";
 import { CategoryChoices, Choice, ChoiceGroup, SubjectChoices } from "@/components/Choices";
 import { CustomPrompts } from "@/components/CustomPrompts";
-import { Screen } from "@/components/Screen";
+import { MoreOptions } from "@/components/MoreOptions";
+import { Actions, Screen } from "@/components/Screen";
 import { customToPrompts, filterPrompts } from "@/core/content/prompts";
-import { MIN_PLAYERS } from "@/core/players/players";
 import { useNight } from "@/core/session/store";
 import { categories, prompts } from "../content";
 import {
@@ -48,36 +48,13 @@ export function SettingsScreen({
   const settings = { ...chosen, sideSize: Math.min(chosen.sideSize, largest) };
   const change = (part: Partial<DebateSettings>) => setChosen({ ...settings, ...part });
 
-  if (playerCount < MIN_PLAYERS) {
-    return (
-      <Screen title="Debate Arena">
-        <p className="text-xl">
-          Debate Arena needs at least {MIN_PLAYERS} players: two to argue and one to vote.
-        </p>
-        <ButtonLink href="/players">Add players</ButtonLink>
-      </Screen>
-    );
-  }
-
   const topicCount = settings.categories.length
     ? filterPrompts([...prompts, ...customToPrompts(custom)], settings).length
     : 0;
   const voters = playerCount - settings.sideSize * 2;
 
   return (
-    <Screen title="Debate Arena">
-      <Button
-        className="min-h-16 text-xl"
-        disabled={topicCount === 0}
-        onClick={() => onStart(settings)}
-      >
-        Pick a topic and sides
-      </Button>
-      <p role="status" className="font-bold">
-        {topicCount === 0
-          ? "Pick at least one category."
-          : `${voters} ${voters === 1 ? "person votes" : "people vote"}. ${topicCount} ${topicCount === 1 ? "topic" : "topics"} to pick from.`}
-      </p>
+    <Screen title="Set up the game">
       <ChoiceGroup legend="Who is debating?">
         {[1, 2, 3].map((size) => (
           <Choice
@@ -94,32 +71,47 @@ export function SettingsScreen({
         ))}
       </ChoiceGroup>
       <CustomPrompts gameId="debate-arena" example="Bayo should never hold the remote" />
-      {TIMES.map(({ key, legend, seconds }) => (
-        <ChoiceGroup key={key} legend={legend}>
-          {seconds.map((value) => (
-            <Choice
-              key={value}
-              type="radio"
-              name={key}
-              checked={settings[key] === value * 1000}
-              onChange={() => change({ [key]: value * 1000 })}
-            >
-              {value === 0 ? "Off" : `${value} sec`}
-            </Choice>
-          ))}
-        </ChoiceGroup>
-      ))}
-      <CategoryChoices
-        all={custom.length ? ["custom", ...categories] : categories}
-        labels={{ custom: "Your own topics" }}
-        chosen={settings.categories}
-        onChange={(list) => change({ categories: list })}
-      />
-      <SubjectChoices
-        legend="Allow topics about"
-        excluded={settings.excludedSubjects}
-        onChange={(excludedSubjects) => change({ excludedSubjects })}
-      />
+      <MoreOptions hint="Time, categories and touchy subjects">
+        {TIMES.map(({ key, legend, seconds }) => (
+          <ChoiceGroup key={key} legend={legend}>
+            {seconds.map((value) => (
+              <Choice
+                key={value}
+                type="radio"
+                name={key}
+                checked={settings[key] === value * 1000}
+                onChange={() => change({ [key]: value * 1000 })}
+              >
+                {value === 0 ? "Off" : `${value} sec`}
+              </Choice>
+            ))}
+          </ChoiceGroup>
+        ))}
+        <CategoryChoices
+          all={custom.length ? ["custom", ...categories] : categories}
+          labels={{ custom: "Your own topics" }}
+          chosen={settings.categories}
+          onChange={(list) => change({ categories: list })}
+        />
+        <SubjectChoices
+          legend="Allow topics about"
+          excluded={settings.excludedSubjects}
+          onChange={(excludedSubjects) => change({ excludedSubjects })}
+        />
+      </MoreOptions>
+      <Actions
+        note={
+          <p role="status" className="text-sm font-bold">
+            {topicCount === 0
+              ? "Pick at least one category."
+              : `${voters} ${voters === 1 ? "person votes" : "people vote"}. ${topicCount} ${topicCount === 1 ? "topic" : "topics"} to pick from.`}
+          </p>
+        }
+      >
+        <Button disabled={topicCount === 0} onClick={() => onStart(settings)}>
+          Pick a topic and sides
+        </Button>
+      </Actions>
     </Screen>
   );
 }

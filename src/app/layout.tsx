@@ -27,7 +27,13 @@ export const viewport: Viewport = { themeColor: "#f0e9ff" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-NG" className={`${danfo.variable} ${grandstander.variable} ${lexend.variable}`}>
+    // data-scroll-behavior stops the smooth scrolling while a new page opens. Without it, opening the
+    // start page slid all the way down to the footer.
+    <html
+      lang="en-NG"
+      data-scroll-behavior="smooth"
+      className={`${danfo.variable} ${grandstander.variable} ${lexend.variable}`}
+    >
       <body>
         {/* reloadOnOnline must stay off: it would refresh the page mid-game when Wi-Fi returns. */}
         <SerwistProvider

@@ -2,10 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Big } from "@/components/Big";
 import { Button } from "@/components/Button";
 import { RoundControls } from "@/components/RoundControls";
+import { RoundEnd } from "@/components/RoundEnd";
 import { RoundPoints } from "@/components/RoundPoints";
-import { Screen } from "@/components/Screen";
+import { Actions, Screen } from "@/components/Screen";
 import { Timer } from "@/components/Timer";
 import { customToPrompts } from "@/core/content/prompts";
 import { activePlayers } from "@/core/players/players";
@@ -70,23 +72,13 @@ export function PlayScreen() {
     awardPoints(finished.awards, GAME);
   };
 
-  const topic = (
-    <p
-      data-testid="topic"
-      className="text-[clamp(1.5rem,4.5vw,3.75rem)] leading-tight font-black text-balance break-words"
-    >
-      {round.topic}
-    </p>
-  );
+  const topic = <Big testId="topic">{round.topic}</Big>;
   const sides = (
-    <dl className="grid gap-4 sm:grid-cols-2">
+    <dl className="grid grid-cols-2 gap-3">
       {(["for", "against"] as const).map((side) => (
-        <div
-          key={side}
-          className={`rounded-2xl p-5 ${side === "for" ? "bg-accent" : "bg-surface"}`}
-        >
-          <dt className="text-xl font-bold">{SIDE_NAMES[side]}</dt>
-          <dd className="text-3xl font-black break-words">{namesOn(side)}</dd>
+        <div key={side} className={`rounded-3xl p-5 ${side === "for" ? "bg-coral" : "bg-aqua"}`}>
+          <dt className="font-bold">{SIDE_NAMES[side]}</dt>
+          <dd className="font-display text-2xl break-words">{namesOn(side)}</dd>
         </div>
       ))}
     </dl>
@@ -94,26 +86,16 @@ export function PlayScreen() {
 
   if (round.phase === "result") {
     return (
-      <Screen
-        title={round.result === "tie" ? "It's a tie!" : `${SIDE_NAMES[round.result!]} wins!`}
-      >
+      <Screen title={round.result === "tie" ? "It's a tie!" : `${SIDE_NAMES[round.result!]} wins!`}>
         {topic}
         <RoundPoints awards={round.awards} nameOf={nameOf} />
-        <Button
-          className="min-h-16 text-xl"
-          onClick={() => {
+        <RoundEnd
+          onPlayAgain={() => {
             setLastSettings(round.settings);
             setCurrentGame(null);
           }}
-        >
-          Play again
-        </Button>
-        <Button variant="secondary" onClick={() => leave("/leaderboard")}>
-          See the scores
-        </Button>
-        <Button variant="secondary" onClick={() => leave("/games")}>
-          Choose another game
-        </Button>
+          onLeave={leave}
+        />
       </Screen>
     );
   }
@@ -129,18 +111,15 @@ export function PlayScreen() {
           {topic}
           {sides}
           <p className="text-lg">You don&apos;t have to believe it. You only have to win.</p>
-          <Button
-            className="min-h-16 text-xl"
-            onClick={() => update({ ...round, phase: "prepare" })}
-          >
-            Start preparing
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => update(createDebate(round.settings, round.topic, playerIds))}
-          >
-            Pick new people and sides
-          </Button>
+          <Actions>
+            <Button onClick={() => update({ ...round, phase: "prepare" })}>Start preparing</Button>
+            <Button
+              variant="secondary"
+              onClick={() => update(createDebate(round.settings, round.topic, playerIds))}
+            >
+              Pick new people and sides
+            </Button>
+          </Actions>
         </Screen>
       )}
       {round.phase === "prepare" && (
@@ -148,12 +127,14 @@ export function PlayScreen() {
           {topic}
           <Timer label="Time to prepare" durationMs={round.settings.prepareMs} autoStart />
           {sides}
-          <Button
-            className="min-h-16 text-xl wrap-anywhere"
-            onClick={() => update({ ...round, phase: "speak", speechIndex: 0 })}
-          >
-            {namesOn("for")}, you&apos;re up
-          </Button>
+          <Actions>
+            <Button
+              className="wrap-anywhere"
+              onClick={() => update({ ...round, phase: "speak", speechIndex: 0 })}
+            >
+              {namesOn("for")}, you&apos;re up
+            </Button>
+          </Actions>
         </Screen>
       )}
       {round.phase === "speak" && (
@@ -164,24 +145,25 @@ export function PlayScreen() {
             durationMs={speech.ms}
           />
           {topic}
-          <Button
-            className="min-h-16 text-xl"
-            onClick={() =>
-              update(
-                nextSpeech
-                  ? { ...round, speechIndex: round.speechIndex + 1 }
-                  : { ...round, phase: "vote" },
-              )
-            }
-          >
-            {nextSpeech ? `Next: ${SIDE_NAMES[nextSpeech.side]}` : "Time to vote"}
-          </Button>
+          <Actions>
+            <Button
+              onClick={() =>
+                update(
+                  nextSpeech
+                    ? { ...round, speechIndex: round.speechIndex + 1 }
+                    : { ...round, phase: "vote" },
+                )
+              }
+            >
+              {nextSpeech ? `Next: ${SIDE_NAMES[nextSpeech.side]}` : "Time to vote"}
+            </Button>
+          </Actions>
         </Screen>
       )}
       {round.phase === "vote" && (
         <Screen title="Who argued better?">
           {topic}
-          <p className="text-xl">
+          <p className="text-lg">
             Debaters don&apos;t vote. Everybody else, raise your hand for the better argument, not
             the side you agree with.
           </p>
@@ -190,17 +172,19 @@ export function PlayScreen() {
               <Button
                 key={side}
                 variant="secondary"
-                className="min-h-24 flex-col text-xl"
+                className="min-h-20 flex-col"
                 onClick={() => finish(side)}
               >
                 <span>{SIDE_NAMES[side]} wins</span>
-                <span className="max-w-full truncate text-base">{namesOn(side)}</span>
+                <span className="max-w-full truncate text-sm">{namesOn(side)}</span>
               </Button>
             ))}
           </div>
-          <Button variant="secondary" className="min-h-14" onClick={() => finish("tie")}>
-            It&apos;s a tie
-          </Button>
+          <Actions>
+            <Button variant="secondary" onClick={() => finish("tie")}>
+              It&apos;s a tie
+            </Button>
+          </Actions>
         </Screen>
       )}
       <RoundControls

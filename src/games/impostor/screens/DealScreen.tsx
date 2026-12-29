@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "@/components/Button";
-import { Screen } from "@/components/Screen";
+import { Actions, Screen } from "@/components/Screen";
+import { PassPicture } from "@/components/PassPicture";
 import { SecretReveal } from "@/components/SecretReveal";
 import { getRoleView } from "../rules";
 import type { RoundProps } from "./PlayScreen";
@@ -21,12 +22,15 @@ export function DealScreen({ round, nameOf, update }: RoundProps) {
   if (!ready) {
     return (
       <Screen title={`Pass to ${name}`}>
-        <p className="text-xl">
+        <p className="text-lg">
           {round.dealt + 1} of {round.playerIds.length}. Everybody else, look away.
         </p>
-        <Button className="min-h-20 text-xl wrap-anywhere" onClick={() => setReady(true)}>
-          I&apos;m {name}
-        </Button>
+        <PassPicture />
+        <Actions>
+          <Button className="wrap-anywhere" onClick={() => setReady(true)}>
+            I&apos;m {name}
+          </Button>
+        </Actions>
       </Screen>
     );
   }
@@ -38,28 +42,29 @@ export function DealScreen({ round, nameOf, update }: RoundProps) {
         {view.role === "impostor" ? (
           <div className="grid gap-2">
             <p>You are the impostor</p>
-            <p className="text-lg font-bold">Category: {view.category}</p>
-            <p className="text-lg font-bold">
+            <p className="text-base font-bold">Category: {view.category}</p>
+            <p className="text-base font-bold">
               You don&apos;t know the word. Listen well, then talk like you do.
             </p>
           </div>
         ) : (
           <div className="grid gap-2">
-            <p className="text-lg font-bold">The word is</p>
+            <p className="text-base font-bold">The word is</p>
             <p className="break-words">{view.word}</p>
-            <p className="text-lg font-bold">Category: {view.category}</p>
+            <p className="text-base font-bold">Category: {view.category}</p>
           </div>
         )}
       </SecretReveal>
-      <Button
-        className="min-h-16 text-xl"
-        disabled={!seen}
-        onClick={() =>
-          update({ ...round, dealt: round.dealt + 1, phase: isLast ? "clues" : "deal" })
-        }
-      >
-        {!seen ? "Check your role first" : isLast ? "Everyone is ready" : "Got it, next person"}
-      </Button>
+      <Actions>
+        <Button
+          disabled={!seen}
+          onClick={() =>
+            update({ ...round, dealt: round.dealt + 1, phase: isLast ? "clues" : "deal" })
+          }
+        >
+          {!seen ? "Check your role first" : isLast ? "Everyone is ready" : "Got it, next person"}
+        </Button>
+      </Actions>
     </Screen>
   );
 }

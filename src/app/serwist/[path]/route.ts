@@ -3,7 +3,7 @@ import { createSerwistRoute } from "@serwist/turbopack";
 import { GAME_IDS } from "@/core/types";
 
 // Every page is saved on the first visit, so all the games open without internet.
-// Add new pages here. A new revision per build makes devices fetch the new version.
+// The product photos in public/ are saved too, without being listed. Add new pages here. A new revision per build makes devices fetch the new version.
 const revision = randomUUID();
 const pages = [
   "/",
@@ -14,13 +14,15 @@ const pages = [
   "/privacy",
   "/terms",
   "/faq",
+  "/credits",
   "/~offline",
-  ...GAME_IDS.flatMap((id) => [`/games/${id}`, `/games/${id}/play`]),
+  ...GAME_IDS.map((id) => `/games/${id}/play`),
 ];
 
-export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } =
-  createSerwistRoute({
+export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } = createSerwistRoute(
+  {
     swSrc: "src/app/sw.ts",
     additionalPrecacheEntries: pages.map((url) => ({ url, revision })),
     useNativeEsbuild: false,
-  });
+  },
+);

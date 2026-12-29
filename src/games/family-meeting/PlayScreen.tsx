@@ -2,9 +2,9 @@
 
 import { Button } from "@/components/Button";
 import { Choice, ChoiceGroup, toggleItem } from "@/components/Choices";
-import { Screen } from "@/components/Screen";
+import { Actions, Screen } from "@/components/Screen";
 import { Timer } from "@/components/Timer";
-import { Big } from "../turns/Big";
+import { Big } from "@/components/Big";
 import { TurnGame, type TurnGameConfig, type TurnProps } from "../turns/TurnGame";
 import { categories, prompts, words } from "./content";
 import { scoreExcuse, WORDS_PER_TURN } from "./rules";
@@ -22,20 +22,20 @@ function Turn({ phase, card, playerId, nameOf, talkMs, go, finish }: TurnProps<C
     return (
       <Screen title={`${accused}, you are accused of`}>
         {offence}
-        <p className="text-xl font-bold">Your excuse must include these three words:</p>
+        <p className="font-bold">Your excuse must include these three words:</p>
         <ul aria-label="Words to use" className="flex flex-wrap gap-3">
           {card.words.map((word) => (
             <li
               key={word}
-              className="rounded-2xl bg-surface px-5 py-3 font-display text-2xl sm:text-4xl"
+              className="rounded-2xl bg-paper px-5 py-3 font-display text-xl sm:text-2xl"
             >
               {word}
             </li>
           ))}
         </ul>
-        <Button className="min-h-16 text-xl" onClick={() => go("excuse")}>
-          I can explain
-        </Button>
+        <Actions>
+          <Button onClick={() => go("excuse")}>I can explain</Button>
+        </Actions>
       </Screen>
     );
   }
@@ -55,9 +55,9 @@ function Turn({ phase, card, playerId, nameOf, talkMs, go, finish }: TurnProps<C
           ))}
         </ChoiceGroup>
         {offence}
-        <Button className="min-h-16 text-xl" onClick={() => go("vote")}>
-          The family will now decide
-        </Button>
+        <Actions>
+          <Button onClick={() => go("vote")}>The family will now decide</Button>
+        </Actions>
       </Screen>
     );
   }
@@ -65,15 +65,13 @@ function Turn({ phase, card, playerId, nameOf, talkMs, go, finish }: TurnProps<C
     return (
       <Screen title={`Is ${accused} guilty?`}>
         {offence}
-        <p className="text-xl">
+        <p className="text-lg">
           Everybody except {accused}, raise your hand for guilty. If it&apos;s half and half, let
           them go.
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Button className="min-h-20 text-xl" onClick={() => decide(false)}>
-            Guilty
-          </Button>
-          <Button variant="secondary" className="min-h-20 text-xl" onClick={() => decide(true)}>
+          <Button onClick={() => decide(false)}>Guilty</Button>
+          <Button variant="secondary" onClick={() => decide(true)}>
             Not guilty
           </Button>
         </div>
@@ -82,7 +80,7 @@ function Turn({ phase, card, playerId, nameOf, talkMs, go, finish }: TurnProps<C
   }
   return (
     <Screen title={card.freed ? "Not guilty!" : "Guilty!"}>
-      <p className="text-xl">
+      <p className="text-lg">
         {card.freed
           ? `${accused} may go. We are still watching.`
           : `${accused} will wash all the plates tonight.`}{" "}

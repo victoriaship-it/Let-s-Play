@@ -84,19 +84,23 @@ export function SecretReveal({
         id={secretId}
         aria-live="polite"
         data-testid="secret"
-        className={`grid place-items-center rounded-2xl border-2 border-dashed border-line bg-surface text-center text-3xl font-black ${compact ? "min-h-28 p-3" : "min-h-64 p-6"}`}
+        className={`grid place-items-center rounded-2xl border-2 border-dashed border-line bg-paper text-center text-2xl font-black ${compact ? "min-h-28 p-3" : "min-h-52 p-6"}`}
       >
-        {visible ? children : <span className="text-lg font-bold">Hidden. Cover your screen.</span>}
+        {visible ? (
+          children
+        ) : (
+          <span className="text-base font-bold">Hidden. Cover your screen.</span>
+        )}
       </div>
       <Button
         aria-controls={secretId}
-        className="min-h-20 touch-none text-xl select-none"
+        className="min-h-16 touch-none text-lg select-none"
         onContextMenu={(event) => event.preventDefault()}
         {...(tapMode ? tapHandlers : holdHandlers)}
       >
         {tapMode ? (visible ? "Tap to hide" : "Tap to show") : "Hold to reveal"}
       </Button>
-      <label className="flex min-h-11 items-center justify-center gap-2">
+      <label className="flex min-h-11 items-center justify-center gap-2 text-sm">
         <input
           type="checkbox"
           className="size-5 accent-plum"

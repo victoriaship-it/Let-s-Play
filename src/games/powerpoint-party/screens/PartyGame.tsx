@@ -35,8 +35,6 @@ export type PartyConfig = {
   categories: readonly string[];
   prepareHint: string;
   getSlide: (id: string) => Slide | undefined;
-  /** The background behind a slide. */
-  groundFor?: (slide: Slide) => string;
   /** An example of an own topic. Without it, people cannot add their own. */
   customExample?: string;
   /** The slides written for a topic. Without it, every act gets surprise slides. */

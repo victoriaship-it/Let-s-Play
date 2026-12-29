@@ -3,7 +3,7 @@
 import { ButtonLink } from "@/components/Button";
 import { Champion } from "@/components/art/Champion";
 import { fitText } from "@/components/fitText";
-import { Screen } from "@/components/Screen";
+import { Actions, Screen } from "@/components/Screen";
 import { getNightAwards } from "@/core/scoring/awards";
 import { getStandings } from "@/core/scoring/scoring";
 import { useNight, useNightReady } from "@/core/session/store";
@@ -18,8 +18,10 @@ export function AwardsScreen() {
   if (winners.length === 0) {
     return (
       <Screen title="Tonight's awards">
-        <p className="text-xl">No points yet, so no champion. Play a round first.</p>
-        <ButtonLink href="/games">Choose a game</ButtonLink>
+        <p className="text-lg">No points yet, so no champion. Play a round first.</p>
+        <Actions>
+          <ButtonLink href="/games">Choose a game</ButtonLink>
+        </Actions>
       </Screen>
     );
   }
@@ -33,7 +35,7 @@ export function AwardsScreen() {
             className="font-black leading-tight text-balance break-words"
             style={fitText(
               winners.map((w) => w.player.name).join(" "),
-              "clamp(2.5rem, 7vw, 4rem)",
+              "clamp(2.25rem, 4.5vw, 3.5rem)",
               "5rem",
             )}
           >
@@ -49,14 +51,16 @@ export function AwardsScreen() {
         {getNightAwards(players, events).map((award) => (
           <li key={award.title} className="rounded-2xl bg-surface p-4">
             <h3 className="font-bold">{award.title}</h3>
-            <p className="text-2xl font-black break-words">{award.playerNames.join(", ")}</p>
+            <p className="font-display text-xl break-words">{award.playerNames.join(", ")}</p>
             <p>{award.detail}</p>
           </li>
         ))}
       </ul>
-      <ButtonLink href="/leaderboard" variant="secondary">
-        Back to scores
-      </ButtonLink>
+      <Actions>
+        <ButtonLink href="/leaderboard" variant="secondary">
+          Back to scores
+        </ButtonLink>
+      </Actions>
     </Screen>
   );
 }

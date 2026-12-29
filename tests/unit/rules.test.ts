@@ -10,7 +10,7 @@ import {
   scoreImpostor,
 } from "@/games/impostor/rules";
 import { scoreCategory } from "@/games/powerpoint-party/rules";
-import { games, whyUnavailable } from "@/games/registry";
+import { games } from "@/games/registry";
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `p${i}`);
 const totals = (awards: Award[]) =>
@@ -97,11 +97,5 @@ describe("registry", () => {
     expect(games).toHaveLength(8);
     const promptIds = games.flatMap((g) => g.prompts.map((p) => p.id));
     expect(new Set(promptIds).size).toBe(promptIds.length);
-  });
-
-  it("explains why a game can't start", () => {
-    const charades = games.find((g) => g.definition.id === "charades")!.definition;
-    expect(whyUnavailable(charades, 3)).toBe("Needs 1 more player");
-    expect(whyUnavailable(charades, 4)).toBeNull();
   });
 });

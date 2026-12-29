@@ -30,7 +30,7 @@ function About({ game: id, children }: { game: GameId; children: ReactNode }) {
         {game.minPlayers} to {game.maxPlayers} players, about {game.estimatedMinutes} minutes, best
         on a {game.bestScreen === "phone" ? "phone" : "laptop or TV"}
       </p>
-      <ButtonLink href={`/games/${id}`}>Play {game.name}</ButtonLink>
+      <ButtonLink href={`/games/${id}/play`}>Play {game.name}</ButtonLink>
     </div>
   );
 }
@@ -173,8 +173,11 @@ export default function StartPage() {
               <h2 className={medium}>Somebody must win tonight</h2>
               <ol className="mt-10 grid gap-8">
                 {[
-                  ["Add everybody's name", "Three to twenty people, all on one device."],
                   ["Pick a game", "The rules fit on one screen. The app keeps time and score."],
+                  [
+                    "Add everybody's name",
+                    "Three to twenty people, all on one device. You only do it once.",
+                  ],
                   [
                     "Crown the winner",
                     "Points carry from game to game, and the night ends with awards.",
@@ -186,8 +189,8 @@ export default function StartPage() {
                   </li>
                 ))}
               </ol>
-              <ButtonLink href="/players" variant="onDark" className="mt-10 min-h-14 px-7 text-lg">
-                Add your players
+              <ButtonLink href="/games" variant="onDark" className="mt-10 min-h-14 px-7 text-lg">
+                Pick a game
               </ButtonLink>
             </div>
             <Champion className="mx-auto w-full max-w-md self-end" />

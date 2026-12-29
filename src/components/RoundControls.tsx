@@ -16,9 +16,9 @@ export function RoundControls({ skip, onEnd }: { skip?: Skip; onEnd: () => void 
   const isSkip = asking === "skip" && skip !== undefined;
 
   return (
-    <footer className="gutter grid gap-3 pb-8">
+    <footer className="grid gap-3">
       {isSkip || asking === "end" ? (
-        <div className="grid gap-3 rounded-2xl bg-surface p-4">
+        <div className="grid gap-3 rounded-2xl bg-paper p-4">
           <p className="font-bold">
             {isSkip ? skip.question : "End this round? Nobody gets points for it."}
           </p>
@@ -38,7 +38,7 @@ export function RoundControls({ skip, onEnd }: { skip?: Skip; onEnd: () => void 
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap gap-6">
+        <div className="flex flex-wrap gap-6 text-sm">
           {skip && (
             <button className="min-h-11 underline" onClick={() => setAsking("skip")}>
               {skip.label}

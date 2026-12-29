@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, ButtonLink } from "@/components/Button";
+import { Button } from "@/components/Button";
 import {
   CategoryChoices,
   Choice,
@@ -9,7 +9,8 @@ import {
   SubjectChoices,
   toggleItem,
 } from "@/components/Choices";
-import { Screen } from "@/components/Screen";
+import { MoreOptions } from "@/components/MoreOptions";
+import { Actions, Screen } from "@/components/Screen";
 import { filterPrompts } from "@/core/content/prompts";
 import { movePlayer, shuffleTeams } from "@/core/teams/teams";
 import type { Player, Team } from "@/core/types";
@@ -36,7 +37,7 @@ export function SettingsScreen({
   const ids = players.map((p) => p.id);
   const most = maxTeams(players.length);
   const [teams, setTeams] = useState<Team[]>(() =>
-    most >= 2 ? shuffleTeams(ids, Math.min(most, suggestedTeams(players.length))) : [],
+    shuffleTeams(ids, Math.min(most, suggestedTeams(players.length))),
   );
   const [settings, setSettings] = useState<CharadesSettings>(
     initial ?? {
@@ -50,15 +51,6 @@ export function SettingsScreen({
   );
   const change = (part: Partial<CharadesSettings>) => setSettings({ ...settings, ...part });
 
-  if (most < 2) {
-    return (
-      <Screen title="Charades">
-        <p className="text-xl">Charades needs at least 4 players, so each team has two.</p>
-        <ButtonLink href="/players">Add players</ButtonLink>
-      </Screen>
-    );
-  }
-
   const promptCount =
     settings.categories.length && settings.difficulties.length
       ? filterPrompts(prompts, settings).length
@@ -71,20 +63,23 @@ export function SettingsScreen({
   const minutes = Math.ceil((teams.length * settings.turnsPerTeam * settings.turnMs) / 60_000);
 
   return (
-    <Screen title="Charades">
-      <Button
-        className="min-h-16 text-xl"
-        disabled={problem !== null}
-        onClick={() => onStart(settings, teams)}
-      >
-        Start with these teams
-      </Button>
-      <p role="status" className="font-bold">
-        {problem ?? `About ${minutes} minutes of acting. ${promptCount} prompts to pick from.`}
-      </p>
-
+    <Screen title="Set up the game">
+      <ChoiceGroup legend="How many teams?">
+        {[2, 3, 4].map((count) => (
+          <Choice
+            key={count}
+            type="radio"
+            name="teams"
+            checked={teams.length === count}
+            disabled={count > most}
+            onChange={() => setTeams(shuffleTeams(ids, count))}
+          >
+            {count}
+          </Choice>
+        ))}
+      </ChoiceGroup>
       <section aria-labelledby="teams" className="grid gap-3">
-        <h2 id="teams" className="text-xl font-black">
+        <h2 id="teams" className="font-sans text-base font-bold tracking-normal">
           Teams
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -92,15 +87,15 @@ export function SettingsScreen({
             <section
               key={team.id}
               aria-label={team.name}
-              className="min-w-0 rounded-2xl bg-surface p-4"
+              className="min-w-0 rounded-2xl bg-paper p-4"
             >
-              <h3 className="text-lg font-black">{team.name}</h3>
+              <h3 className="mb-1 font-sans text-base font-bold tracking-normal">{team.name}</h3>
               <ul>
                 {team.playerIds.map((id) => {
                   const name = players.find((p) => p.id === id)?.name ?? "Someone";
                   return (
                     <li key={id} className="flex items-center gap-2 py-1">
-                      <span className="min-w-0 flex-1 truncate font-bold">{name}</span>
+                      <span className="min-w-0 flex-1 truncate">{name}</span>
                       <select
                         aria-label={`Team for ${name}`}
                         className="min-h-11 rounded-xl border-2 border-line bg-surface px-2"
@@ -120,76 +115,79 @@ export function SettingsScreen({
             </section>
           ))}
         </div>
-        <Button variant="secondary" onClick={() => setTeams(shuffleTeams(ids, teams.length))}>
+        <Button
+          variant="secondary"
+          className="justify-self-start"
+          onClick={() => setTeams(shuffleTeams(ids, teams.length))}
+        >
           Shuffle the teams
         </Button>
       </section>
-      <ChoiceGroup legend="How many teams?">
-        {[2, 3, 4].map((count) => (
-          <Choice
-            key={count}
-            type="radio"
-            name="teams"
-            checked={teams.length === count}
-            disabled={count > most}
-            onChange={() => setTeams(shuffleTeams(ids, count))}
-          >
-            {count}
+      <MoreOptions hint="Turns, time, sound, level and categories">
+        <ChoiceGroup legend="Turns for each team">
+          {[1, 2, 3, 4, 5].map((count) => (
+            <Choice
+              key={count}
+              type="radio"
+              name="turns"
+              checked={settings.turnsPerTeam === count}
+              onChange={() => change({ turnsPerTeam: count })}
+            >
+              {count}
+            </Choice>
+          ))}
+        </ChoiceGroup>
+        <ChoiceGroup legend="Time for each turn">
+          {[30, 60, 90].map((seconds) => (
+            <Choice
+              key={seconds}
+              type="radio"
+              name="time"
+              checked={settings.turnMs === seconds * 1000}
+              onChange={() => change({ turnMs: seconds * 1000 })}
+            >
+              {seconds} sec
+            </Choice>
+          ))}
+        </ChoiceGroup>
+        <ChoiceGroup legend="Sound">
+          <Choice checked={settings.sound} onChange={() => change({ sound: !settings.sound })}>
+            Buzz when time is up
           </Choice>
-        ))}
-      </ChoiceGroup>
-      <ChoiceGroup legend="Turns for each team">
-        {[1, 2, 3, 4, 5].map((count) => (
-          <Choice
-            key={count}
-            type="radio"
-            name="turns"
-            checked={settings.turnsPerTeam === count}
-            onChange={() => change({ turnsPerTeam: count })}
-          >
-            {count}
-          </Choice>
-        ))}
-      </ChoiceGroup>
-      <ChoiceGroup legend="Time for each turn">
-        {[30, 60, 90].map((seconds) => (
-          <Choice
-            key={seconds}
-            type="radio"
-            name="time"
-            checked={settings.turnMs === seconds * 1000}
-            onChange={() => change({ turnMs: seconds * 1000 })}
-          >
-            {seconds} sec
-          </Choice>
-        ))}
-      </ChoiceGroup>
-      <ChoiceGroup legend="Sound">
-        <Choice checked={settings.sound} onChange={() => change({ sound: !settings.sound })}>
-          Buzz when time is up
-        </Choice>
-      </ChoiceGroup>
-      <ChoiceGroup legend="Level">
-        {LEVELS.map((level) => (
-          <Choice
-            key={level}
-            checked={settings.difficulties.includes(level)}
-            onChange={() => change({ difficulties: toggleItem(settings.difficulties, level) })}
-          >
-            <span className="capitalize">{level}</span>
-          </Choice>
-        ))}
-      </ChoiceGroup>
-      <CategoryChoices
-        all={categories}
-        chosen={settings.categories}
-        onChange={(list) => change({ categories: list })}
-      />
-      <SubjectChoices
-        legend="Allow prompts about"
-        excluded={settings.excludedSubjects}
-        onChange={(excludedSubjects) => change({ excludedSubjects })}
-      />
+        </ChoiceGroup>
+        <ChoiceGroup legend="Level">
+          {LEVELS.map((level) => (
+            <Choice
+              key={level}
+              checked={settings.difficulties.includes(level)}
+              onChange={() => change({ difficulties: toggleItem(settings.difficulties, level) })}
+            >
+              <span className="capitalize">{level}</span>
+            </Choice>
+          ))}
+        </ChoiceGroup>
+        <CategoryChoices
+          all={categories}
+          chosen={settings.categories}
+          onChange={(list) => change({ categories: list })}
+        />
+        <SubjectChoices
+          legend="Allow prompts about"
+          excluded={settings.excludedSubjects}
+          onChange={(excludedSubjects) => change({ excludedSubjects })}
+        />
+      </MoreOptions>
+      <Actions
+        note={
+          <p role="status" className="text-sm font-bold">
+            {problem ?? `About ${minutes} minutes of acting. ${promptCount} prompts to pick from.`}
+          </p>
+        }
+      >
+        <Button disabled={problem !== null} onClick={() => onStart(settings, teams)}>
+          Start with these teams
+        </Button>
+      </Actions>
     </Screen>
   );
 }

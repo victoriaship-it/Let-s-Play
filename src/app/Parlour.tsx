@@ -234,7 +234,7 @@ export function Parlour() {
           </p>
           <div className="flex flex-wrap gap-3">
             <ButtonLink
-              href="/players"
+              href="/games"
               variant={dark ? "onDark" : "primary"}
               className="min-h-14 px-7 text-lg"
             >

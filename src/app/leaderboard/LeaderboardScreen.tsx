@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/Button";
 import { Scoreboard } from "@/components/Scoreboard";
-import { Screen } from "@/components/Screen";
+import { Actions, Screen } from "@/components/Screen";
 import { getStandings, type Standing } from "@/core/scoring/scoring";
 import { useNight, useNightReady } from "@/core/session/store";
 
@@ -19,8 +19,10 @@ export function LeaderboardScreen() {
   if (standings.length === 0) {
     return (
       <Screen title="Scores">
-        <p className="text-xl">Nobody is on the board yet.</p>
-        <ButtonLink href="/players">Add players</ButtonLink>
+        <p className="text-lg">Nobody is on the board yet.</p>
+        <Actions>
+          <ButtonLink href="/players">Add players</ButtonLink>
+        </Actions>
       </Screen>
     );
   }
@@ -44,10 +46,12 @@ export function LeaderboardScreen() {
           Undo last change
         </Button>
       </div>
-      <ButtonLink href="/games">Choose a game</ButtonLink>
-      <ButtonLink href="/awards" variant="secondary">
-        End the night
-      </ButtonLink>
+      <Actions>
+        <ButtonLink href="/games">Choose a game</ButtonLink>
+        <ButtonLink href="/awards" variant="secondary">
+          End the night
+        </ButtonLink>
+      </Actions>
       <NewNight />
     </Screen>
   );
@@ -58,11 +62,15 @@ function ScoreEditor({ standing: { player, points } }: { standing: Standing }) {
   const step = (by: number) => correctScore(player.id, points + by);
   return (
     <li className="flex items-center gap-2 rounded-2xl bg-surface p-2 pl-4">
-      <span className="min-w-0 flex-1 truncate text-lg font-bold">{player.name}</span>
-      <Button variant="secondary" aria-label={`Take 1 from ${player.name}`} onClick={() => step(-1)}>
+      <span className="min-w-0 flex-1 truncate font-bold">{player.name}</span>
+      <Button
+        variant="secondary"
+        aria-label={`Take 1 from ${player.name}`}
+        onClick={() => step(-1)}
+      >
         −
       </Button>
-      <output className="w-10 text-center text-lg font-black tabular-nums">{points}</output>
+      <output className="w-10 text-center font-bold tabular-nums">{points}</output>
       <Button variant="secondary" aria-label={`Give 1 to ${player.name}`} onClick={() => step(1)}>
         +
       </Button>
@@ -76,7 +84,11 @@ function NewNight() {
 
   if (!confirming) {
     return (
-      <Button variant="secondary" onClick={() => setConfirming(true)}>
+      <Button
+        variant="secondary"
+        className="justify-self-start self-start"
+        onClick={() => setConfirming(true)}
+      >
         Start a new night
       </Button>
     );
@@ -89,7 +101,7 @@ function NewNight() {
     <section
       role="alertdialog"
       aria-labelledby="new-night-title"
-      className="grid gap-3 rounded-2xl bg-accent p-5"
+      className="grid max-w-xl gap-3 rounded-3xl bg-accent p-5"
     >
       <h2 id="new-night-title" className="text-xl font-black">
         This clears every score. Are you sure?

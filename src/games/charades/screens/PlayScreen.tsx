@@ -3,9 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/Button";
+import { PassPicture } from "@/components/PassPicture";
 import { RoundControls } from "@/components/RoundControls";
+import { RoundEnd } from "@/components/RoundEnd";
 import { RoundPoints } from "@/components/RoundPoints";
-import { Screen } from "@/components/Screen";
+import { Actions, Screen } from "@/components/Screen";
 import { SecretReveal } from "@/components/SecretReveal";
 import { activePlayers } from "@/core/players/players";
 import { useNight, useNightReady } from "@/core/session/store";
@@ -65,21 +67,13 @@ export function PlayScreen() {
       <Screen title={round.awards.length ? "That's the game!" : "Nobody guessed anything!"}>
         <TeamScores round={round} />
         <RoundPoints awards={round.awards} nameOf={nameOf} />
-        <Button
-          className="min-h-16 text-xl"
-          onClick={() => {
+        <RoundEnd
+          onPlayAgain={() => {
             setLastSettings(round.settings);
             setCurrentGame(null);
           }}
-        >
-          Play again
-        </Button>
-        <Button variant="secondary" onClick={() => leave("/leaderboard")}>
-          See the scores
-        </Button>
-        <Button variant="secondary" onClick={() => leave("/games")}>
-          Choose another game
-        </Button>
+          onLeave={leave}
+        />
       </Screen>
     );
   }
@@ -88,7 +82,7 @@ export function PlayScreen() {
     <>
       {round.phase === "ready" && (
         <Screen title={`Pass to ${actor}`}>
-          <p className="text-xl">
+          <p className="text-lg">
             {actor} is acting. Only {team.name} guesses:{" "}
             {team.playerIds
               .filter((id) => id !== actorId)
@@ -99,16 +93,17 @@ export function PlayScreen() {
           <p className="font-bold">
             Turn {number} of {round.settings.turnsPerTeam}
           </p>
-          <Button
-            className="min-h-20 text-xl"
-            onClick={() => {
-              if (round.settings.sound) prepareSound();
-              update({ ...round, phase: "play", prompt: nextPrompt() });
-            }}
-          >
-            Start the clock
-          </Button>
-          {round.turn > 0 && <TeamScores round={round} />}
+          {round.turn > 0 ? <TeamScores round={round} /> : <PassPicture />}
+          <Actions>
+            <Button
+              onClick={() => {
+                if (round.settings.sound) prepareSound();
+                update({ ...round, phase: "play", prompt: nextPrompt() });
+              }}
+            >
+              Start the clock
+            </Button>
+          </Actions>
         </Screen>
       )}
       {round.phase === "play" && (
@@ -130,37 +125,35 @@ export function PlayScreen() {
         />
       )}
       {round.phase === "review" && (
-        <div className="bg-ink text-paper">
-          <Screen title="Time up!">
-            <p className="text-xl">
-              {team.name} got {round.attempts.filter((a) => a.correct).length}. Tick or untick
-              anything that is wrong.
-            </p>
-            <ul className="grid gap-2">
-              {round.attempts.map((attempt, index) => (
-                <li key={index}>
-                  <label className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-paper bg-surface px-4 text-lg font-bold text-ink has-checked:border-primary has-checked:bg-primary has-checked:text-white">
-                    <input
-                      type="checkbox"
-                      className="size-6 shrink-0 accent-plum"
-                      checked={attempt.correct}
-                      onChange={() =>
-                        update({
-                          ...round,
-                          attempts: round.attempts.map((other, i) =>
-                            i === index ? { ...other, correct: !other.correct } : other,
-                          ),
-                        })
-                      }
-                    />
-                    <span className="min-w-0 break-words">{attempt.text}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
+        <Screen title="Time up!">
+          <p className="text-lg">
+            {team.name} got {round.attempts.filter((a) => a.correct).length}. Tick or untick
+            anything that is wrong.
+          </p>
+          <ul className="grid gap-2">
+            {round.attempts.map((attempt, index) => (
+              <li key={index}>
+                <label className="flex min-h-12 items-center gap-3 rounded-2xl border-2 border-line bg-surface px-4 font-bold has-checked:border-primary has-checked:bg-primary has-checked:text-white">
+                  <input
+                    type="checkbox"
+                    className="size-6 shrink-0 accent-plum"
+                    checked={attempt.correct}
+                    onChange={() =>
+                      update({
+                        ...round,
+                        attempts: round.attempts.map((other, i) =>
+                          i === index ? { ...other, correct: !other.correct } : other,
+                        ),
+                      })
+                    }
+                  />
+                  <span className="min-w-0 break-words">{attempt.text}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <Actions>
             <Button
-              variant="onDark"
-              className="min-h-16 text-xl"
               onClick={() => {
                 const next = confirmTurn(round);
                 update(next);
@@ -169,8 +162,8 @@ export function PlayScreen() {
             >
               {isLast ? "Finish the game" : "Next team"}
             </Button>
-          </Screen>
-        </div>
+          </Actions>
+        </Screen>
       )}
       <RoundControls onEnd={() => leave("/games")} />
     </>
@@ -199,11 +192,11 @@ function TurnScreen({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p
           role="timer"
-          className={`rounded-2xl px-4 text-5xl font-black tabular-nums sm:text-6xl ${remainingMs <= 10_000 ? "bg-ink text-paper" : "bg-surface text-primary"}`}
+          className={`rounded-2xl px-4 font-display text-4xl leading-tight tabular-nums sm:text-5xl ${remainingMs <= 10_000 ? "bg-ink text-paper" : "bg-paper"}`}
         >
           {formatTime(remainingMs)}
         </p>
-        <p className="text-2xl font-black">{correct} correct</p>
+        <p className="font-bold">{correct} correct</p>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={running ? pause : start}>
             {running ? "Pause" : "Resume"}
@@ -216,20 +209,16 @@ function TurnScreen({
       <SecretReveal compact secretKey={`${round.attempts.length}`}>
         <span className="break-words">{round.prompt}</span>
       </SecretReveal>
-      <div className="sticky bottom-0 -mt-3 grid grid-cols-[1fr_2fr] gap-4 bg-paper py-3">
+      <div className="sticky bottom-0 z-10 mt-auto grid grid-cols-[1fr_2fr] gap-3 bg-surface py-3">
         <Button
           variant="secondary"
-          className="min-h-20 border-dashed text-xl"
+          className="min-h-16 text-lg"
           disabled={!running}
           onClick={() => onAttempt(false)}
         >
           Skip
         </Button>
-        <Button
-          className="min-h-20 text-2xl"
-          disabled={!running}
-          onClick={() => onAttempt(true)}
-        >
+        <Button className="min-h-16 text-lg" disabled={!running} onClick={() => onAttempt(true)}>
           ✓ Correct
         </Button>
       </div>
@@ -245,7 +234,7 @@ function TeamScores({ round }: { round: CharadesRound }) {
         .map((team) => (
           <li
             key={team.id}
-            className="flex justify-between rounded-2xl bg-accent px-4 py-3 text-lg font-black"
+            className="flex justify-between rounded-2xl bg-paper px-4 py-2.5 font-bold"
           >
             <span>{team.name}</span>
             <span className="tabular-nums">{round.correctByTeam[team.id] ?? 0} correct</span>

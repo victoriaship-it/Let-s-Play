@@ -22,6 +22,7 @@ const COLUMNS: { title: string; links: (readonly [href: string, label: string])[
       ["/privacy", "Privacy Policy"],
       ["/terms", "Terms & Conditions"],
       ["/faq", "FAQ"],
+      ["/credits", "Photo credits"],
     ],
   },
 ];

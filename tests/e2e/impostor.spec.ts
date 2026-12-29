@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fillWithNumbers } from "./players";
 
 type Saved = {
   impostorIds: string[];
@@ -21,12 +22,9 @@ const savedRound = (page: Page) =>
   });
 
 async function startWith(page: Page, count: number) {
-  await page.goto("/players");
-  await page.getByRole("combobox").selectOption(String(count));
-  await page.getByRole("button", { name: "Fill with numbers" }).click();
+  await fillWithNumbers(page, count);
   await expect(page.getByRole("list", { name: "Players" }).getByRole("listitem")).toHaveCount(count);
-  await page.goto("/games/impostor");
-  await page.getByRole("link", { name: "No TV, let's play" }).click();
+  await page.goto("/games/impostor/play");
   await page.getByRole("button", { name: "Deal the roles" }).click();
 }
 

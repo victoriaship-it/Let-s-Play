@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { fillWithNumbers } from "./players";
 
 const START_TEXT: Record<string, string> = {
   Impostor: "Deal the roles",
@@ -19,19 +20,29 @@ async function addNames(page: Page, ...names: string[]) {
   }
 }
 
-test("from the start screen to every game, and names survive a refresh", async ({ page }) => {
+test("from the start screen into a game, adding players on the way", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Start playing" }).click();
+  await page.getByRole("link", { name: "Play Charades" }).click();
+
+  await expect(page.getByRole("heading", { name: "Who is playing?" })).toBeVisible();
+  const next = page.getByRole("button", { name: "Next", exact: true });
+  await expect(page.getByText("Add 4 more players to start.")).toBeVisible();
   await addNames(page, "Ada", "Bayo", "Chi");
-
-  await page.getByRole("link", { name: "Choose a game" }).click();
-  await expect(page.getByText("Needs 1 more player")).toBeVisible();
-
-  await page.getByRole("link", { name: "Players", exact: true }).click();
+  await expect(next).toBeDisabled();
   await addNames(page, "Dami");
-  await page.reload();
-  await expect(page.getByText("Dami")).toBeVisible();
+  await next.click();
+  await expect(page.getByRole("button", { name: START_TEXT.Charades! })).toBeVisible();
 
+  // Names can be changed from the setup screen, and the teams follow.
+  await page.getByRole("button", { name: "Change players" }).click();
+  await addNames(page, "Efe");
+  await next.click();
+  await expect(page.getByLabel("Team for Efe")).toBeVisible();
+
+  // Every other game already knows who is playing, also after a refresh.
+  await page.reload();
+  await expect(page.getByLabel("Team for Efe")).toBeVisible();
   for (const [game, hasSecrets] of [
     ["Impostor", true],
     ["PowerPoint Party", false],
@@ -43,15 +54,15 @@ test("from the start screen to every game, and names survive a refresh", async (
     ["Say It Like", true],
   ] as const) {
     await page.goto("/games");
-    await page.getByRole("link", { name: `Choose ${game}` }).click();
-    await expect(page.getByRole("heading", { name: game, level: 1 })).toBeVisible();
+    await page.getByRole("link", { name: `Play ${game}` }).click();
+    await expect(page.getByRole("button", { name: START_TEXT[game]! })).toBeVisible();
     await expect(page.getByText("Is this showing on a TV?")).toHaveCount(hasSecrets ? 1 : 0);
-    await page
-      .getByRole("main")
-      .getByRole("link", { name: /let's play$/i })
-      .click();
-    await expect(page.getByText(START_TEXT[game]!)).toBeVisible();
   }
+});
+
+test("old links to a game's page still work", async ({ page }) => {
+  await page.goto("/games/impostor");
+  await expect(page).toHaveURL(/\/games\/impostor\/play$/);
 });
 
 test("scores can be corrected, undone, kept through a refresh and cleared", async ({ page }) => {
@@ -79,12 +90,12 @@ test("scores can be corrected, undone, kept through a refresh and cleared", asyn
 
 test("nothing spills off the side of the screen", async ({ page }) => {
   await page.goto("/players");
+  await addNames(page, "Oluwatobiloba Adeyemi-Coker".slice(0, 24));
   await page.getByRole("button", { name: "Fill with numbers" }).click();
   for (const path of [
     "/",
     "/players",
     "/games",
-    "/games/impostor",
     "/games/impostor/play",
     "/games/powerpoint-party/play",
     "/games/debate-arena/play",
@@ -113,6 +124,9 @@ test("the start page keeps working when the light goes", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Take the light" }).click();
   await expect(page.getByText("NEPA has taken the light.")).toBeVisible();
+  // The menu goes dark too. White words on a pale bar could not be read.
+  await expect(page.getByRole("banner")).toHaveCSS("background-color", "rgb(23, 21, 43)");
+  await expect(page.getByRole("banner")).toHaveCSS("color", "rgb(255, 255, 255)");
   await page.getByRole("button", { name: "Up NEPA!" }).click();
   await expect(page.getByText("no wahala")).toBeVisible();
 });
@@ -126,17 +140,38 @@ test("visitors can guess an act on the start page", async ({ page }) => {
   await expect(page.getByText("Correct! Your team gets it.")).toBeVisible();
 });
 
+/** How far any words stick out of the slide. */
+const spillOf = (slide: Locator) =>
+  slide.evaluate((el) => {
+    const frame = el.getBoundingClientRect();
+    const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let worst = 0;
+    while (words.nextNode()) {
+      const text = words.currentNode;
+      if (!text.textContent!.trim() || text.parentElement!.closest("svg, [aria-hidden]")) continue;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const box = range.getBoundingClientRect();
+      worst = Math.max(
+        worst,
+        frame.left - box.left,
+        box.right - frame.right,
+        frame.top - box.top,
+        box.bottom - frame.bottom,
+      );
+    }
+    return Math.round(worst);
+  });
+
 test("the start page demo shows a new topic and slide that fit", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const slide = page.getByTestId("demo-slide");
   const before = await slide.innerText();
   for (let i = 0; i < 80; i++) {
     await page.getByRole("button", { name: "Give me another" }).click();
     if (i === 0) expect(await slide.innerText()).not.toBe(before);
-    const spill = await slide.evaluate((el) => {
-      const inner = el.firstElementChild!.firstElementChild!.getBoundingClientRect();
-      return Math.max(inner.height - el.clientHeight, el.scrollWidth - el.clientWidth);
-    });
+    const spill = await spillOf(slide);
     expect(spill, await slide.innerText()).toBeLessThanOrEqual(0);
   }
 });
@@ -193,7 +228,7 @@ test("the footer leads to every page, and its big name fills the width", async (
     return [text.getBoundingClientRect().width, outer.width];
   });
   expect(name! / box!).toBeGreaterThan(0.97);
-  for (const title of ["Privacy Policy", "Terms & Conditions", "FAQ"]) {
+  for (const title of ["Privacy Policy", "Terms & Conditions", "FAQ", "Photo credits"]) {
     await footer.getByRole("link", { name: title }).click();
     await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
     expect(
@@ -203,14 +238,11 @@ test("the footer leads to every page, and its big name fills the width", async (
 });
 
 test("the matching slides on the start page fit", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const slide = page.getByTestId("deck-slide");
   for (let i = 0; i < 15; i++) {
-    const spill = await slide.evaluate((el) => {
-      const parts = [...el.firstElementChild!.children].map((part) => part.getBoundingClientRect());
-      const height = parts.at(-1)!.bottom - parts[0]!.top;
-      return Math.max(height - el.clientHeight, el.scrollWidth - el.clientWidth);
-    });
+    const spill = await spillOf(slide);
     expect(spill, await slide.innerText()).toBeLessThanOrEqual(0);
     await page.getByRole("button", { name: "Next slide", exact: true }).click();
     if (i % 5 === 4) await page.getByRole("button", { name: "Change the topic" }).click();
@@ -279,7 +311,7 @@ test("pages not opened before still work without internet", async ({ page, conte
   await page.reload();
   await expect(page.getByText("Dami")).toBeVisible();
   await page.getByRole("link", { name: "Choose a game" }).click();
-  await page.getByRole("link", { name: "Choose Charades" }).click();
+  await page.getByRole("link", { name: "Play Charades" }).click();
   await expect(page.getByText("Is this showing on a TV?")).toBeVisible();
   await page.goto("/games/debate-arena/play");
   await expect(page.getByText("Pick a topic and sides")).toBeVisible();
@@ -293,4 +325,51 @@ test("the page does not reload when the internet comes back", async ({ page, con
   await context.setOffline(false);
   await page.waitForTimeout(1000);
   await expect(page.getByLabel("Player name")).toHaveValue("Half typed");
+});
+
+test("every game shows its main button without scrolling", async ({ page }, info) => {
+  await page.setViewportSize(
+    info.project.name === "phone" ? { width: 360, height: 640 } : { width: 1280, height: 720 },
+  );
+  await page.goto("/players");
+  await addNames(page, "Ada", "Bayo", "Chi", "Dapo", "Efe", "Femi");
+  for (const name of Object.keys(START_TEXT)) {
+    const id = name.toLowerCase().replaceAll(" ", "-").replace("pitch-me-if-you-can", "pitch-me");
+    await page.goto(`/games/${id}/play`);
+    await expect(page.getByRole("button", { name: START_TEXT[name]! })).toBeInViewport({
+      ratio: 1,
+    });
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(0);
+  }
+});
+
+test("the back button leaves a game, and the game carries on afterwards", async ({ page }) => {
+  await fillWithNumbers(page, 4);
+  await page.goto("/games/charades/play");
+  await page.getByRole("button", { name: "Start with these teams" }).click();
+  const title = await page.getByRole("heading", { level: 1 }).innerText();
+  const back = page.getByRole("link", { name: "Back to all games" });
+  await expect(back.filter({ visible: true })).toBeInViewport();
+  await back.filter({ visible: true }).click();
+  await expect(page.getByRole("heading", { name: "Pick a game" })).toBeVisible();
+  await page.getByRole("link", { name: "Play Charades" }).click();
+  await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+});
+
+test("the start page always opens at the top", async ({ page }) => {
+  const logo = page.getByRole("banner").getByRole("link", { name: "Let's Play" });
+  const height = () => page.evaluate(() => Math.round(window.scrollY));
+  for (const path of ["/games", "/players", "/leaderboard", "/games/impostor/play", "/"]) {
+    await page.goto(path);
+    await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
+    await logo.click();
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("contentinfo")).toBeAttached();
+    // Long enough for a slide down the page to show itself.
+    await page.waitForTimeout(1000);
+    expect(await height(), `from ${path}`).toBe(0);
+  }
 });

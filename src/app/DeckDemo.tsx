@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Button } from "@/components/Button";
 import { Person } from "@/components/art/Person";
 import { prompts, slidesFor } from "@/games/make-it-make-sense/decks";
-import { slideGround } from "@/games/make-it-make-sense/ground";
 import { SlideView } from "@/games/powerpoint-party/screens/SlideView";
 import type { Slide } from "@/games/powerpoint-party/slides";
 
@@ -59,9 +58,7 @@ function Thumbnail({ slide }: { slide: Slide }) {
       aria-hidden
       className="block h-[33px] w-[52px] overflow-hidden rounded-md sm:h-[55px] sm:w-[88px]"
     >
-      <span
-        className={`grid h-[400px] w-[640px] origin-top-left scale-[0.0825] items-center p-8 [--slide-h:4px] [--slide-min:4px] [--slide-w:6.4px] sm:scale-[0.1375] ${slideGround(slide)}`}
-      >
+      <span className="slide-still block h-[400px] w-[640px] origin-top-left scale-[0.0825] sm:scale-[0.1375]">
         <SlideView slide={slide} />
       </span>
     </span>
@@ -84,18 +81,17 @@ export function DeckDemo() {
         >
           {topic.text}
         </p>
-        <div
-          data-testid="deck-slide"
-          className={`@container-size h-80 overflow-hidden rounded-2xl transition-colors duration-300 sm:h-[24rem] ${slideGround(slide)}`}
-        >
-          <div className="grid h-full content-center gap-4 p-5 [--slide-h:1cqh] [--slide-min:1cqmin] [--slide-w:1.35cqw] sm:p-8">
-            {at.slide === 0 && (
-              <svg viewBox="0 -14 270 134" aria-hidden className="mx-auto h-28 sm:h-36">
-                {COVERS[at.topic]}
-              </svg>
-            )}
-            <SlideView slide={slide} />
-          </div>
+        <div data-testid="deck-slide" className="h-80 overflow-hidden rounded-2xl sm:h-[24rem]">
+          <SlideView
+            slide={slide}
+            cover={
+              at.slide === 0 && (
+                <svg viewBox="0 -14 270 134" aria-hidden className="block w-full">
+                  {COVERS[at.topic]}
+                </svg>
+              )
+            }
+          />
         </div>
         <ul aria-label="Slides" className="flex justify-between gap-1 pt-3">
           {slides.map((each, index) => (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, ButtonLink } from "@/components/Button";
+import { Button } from "@/components/Button";
 import {
   CategoryChoices,
   Choice,
@@ -9,9 +9,9 @@ import {
   SubjectChoices,
   toggleItem,
 } from "@/components/Choices";
-import { Screen } from "@/components/Screen";
+import { MoreOptions } from "@/components/MoreOptions";
+import { Actions, Screen } from "@/components/Screen";
 import { filterPrompts } from "@/core/content/prompts";
-import { MIN_PLAYERS } from "@/core/players/players";
 import { categories, prompts } from "../content";
 import {
   DEFAULT_DISCUSSION_MS,
@@ -48,15 +48,6 @@ export function SettingsScreen({
   };
   const change = (part: Partial<ImpostorSettings>) => setChosen({ ...settings, ...part });
 
-  if (playerCount < MIN_PLAYERS) {
-    return (
-      <Screen title="Impostor">
-        <p className="text-xl">Impostor needs at least {MIN_PLAYERS} players.</p>
-        <ButtonLink href="/players">Add players</ButtonLink>
-      </Screen>
-    );
-  }
-
   // An empty list means "no filter" to the shared picker, so it is counted as nothing here.
   const wordCount =
     settings.categories.length && settings.difficulties.length
@@ -64,21 +55,7 @@ export function SettingsScreen({
       : 0;
 
   return (
-    <Screen title="Impostor">
-      <p className="text-xl">{playerCount} players. Change anything, or just deal.</p>
-      <Button
-        className="min-h-16 text-xl"
-        disabled={wordCount === 0}
-        onClick={() => onStart(settings)}
-      >
-        Deal the roles
-      </Button>
-      <p role="status" className="font-bold">
-        {wordCount === 0
-          ? "Pick at least one category and one level."
-          : `${wordCount} ${wordCount === 1 ? "word" : "words"} to pick from.`}
-      </p>
-
+    <Screen title="Set up the game">
       <ChoiceGroup legend="Impostors">
         {[1, 2].map((count) => (
           <Choice
@@ -106,27 +83,42 @@ export function SettingsScreen({
           </Choice>
         ))}
       </ChoiceGroup>
-      <ChoiceGroup legend="Word level">
-        {LEVELS.map((level) => (
-          <Choice
-            key={level}
-            checked={settings.difficulties.includes(level)}
-            onChange={() => change({ difficulties: toggleItem(settings.difficulties, level) })}
-          >
-            <span className="capitalize">{level}</span>
-          </Choice>
-        ))}
-      </ChoiceGroup>
-      <CategoryChoices
-        all={categories}
-        chosen={settings.categories}
-        onChange={(chosenCategories) => change({ categories: chosenCategories })}
-      />
-      <SubjectChoices
-        legend="Allow words about"
-        excluded={settings.excludedSubjects}
-        onChange={(excludedSubjects) => change({ excludedSubjects })}
-      />
+      <MoreOptions hint="Word level, categories and touchy subjects">
+        <ChoiceGroup legend="Word level">
+          {LEVELS.map((level) => (
+            <Choice
+              key={level}
+              checked={settings.difficulties.includes(level)}
+              onChange={() => change({ difficulties: toggleItem(settings.difficulties, level) })}
+            >
+              <span className="capitalize">{level}</span>
+            </Choice>
+          ))}
+        </ChoiceGroup>
+        <CategoryChoices
+          all={categories}
+          chosen={settings.categories}
+          onChange={(chosenCategories) => change({ categories: chosenCategories })}
+        />
+        <SubjectChoices
+          legend="Allow words about"
+          excluded={settings.excludedSubjects}
+          onChange={(excludedSubjects) => change({ excludedSubjects })}
+        />
+      </MoreOptions>
+      <Actions
+        note={
+          <p role="status" className="text-sm font-bold">
+            {wordCount === 0
+              ? "Pick at least one category and one level."
+              : `${wordCount} ${wordCount === 1 ? "word" : "words"} to pick from.`}
+          </p>
+        }
+      >
+        <Button disabled={wordCount === 0} onClick={() => onStart(settings)}>
+          Deal the roles
+        </Button>
+      </Actions>
     </Screen>
   );
 }

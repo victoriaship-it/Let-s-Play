@@ -4,10 +4,7 @@ export function Scoreboard({ standings }: { standings: readonly Standing[] }) {
   return (
     <ol className="grid gap-2" aria-label="Ranking">
       {standings.map(({ player, points, rank }) => (
-        <li
-          key={player.id}
-          className="flex items-center gap-4 rounded-2xl bg-surface px-4 py-3 text-lg"
-        >
+        <li key={player.id} className="flex items-center gap-4 rounded-2xl bg-surface px-4 py-2.5">
           <span className="w-8 font-black tabular-nums">{rank}</span>
           <span className="min-w-0 flex-1 truncate font-bold">{player.name}</span>
           <span className="font-black tabular-nums">

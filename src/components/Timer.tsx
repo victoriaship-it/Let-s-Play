@@ -23,19 +23,18 @@ export function Timer({
   return (
     <section
       aria-label={label}
-      className={`rounded-2xl p-6 text-center ${finished ? "bg-ink text-paper" : "bg-surface"}`}
+      className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-3xl px-5 py-4 sm:px-7 ${finished ? "bg-ink text-white" : "bg-paper"}`}
     >
-      <p className="font-bold">{label}</p>
-      <p
-        role="timer"
-        className={`text-8xl font-black sm:text-9xl ${finished ? "" : "text-primary"}`}
-      >
-        {formatTime(remainingMs)}
-      </p>
-      <p aria-live="assertive" className="min-h-8 text-xl font-bold">
-        {finished ? "Time up!" : ""}
-      </p>
-      <div className="mt-2 flex justify-center gap-3">
+      <div>
+        <p className="font-bold">{finished ? "Time up!" : label}</p>
+        <p role="timer" className="font-display text-6xl leading-tight tabular-nums sm:text-7xl">
+          {formatTime(remainingMs)}
+        </p>
+        <p aria-live="assertive" className="sr-only">
+          {finished ? "The time has finished." : ""}
+        </p>
+      </div>
+      <div className="flex gap-2">
         {!finished && (
           <Button variant={running ? "secondary" : "primary"} onClick={running ? pause : start}>
             {running ? "Pause" : remainingMs < durationMs ? "Resume" : "Start"}

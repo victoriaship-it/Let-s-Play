@@ -5,7 +5,7 @@ export function Big({ children, testId }: { children: ReactNode; testId?: string
   return (
     <p
       data-testid={testId}
-      className="rounded-2xl bg-accent p-6 text-[clamp(1.5rem,4vw,3.25rem)] leading-tight font-black text-balance break-words"
+      className="rounded-3xl bg-accent p-5 font-display text-[clamp(1.5rem,2.8vw,2.5rem)] leading-tight text-balance break-words sm:p-7"
     >
       {children}
     </p>

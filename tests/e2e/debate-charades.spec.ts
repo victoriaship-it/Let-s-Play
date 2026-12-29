@@ -1,11 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fillWithNumbers } from "./players";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 
 async function open(page: Page, count: number, game: string) {
-  await page.goto("/players");
-  await page.getByRole("combobox").selectOption(String(count));
-  await button(page, "Fill with numbers").click();
+  await fillWithNumbers(page, count);
   await expect(page.getByRole("list", { name: "Players" }).getByRole("listitem")).toHaveCount(count);
   await page.goto(`/games/${game}/play`);
 }
@@ -39,6 +38,7 @@ test("a full debate with rebuttals, then points for the winning side", async ({ 
 test("a debate can end in a tie, without rebuttals", async ({ page }) => {
   await open(page, 3, "debate-arena");
   await expect(page.getByLabel("Teams of 2 (needs 5 players)")).toBeDisabled();
+  await page.getByText("More options").click();
   await page.getByRole("group", { name: "Rebuttals" }).getByText("Off").click();
   await button(page, "Pick a topic and sides").click();
   await button(page, "Start preparing").click();
@@ -58,6 +58,7 @@ const currentPrompt = (page: Page) =>
 test("a full game of charades, with a corrected tap and hidden prompts", async ({ page }) => {
   await page.clock.install();
   await open(page, 4, "charades");
+  await page.getByText("More options").click();
   await page.getByRole("group", { name: "Turns for each team" }).getByText("1", { exact: true }).click();
   await button(page, "Start with these teams").click();
 

@@ -5,6 +5,7 @@ import { Button } from "@/components/Button";
 import { formatTime } from "@/core/timer/timer";
 import { useTimer } from "@/core/timer/useTimer";
 import type { PartyProps } from "./PartyGame";
+import { BackToGames } from "@/components/BackToGames";
 import { SlideView } from "./SlideView";
 
 /** Covers the whole screen. Tap the slide, use the arrow keys, or press the buttons to move. */
@@ -33,10 +34,11 @@ export function PresentScreen({ config, round, update }: PartyProps) {
 
   const urgent = remainingMs <= 10_000;
   return (
-    <main className="fixed inset-0 z-30 grid grid-rows-[auto_1fr_auto] bg-paper">
-      <div className="flex items-center justify-between gap-4 px-4 py-2">
-        <div className="min-w-0">
-          <p className="line-clamp-3 text-[clamp(1rem,1.8vw,1.75rem)] leading-tight font-black">
+    <main className="fixed inset-0 z-30 grid grid-rows-[auto_minmax(0,1fr)_auto] bg-paper">
+      <div className="flex items-center gap-3 px-3 py-2 sm:px-4">
+        <BackToGames />
+        <div className="min-w-0 flex-1">
+          <p className="line-clamp-3 font-display text-[clamp(1rem,1.5vw,1.5rem)] leading-tight">
             {round.topic}
           </p>
           <p className="text-sm font-bold">
@@ -45,7 +47,7 @@ export function PresentScreen({ config, round, update }: PartyProps) {
         </div>
         <p
           role="timer"
-          className={`shrink-0 rounded-2xl px-4 text-[clamp(2rem,5vw,4rem)] font-black tabular-nums ${urgent ? "bg-ink text-paper" : "bg-surface text-primary"}`}
+          className={`shrink-0 rounded-2xl px-4 font-display text-[clamp(1.75rem,3.2vw,2.75rem)] tabular-nums ${urgent ? "bg-ink text-paper" : "bg-surface text-primary"}`}
         >
           {formatTime(remainingMs)}
         </p>
@@ -53,7 +55,7 @@ export function PresentScreen({ config, round, update }: PartyProps) {
       <div
         data-testid="slide"
         aria-live="polite"
-        className={`grid cursor-pointer items-center overflow-y-auto px-4 py-2 select-none ${(slide && config.groundFor?.(slide)) ?? ""}`}
+        className="min-h-0 cursor-pointer select-none"
         onClick={() => go(1)}
       >
         {slide && <SlideView slide={slide} />}

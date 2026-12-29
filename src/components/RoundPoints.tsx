@@ -18,7 +18,7 @@ export function RoundPoints({
         .map(([id, points]) => (
           <li
             key={id}
-            className="flex justify-between gap-4 rounded-2xl bg-surface px-4 py-3 text-lg font-bold"
+            className="flex justify-between gap-4 rounded-2xl bg-paper px-4 py-2.5 font-bold"
           >
             <span className="min-w-0 truncate">{nameOf(id)}</span>
             <span className="tabular-nums">+{points}</span>

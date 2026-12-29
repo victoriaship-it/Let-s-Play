@@ -2,14 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type ComponentType } from "react";
-import { Button, ButtonLink } from "@/components/Button";
+import { Button } from "@/components/Button";
 import { CategoryChoices, Choice, ChoiceGroup, toggleItem } from "@/components/Choices";
 import { CustomPrompts } from "@/components/CustomPrompts";
 import { RoundControls } from "@/components/RoundControls";
+import { RoundEnd } from "@/components/RoundEnd";
 import { RoundPoints } from "@/components/RoundPoints";
-import { Screen } from "@/components/Screen";
+import { MoreOptions } from "@/components/MoreOptions";
+import { Actions, Screen } from "@/components/Screen";
 import { customToPrompts, filterPrompts, type PromptFilter } from "@/core/content/prompts";
-import { activePlayers, MIN_PLAYERS } from "@/core/players/players";
+import { activePlayers } from "@/core/players/players";
 import type { Award } from "@/core/scoring/scoring";
 import { useNight, useNightReady } from "@/core/session/store";
 import type { GameId, Player, Prompt } from "@/core/types";
@@ -109,23 +111,15 @@ export function TurnGame<Card>({ config }: { config: TurnGameConfig<Card> }) {
         {round.awards.length > 0 ? (
           <RoundPoints awards={round.awards} nameOf={nameOf} />
         ) : (
-          <p className="text-xl">A hard room. Try again and beg better.</p>
+          <p className="text-lg">A hard room. Try again and beg better.</p>
         )}
-        <Button
-          className="min-h-16 text-xl"
-          onClick={() => {
+        <RoundEnd
+          onPlayAgain={() => {
             setLastSettings(round.settings);
             setCurrentGame(null);
           }}
-        >
-          Play again
-        </Button>
-        <Button variant="secondary" onClick={() => leave("/leaderboard")}>
-          See the scores
-        </Button>
-        <Button variant="secondary" onClick={() => leave("/games")}>
-          Choose another game
-        </Button>
+          onLeave={leave}
+        />
       </Screen>
     );
   }
@@ -152,24 +146,23 @@ export function TurnGame<Card>({ config }: { config: TurnGameConfig<Card> }) {
         <Screen title="Running order">
           <ol className="grid gap-2">
             {round.order.map((playerId, index) => (
-              <li
-                key={playerId}
-                className="flex gap-4 rounded-2xl bg-surface px-4 py-3 text-lg font-bold"
-              >
+              <li key={playerId} className="flex gap-4 rounded-2xl bg-paper px-4 py-2.5 font-bold">
                 <span className="w-6 tabular-nums">{index + 1}</span>
                 <span className="min-w-0 break-words">{nameOf(playerId)}</span>
               </li>
             ))}
           </ol>
-          <Button className="min-h-16 text-xl wrap-anywhere" onClick={() => startTurn(0)}>
-            Start with {nameOf(round.order[0]!)}
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => update(createTurnRound<Card>(round.settings, round.order))}
-          >
-            Shuffle again
-          </Button>
+          <Actions>
+            <Button className="wrap-anywhere" onClick={() => startTurn(0)}>
+              Start with {nameOf(round.order[0]!)}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => update(createTurnRound<Card>(round.settings, round.order))}
+            >
+              Shuffle again
+            </Button>
+          </Actions>
         </Screen>
         {controls}
       </>
@@ -191,19 +184,21 @@ export function TurnGame<Card>({ config }: { config: TurnGameConfig<Card> }) {
         finish={(awards, card = round.card!) => update(endTurn({ ...round, card }, awards))}
       />
       {round.phase === "reveal" && (
-        <div className="gutter grid gap-6 pb-8">
+        <div className="flex flex-1 flex-col gap-5 pt-2">
           {round.turnAwards.length > 0 && <RoundPoints awards={round.turnAwards} nameOf={nameOf} />}
-          <Button
-            className="min-h-16 text-xl wrap-anywhere"
-            onClick={() => {
-              if (nextId) return startTurn(round.turn + 1);
-              // Points are added once, as the round moves to its result.
-              update({ ...round, phase: "result" });
-              awardPoints(round.awards, id);
-            }}
-          >
-            {nextId ? `Next up: ${nameOf(nextId)}` : "Finish the round"}
-          </Button>
+          <Actions>
+            <Button
+              className="wrap-anywhere"
+              onClick={() => {
+                if (nextId) return startTurn(round.turn + 1);
+                // Points are added once, as the round moves to its result.
+                update({ ...round, phase: "result" });
+                awardPoints(round.awards, id);
+              }}
+            >
+              {nextId ? `Next up: ${nameOf(nextId)}` : "Finish the round"}
+            </Button>
+          </Actions>
         </div>
       )}
       {controls}
@@ -222,23 +217,12 @@ function Settings<Card>({
   initial?: TurnSettings;
   onStart: (settings: TurnSettings, playerIds: string[]) => void;
 }) {
-  const { id, name, categories, prompts, noun, customExample } = config;
+  const { id, categories, prompts, noun, customExample } = config;
   const custom = useNight((s) => s.customPrompts[id]);
   const [chosen, setChosen] = useState(() => suggestPresenters(players.map((p) => p.id)));
   const [settings, setSettings] = useState<TurnSettings>(
     initial ?? { categories: [...categories, "custom"], talkMs: config.defaultSeconds * 1000 },
   );
-
-  if (players.length < MIN_PLAYERS) {
-    return (
-      <Screen title={name}>
-        <p className="text-xl">
-          {name} needs at least {MIN_PLAYERS} players.
-        </p>
-        <ButtonLink href="/players">Add players</ButtonLink>
-      </Screen>
-    );
-  }
 
   const count = settings.categories.length
     ? filterPrompts([...prompts, ...customToPrompts(custom)], settings).length
@@ -251,18 +235,7 @@ function Settings<Card>({
         : null;
 
   return (
-    <Screen title={name}>
-      <Button
-        className="min-h-16 text-xl"
-        disabled={problem !== null}
-        onClick={() => onStart(settings, chosen)}
-      >
-        Set the order
-      </Button>
-      <p role="status" className="font-bold">
-        {problem ??
-          `${chosen.length} ${chosen.length === 1 ? "turn" : "turns"}. ${count} ${noun[count === 1 ? 0 : 1]} to pick from.`}
-      </p>
+    <Screen title="Set up the game">
       <ChoiceGroup legend={config.whoLegend}>
         {players.map((player) => (
           <Choice
@@ -278,25 +251,39 @@ function Settings<Card>({
         <p>We picked 6 at random so nobody waits too long. Change it if you like.</p>
       )}
       {customExample && <CustomPrompts gameId={id} example={customExample} noun={noun} />}
-      <ChoiceGroup legend={config.talkLegend}>
-        {config.talkSeconds.map((seconds) => (
-          <Choice
-            key={seconds}
-            type="radio"
-            name="talk"
-            checked={settings.talkMs === seconds * 1000}
-            onChange={() => setSettings({ ...settings, talkMs: seconds * 1000 })}
-          >
-            {seconds} sec
-          </Choice>
-        ))}
-      </ChoiceGroup>
-      <CategoryChoices
-        all={customExample && custom.length ? ["custom", ...categories] : categories}
-        labels={{ custom: `Your own ${noun[1]}` }}
-        chosen={settings.categories}
-        onChange={(list) => setSettings({ ...settings, categories: list })}
-      />
+      <MoreOptions hint="Time and categories">
+        <ChoiceGroup legend={config.talkLegend}>
+          {config.talkSeconds.map((seconds) => (
+            <Choice
+              key={seconds}
+              type="radio"
+              name="talk"
+              checked={settings.talkMs === seconds * 1000}
+              onChange={() => setSettings({ ...settings, talkMs: seconds * 1000 })}
+            >
+              {seconds} sec
+            </Choice>
+          ))}
+        </ChoiceGroup>
+        <CategoryChoices
+          all={customExample && custom.length ? ["custom", ...categories] : categories}
+          labels={{ custom: `Your own ${noun[1]}` }}
+          chosen={settings.categories}
+          onChange={(list) => setSettings({ ...settings, categories: list })}
+        />
+      </MoreOptions>
+      <Actions
+        note={
+          <p role="status" className="text-sm font-bold">
+            {problem ??
+              `${chosen.length} ${chosen.length === 1 ? "turn" : "turns"}. ${count} ${noun[count === 1 ? 0 : 1]} to pick from.`}
+          </p>
+        }
+      >
+        <Button disabled={problem !== null} onClick={() => onStart(settings, chosen)}>
+          Set the order
+        </Button>
+      </Actions>
     </Screen>
   );
 }

@@ -28,3 +28,18 @@ export function Microphone({ x, y }: At) {
     </g>
   );
 }
+
+/** The yellow bus, in a 220 x 150 box, facing right. */
+export function Danfo() {
+  return (
+    <g>
+      <path d="M4 34q0-22 22-22h150q14 0 22 18l18 44v50H4Z" fill="#ffcb52" />
+      <path d="M4 80h212v8H4ZM4 94h212v8H4Z" fill="#2c2a4a" />
+      <path d="M18 28h38v38H18ZM64 28h38v38H64ZM110 28h38v38h-38ZM158 28h18l16 38h-34Z" fill="#fff" />
+      <circle cx="54" cy="124" r="22" fill="#2c2a4a" />
+      <circle cx="54" cy="124" r="8" fill="#fff" />
+      <circle cx="168" cy="124" r="22" fill="#2c2a4a" />
+      <circle cx="168" cy="124" r="8" fill="#fff" />
+    </g>
+  );
+}

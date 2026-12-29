@@ -1,11 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fillWithNumbers } from "./players";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 
 async function start(page: Page, game: string, count = 3) {
-  await page.goto("/players");
-  await page.getByRole("combobox").selectOption(String(count));
-  await button(page, "Fill with numbers").click();
+  await fillWithNumbers(page, count);
   await expect(page.getByRole("list", { name: "Players" }).getByRole("listitem")).toHaveCount(
     count,
   );
@@ -52,8 +51,17 @@ test("Pitch Me If You Can: the reason stays hidden until the buyer decides", asy
     await readSecret(page, reason);
     await button(page, "Hidden. Show everybody").click();
     await expect(page.getByTestId("product")).toBeVisible();
+    await expect
+      .poll(() =>
+        page
+          .getByTestId("product-photo")
+          .locator("img")
+          .evaluate((img: HTMLImageElement) => img.naturalWidth),
+      )
+      .toBeGreaterThan(400);
     await expect(page.getByText(reason)).toHaveCount(0);
     await button(page, "Start selling").click();
+    await expect(page.getByTestId("product-photo")).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("timer")).toBeVisible();
     await button(page, "The pitch is over").click();
     await expect(page.getByText(reason)).toHaveCount(0);
