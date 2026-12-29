@@ -2,7 +2,7 @@
 
 Party games for the whole room, with Nigerian humour. One phone or laptop, no accounts.
 
-**Status:** Impostor is playable. Players, scores, awards and saving work. PowerPoint Party, Debate Arena and Charades have their rules and scoring, but their play screens are still placeholders.
+**Status:** Impostor and PowerPoint Party are playable. Players, scores, awards and saving work. Debate Arena and Charades have their rules and scoring, but their play screens are still placeholders.
 
 ## Run it
 

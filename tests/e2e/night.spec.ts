@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
+const START_TEXT: Record<string, string> = {
+  Impostor: "Deal the roles",
+  "PowerPoint Party": "Set the order",
+};
+
 async function addNames(page: Page, ...names: string[]) {
   for (const name of names) {
     await page.getByLabel("Player name").fill(name);
@@ -33,7 +38,7 @@ test("from the start screen to every game, and names survive a refresh", async (
     await expect(page.getByText("Is this showing on a TV?")).toHaveCount(hasSecrets ? 1 : 0);
     await page.getByRole("main").getByRole("link", { name: /let's play$/i }).click();
     await expect(
-      page.getByText(game === "Impostor" ? "Deal the roles" : "This game is still being built."),
+      page.getByText(START_TEXT[game] ?? "This game is still being built."),
     ).toBeVisible();
   }
 });

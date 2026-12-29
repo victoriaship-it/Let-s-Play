@@ -1,0 +1,143 @@
+import { expect, test, type Page } from "@playwright/test";
+import { slides } from "../../src/games/powerpoint-party/slides";
+
+const STORAGE_KEY = "lets-play:night";
+
+async function openSettings(page: Page, count: number) {
+  await page.goto("/players");
+  await page.getByRole("combobox").selectOption(String(count));
+  await page.getByRole("button", { name: "Fill with numbers" }).click();
+  await expect(page.getByRole("list", { name: "Players" }).getByRole("listitem")).toHaveCount(count);
+  await page.goto("/games/powerpoint-party");
+  await page.getByRole("main").getByRole("link", { name: "Let's play" }).click();
+  await expect(page.getByRole("button", { name: "Set the order" })).toBeVisible();
+}
+
+const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
+
+test("a full game: swap, five slides, votes with a tie, and points", async ({ page }) => {
+  await openSettings(page, 3);
+  await button(page, "Set the order").click();
+  await button(page, /^Start with/).click();
+
+  const topic = page.getByTestId("topic");
+  const first = await topic.innerText();
+  await button(page, "Swap it").click();
+  await expect(topic).not.toHaveText(first);
+  await expect(button(page, "You have used your swap")).toBeDisabled();
+
+  for (let act = 0; act < 3; act++) {
+    await button(page, "I'll take it").click();
+    await expect(page.getByTestId("slide")).toHaveCount(0);
+    await button(page, "Start presenting").click();
+    await expect(page.getByText("Slide 1 of 5")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByText("Slide 2 of 5")).toBeVisible();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.getByText("Slide 1 of 5")).toBeVisible();
+    await page.getByTestId("slide").click();
+    await button(page, "Next").click();
+    await button(page, "Next").click();
+    await button(page, "Next").click();
+    await expect(page.getByText("Slide 5 of 5")).toBeVisible();
+    await button(page, "Finish").click();
+    await button(page, act < 2 ? /^Next up/ : "Time to vote").click();
+  }
+
+  await page.getByRole("group", { name: "Funniest" }).getByText("Player 1").click();
+  await page.getByRole("group", { name: "Most convincing" }).getByText("Player 1").click();
+  await page.getByRole("group", { name: "Most convincing" }).getByText("Player 2").click();
+  await expect(button(page, "Pick a winner for all three")).toBeDisabled();
+  await page.getByRole("group", { name: "Most unhinged" }).getByText("Player 3").click();
+  await button(page, "Give the points").click();
+  await page.reload();
+  await button(page, "See the scores").click();
+  const ranking = page.getByRole("list", { name: "Ranking" }).getByRole("listitem");
+  await expect(ranking).toHaveText([/Player 1\s*3/, /Player 3\s*2/, /Player 2\s*1/]);
+});
+
+test("time running out ends the presentation", async ({ page }) => {
+  await page.clock.install();
+  await openSettings(page, 3);
+  await button(page, "Set the order").click();
+  await button(page, /^Start with/).click();
+  await button(page, "I'll take it").click();
+  await button(page, "Start presenting").click();
+  await page.clock.runFor(60_000);
+  await expect(page.getByRole("timer")).toHaveText("1:00");
+  await button(page, "Pause").click();
+  await page.clock.runFor(30_000);
+  await expect(page.getByRole("timer")).toHaveText("1:00");
+  await button(page, "Resume").click();
+  await page.clock.runFor(61_000);
+  await expect(page.getByRole("heading", { name: "Time up!" })).toBeVisible();
+});
+
+test("twelve players: six suggested, pairs, and only our own topics", async ({ page }) => {
+  await openSettings(page, 12);
+  await expect(page.getByText("6 presentations")).toBeVisible();
+  await page.getByText("In pairs").click();
+  await expect(page.getByText("3 presentations")).toBeVisible();
+  for (const topic of ["Why Auntie's stew is <b>illegal</b>", "Who finished the meat"]) {
+    await page.getByLabel("New topic").fill(topic);
+    await button(page, "Add").click();
+  }
+  await button(page, "Clear all").click();
+  await page.getByText("Your own topics").last().click();
+  await expect(page.getByText("2 topics to pick from")).toBeVisible();
+  await button(page, "Set the order").click();
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByRole("main").getByRole("listitem").first()).toContainText(" and ");
+  await button(page, /^Start with/).click();
+  await expect(page.getByTestId("topic")).toHaveText(/illegal|finished the meat/);
+});
+
+test("every slide fits on a small phone, a sideways phone and a TV", async ({ page }, info) => {
+  test.slow();
+  await openSettings(page, 3);
+  await button(page, "Set the order").click();
+  await button(page, /^Start with/).click();
+  await button(page, "I'll take it").click();
+  await page.evaluate(
+    ([key, slideIds]) => {
+      const saved = JSON.parse(localStorage.getItem(key as string)!);
+      saved.state.currentGame.state = {
+        ...saved.state.currentGame.state,
+        phase: "present",
+        slideIds,
+        slideIndex: 0,
+      };
+      localStorage.setItem(key as string, JSON.stringify(saved));
+    },
+    [STORAGE_KEY, slides.map((s) => s.id)] as const,
+  );
+  await page.reload();
+  const sizes =
+    info.project.name === "phone"
+      ? [
+          { width: 360, height: 640 },
+          { width: 740, height: 360 },
+        ]
+      : [
+          { width: 1280, height: 720 },
+          { width: 1920, height: 1080 },
+        ];
+  const tooBig: string[] = [];
+  for (const [index, slide] of slides.entries()) {
+    await expect(page.getByText(`Slide ${index + 1} of`)).toBeVisible();
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      const over = await page.getByTestId("slide").evaluate((el) => {
+        const inner = el.firstElementChild!.getBoundingClientRect();
+        return Math.max(
+          el.scrollWidth - el.clientWidth,
+          el.scrollHeight - el.clientHeight,
+          inner.height - el.clientHeight,
+        );
+      });
+      if (over > 1) tooBig.push(`${slide.id} at ${size.width}x${size.height}: ${Math.round(over)}px`);
+    }
+    if (index < slides.length - 1) await page.keyboard.press("ArrowRight");
+  }
+  expect(tooBig).toEqual([]);
+});

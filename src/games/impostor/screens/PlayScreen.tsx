@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button } from "@/components/Button";
+import { RoundControls } from "@/components/RoundControls";
 import { Screen } from "@/components/Screen";
 import { activePlayers } from "@/core/players/players";
 import { useNight, useNightReady } from "@/core/session/store";
@@ -85,64 +85,21 @@ export function PlayScreen() {
       {round.phase === "vote" && <VoteScreen key={String(round.tieBreak)} {...props} />}
       {round.phase === "guess" && <GuessScreen {...props} />}
       <RoundControls
-        canSkipWord={round.phase === "deal" || round.phase === "clues"}
-        onSkipWord={() => deal(round.settings)}
+        skip={
+          round.phase === "deal" || round.phase === "clues"
+            ? {
+                label: "Skip this word",
+                question: "Get a new word? Everyone checks their role again.",
+                confirm: "Yes, new word",
+                onSkip: () => deal(round.settings),
+              }
+            : undefined
+        }
         onEnd={() => {
           setCurrentGame(null);
           router.push("/games");
         }}
       />
     </>
-  );
-}
-
-function RoundControls({
-  canSkipWord,
-  onSkipWord,
-  onEnd,
-}: {
-  canSkipWord: boolean;
-  onSkipWord: () => void;
-  onEnd: () => void;
-}) {
-  const [asking, setAsking] = useState<"skip" | "end" | null>(null);
-  return (
-    <footer className="mx-auto grid max-w-4xl gap-3 px-4 pb-8">
-      {asking ? (
-        <div className="grid gap-3 rounded-3xl border-2 border-ink bg-surface p-4">
-          <p className="font-bold">
-            {asking === "skip"
-              ? "Get a new word? Everyone checks their role again."
-              : "End this round? Nobody gets points for it."}
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              variant="accent"
-              onClick={() => {
-                setAsking(null);
-                if (asking === "skip") onSkipWord();
-                else onEnd();
-              }}
-            >
-              {asking === "skip" ? "Yes, new word" : "Yes, end it"}
-            </Button>
-            <Button variant="secondary" autoFocus onClick={() => setAsking(null)}>
-              No, carry on
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-wrap gap-6">
-          {canSkipWord && (
-            <button className="min-h-11 underline" onClick={() => setAsking("skip")}>
-              Skip this word
-            </button>
-          )}
-          <button className="min-h-11 underline" onClick={() => setAsking("end")}>
-            End round
-          </button>
-        </div>
-      )}
-    </footer>
   );
 }

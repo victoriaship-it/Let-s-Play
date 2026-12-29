@@ -9,12 +9,17 @@ export function Timer({
   durationMs,
   label,
   onFinish,
+  autoStart,
 }: {
   durationMs: number;
   label: string;
   onFinish?: () => void;
+  autoStart?: boolean;
 }) {
-  const { remainingMs, running, finished, start, pause, restart } = useTimer(durationMs, onFinish);
+  const { remainingMs, running, finished, start, pause, restart } = useTimer(durationMs, {
+    onFinish,
+    autoStart,
+  });
   return (
     <section
       aria-label={label}

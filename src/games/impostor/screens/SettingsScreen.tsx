@@ -1,7 +1,14 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Button, ButtonLink } from "@/components/Button";
+import {
+  CategoryChoices,
+  Choice,
+  ChoiceGroup,
+  SubjectChoices,
+  toggleItem,
+} from "@/components/Choices";
 import { Screen } from "@/components/Screen";
 import { filterPrompts } from "@/core/content/prompts";
 import { MIN_PLAYERS } from "@/core/players/players";
@@ -14,11 +21,7 @@ import {
 } from "../rules";
 
 const LEVELS = ["easy", "medium", "hard"] as const;
-const SUBJECTS = ["religion", "politics"] as const;
 const MINUTES = [1, 2, 3, 4, 5];
-
-const toggle = <T,>(list: readonly T[], item: T) =>
-  list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
 
 export function SettingsScreen({
   playerCount,
@@ -76,9 +79,9 @@ export function SettingsScreen({
           : `${wordCount} ${wordCount === 1 ? "word" : "words"} to pick from.`}
       </p>
 
-      <Group legend="Impostors">
+      <ChoiceGroup legend="Impostors">
         {[1, 2].map((count) => (
-          <Chip
+          <Choice
             key={count}
             type="radio"
             name="impostors"
@@ -87,12 +90,12 @@ export function SettingsScreen({
             onChange={() => change({ impostorCount: count })}
           >
             {count === 2 && maxImpostorCount(playerCount) < 2 ? "2 (needs 7 players)" : count}
-          </Chip>
+          </Choice>
         ))}
-      </Group>
-      <Group legend="Talking time">
+      </ChoiceGroup>
+      <ChoiceGroup legend="Talking time">
         {MINUTES.map((minutes) => (
-          <Chip
+          <Choice
             key={minutes}
             type="radio"
             name="minutes"
@@ -100,84 +103,30 @@ export function SettingsScreen({
             onChange={() => change({ discussionMs: minutes * 60_000 })}
           >
             {minutes} min
-          </Chip>
+          </Choice>
         ))}
-      </Group>
-      <Group legend="Word level">
+      </ChoiceGroup>
+      <ChoiceGroup legend="Word level">
         {LEVELS.map((level) => (
-          <Chip
+          <Choice
             key={level}
             checked={settings.difficulties.includes(level)}
-            onChange={() => change({ difficulties: toggle(settings.difficulties, level) })}
+            onChange={() => change({ difficulties: toggleItem(settings.difficulties, level) })}
           >
             <span className="capitalize">{level}</span>
-          </Chip>
+          </Choice>
         ))}
-      </Group>
-      <Group legend="Categories">
-        {categories.map((category) => (
-          <Chip
-            key={category}
-            checked={settings.categories.includes(category)}
-            onChange={() => change({ categories: toggle(settings.categories, category) })}
-          >
-            {category}
-          </Chip>
-        ))}
-        <Button
-          variant="secondary"
-          onClick={() =>
-            change({
-              categories: settings.categories.length === categories.length ? [] : [...categories],
-            })
-          }
-        >
-          {settings.categories.length === categories.length ? "Clear all" : "Pick all"}
-        </Button>
-      </Group>
-      <Group legend="Allow words about">
-        {SUBJECTS.map((subject) => (
-          <Chip
-            key={subject}
-            checked={!settings.excludedSubjects.includes(subject)}
-            onChange={() =>
-              change({ excludedSubjects: toggle(settings.excludedSubjects, subject) })
-            }
-          >
-            <span className="capitalize">{subject}</span>
-          </Chip>
-        ))}
-      </Group>
+      </ChoiceGroup>
+      <CategoryChoices
+        all={categories}
+        chosen={settings.categories}
+        onChange={(chosenCategories) => change({ categories: chosenCategories })}
+      />
+      <SubjectChoices
+        legend="Allow words about"
+        excluded={settings.excludedSubjects}
+        onChange={(excludedSubjects) => change({ excludedSubjects })}
+      />
     </Screen>
-  );
-}
-
-function Group({ legend, children }: { legend: string; children: ReactNode }) {
-  return (
-    <fieldset>
-      <legend className="mb-2 text-xl font-black">{legend}</legend>
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </fieldset>
-  );
-}
-
-/** A real checkbox or radio inside a big tappable label. The tick means colour is not the only sign. */
-function Chip({
-  children,
-  type = "checkbox",
-  ...input
-}: {
-  children: ReactNode;
-  type?: "checkbox" | "radio";
-  name?: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: () => void;
-}) {
-  return (
-    <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border-2 border-ink bg-surface px-4 font-bold has-checked:bg-accent has-disabled:cursor-not-allowed has-disabled:opacity-50">
-      <input type={type} className="size-5 accent-ink" {...input} />
-      {children}
-    </label>
   );
 }

@@ -10,8 +10,13 @@ import {
   type TimerState,
 } from "./timer";
 
-export function useTimer(durationMs: number, onFinish?: () => void) {
-  const [timer, setTimer] = useState<TimerState>(() => createTimer(durationMs));
+export function useTimer(
+  durationMs: number,
+  { onFinish, autoStart = false }: { onFinish?: () => void; autoStart?: boolean } = {},
+) {
+  const [timer, setTimer] = useState<TimerState>(() =>
+    autoStart ? startTimer(createTimer(durationMs), Date.now()) : createTimer(durationMs),
+  );
   const [remainingMs, setRemainingMs] = useState(durationMs);
   const onFinishRef = useRef(onFinish);
   useEffect(() => {

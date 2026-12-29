@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/Button";
+import { RoundPoints } from "@/components/RoundPoints";
 import { Screen } from "@/components/Screen";
 import { Timer } from "@/components/Timer";
 import { useNight } from "@/core/session/store";
@@ -172,13 +173,6 @@ export function ResultScreen({
 }: RoundProps & { onPlayAgain: () => void; onLeave: (href: string) => void }) {
   const escaped = round.impostorIds.filter((id) => !round.accusedIds.includes(id));
   const everyoneCaught = escaped.length === 0;
-  const totals = round.playerIds
-    .map((id) => ({
-      id,
-      points: round.awards.reduce((sum, a) => (a.playerId === id ? sum + a.points : sum), 0),
-    }))
-    .filter((row) => row.points > 0)
-    .sort((a, b) => b.points - a.points);
 
   return (
     <Screen title={everyoneCaught ? "Caught!" : `${listNames(escaped.map(nameOf))} fooled you`}>
@@ -194,17 +188,7 @@ export function ResultScreen({
           <dd className="text-3xl font-black break-words">{round.secret.word}</dd>
         </div>
       </dl>
-      <ul className="grid gap-2" aria-label="Points this round">
-        {totals.map(({ id, points }) => (
-          <li
-            key={id}
-            className="flex justify-between gap-4 rounded-2xl border-2 border-ink bg-surface px-4 py-3 text-lg font-bold"
-          >
-            <span className="min-w-0 truncate">{nameOf(id)}</span>
-            <span className="tabular-nums">+{points}</span>
-          </li>
-        ))}
-      </ul>
+      <RoundPoints awards={round.awards} nameOf={nameOf} />
       <Button className="min-h-16 text-xl" onClick={onPlayAgain}>
         Play again
       </Button>
