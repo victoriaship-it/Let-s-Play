@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/Button";
-import { Cloth } from "@/components/Cloth";
 import { formatTime } from "@/core/timer/timer";
 import { useTimer } from "@/core/timer/useTimer";
 import { getSlide } from "../slides";
@@ -35,11 +34,10 @@ export function PresentScreen({ round, update }: PartyProps) {
 
   const urgent = remainingMs <= 10_000;
   return (
-    <main className="fixed inset-0 z-10 grid grid-rows-[auto_auto_1fr_auto] bg-accent">
-      <Cloth name="powerpoint-party" className="h-3 sm:h-6 [@media(max-height:480px)]:h-0" />
+    <main className="fixed inset-0 z-10 grid grid-rows-[auto_1fr_auto] bg-paper">
       <div className="flex items-center justify-between gap-4 px-4 py-2">
         <div className="min-w-0">
-          <p className="line-clamp-2 text-[clamp(1rem,1.8vw,1.75rem)] leading-tight font-black">
+          <p className="line-clamp-3 text-[clamp(1rem,1.8vw,1.75rem)] leading-tight font-black">
             {round.topic}
           </p>
           <p className="text-sm font-bold">
@@ -48,7 +46,7 @@ export function PresentScreen({ round, update }: PartyProps) {
         </div>
         <p
           role="timer"
-          className={`shrink-0 rounded-md px-4 text-[clamp(2rem,5vw,4rem)] font-black tabular-nums ${urgent ? "bg-ink text-paper" : "bg-surface"}`}
+          className={`shrink-0 rounded-2xl px-4 text-[clamp(2rem,5vw,4rem)] font-black tabular-nums ${urgent ? "bg-ink text-paper" : "bg-surface text-primary"}`}
         >
           {formatTime(remainingMs)}
         </p>

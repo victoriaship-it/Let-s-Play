@@ -129,11 +129,11 @@ export function GuessScreen({ round, nameOf, update }: RoundProps) {
       {caught.map((id) => (
         <label
           key={id}
-          className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-ink bg-surface px-4 text-lg font-bold has-checked:bg-accent"
+          className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-line bg-surface px-4 text-lg font-bold has-checked:bg-accent"
         >
           <input
             type="checkbox"
-            className="size-6 accent-ink"
+            className="size-6 accent-primary"
             checked={guessed.includes(id)}
             onChange={(event) =>
               setGuessed(
@@ -176,7 +176,7 @@ export function ResultScreen({
 
   return (
     <Screen title={everyoneCaught ? "Caught!" : `${listNames(escaped.map(nameOf))} fooled you`}>
-      <dl className="grid gap-4 rounded-md bg-accent p-5 sm:grid-cols-2">
+      <dl className="grid gap-4 rounded-2xl bg-accent p-5 sm:grid-cols-2">
         <div>
           <dt className="font-bold">{round.impostorIds.length > 1 ? "Impostors" : "Impostor"}</dt>
           <dd className="text-3xl font-black break-words">

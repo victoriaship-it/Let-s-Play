@@ -142,7 +142,7 @@ export function PlayScreen() {
                   <label className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-paper bg-surface px-4 text-lg font-bold text-ink has-checked:bg-accent">
                     <input
                       type="checkbox"
-                      className="size-6 shrink-0 accent-ink"
+                      className="size-6 shrink-0 accent-primary"
                       checked={attempt.correct}
                       onChange={() =>
                         update({
@@ -199,7 +199,7 @@ function TurnScreen({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p
           role="timer"
-          className={`rounded-md px-4 text-5xl font-black tabular-nums sm:text-6xl ${remainingMs <= 10_000 ? "bg-ink text-paper" : "bg-surface"}`}
+          className={`rounded-2xl px-4 text-5xl font-black tabular-nums sm:text-6xl ${remainingMs <= 10_000 ? "bg-ink text-paper" : "bg-surface text-primary"}`}
         >
           {formatTime(remainingMs)}
         </p>
@@ -245,7 +245,7 @@ function TeamScores({ round }: { round: CharadesRound }) {
         .map((team) => (
           <li
             key={team.id}
-            className="flex justify-between rounded-md bg-accent px-4 py-3 text-lg font-black"
+            className="flex justify-between rounded-2xl bg-accent px-4 py-3 text-lg font-black"
           >
             <span>{team.name}</span>
             <span className="tabular-nums">{round.correctByTeam[team.id] ?? 0} correct</span>

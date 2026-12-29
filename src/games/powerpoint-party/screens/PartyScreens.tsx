@@ -22,7 +22,7 @@ export function OrderScreen({
         {round.acts.map((act, index) => (
           <li
             key={act.join()}
-            className="flex gap-4 rounded-md bg-surface px-4 py-3 text-lg font-bold"
+            className="flex gap-4 rounded-2xl bg-surface px-4 py-3 text-lg font-bold"
           >
             <span className="w-6 tabular-nums">{index + 1}</span>
             <span className="min-w-0 break-words">{actName(index)}</span>
@@ -54,7 +54,7 @@ export function TopicScreen({
     <Screen title={`${actName(round.actIndex)}, your topic is`}>
       <p
         data-testid="topic"
-        className="rounded-md bg-accent p-6 text-[clamp(1.75rem,5vw,4rem)] leading-tight font-black text-balance break-words"
+        className="rounded-2xl bg-accent p-6 text-[clamp(1.75rem,5vw,4rem)] leading-tight font-black text-balance break-words"
       >
         {round.topic}
       </p>
@@ -158,7 +158,7 @@ export function ResultScreen({
 }: PartyProps & { onPlayAgain: () => void; onLeave: (href: string) => void }) {
   return (
     <Screen title="The people have spoken">
-      <dl className="grid gap-4 rounded-md bg-accent p-5 sm:grid-cols-3">
+      <dl className="grid gap-4 rounded-2xl bg-accent p-5 sm:grid-cols-3">
         {VOTE_CATEGORIES.map((category) => (
           <div key={category} className="min-w-0">
             <dt className="font-bold">{category}</dt>

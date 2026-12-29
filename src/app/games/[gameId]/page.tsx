@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
+import { GameIcon } from "@/components/GameIcon";
 import { Screen } from "@/components/Screen";
 import { TvWarning } from "@/components/TvWarning";
 import { GAME_IDS } from "@/core/types";
@@ -23,8 +24,11 @@ export default async function GamePage({ params }: Props) {
 
   return (
     <Screen title={definition.name} game={definition.id}>
-      <p className="text-xl">{definition.description}</p>
-      <section className="rounded-md bg-surface p-5">
+      <div className="flex items-center gap-4">
+        <GameIcon game={definition.id} />
+        <p className="min-w-0 text-xl">{definition.description}</p>
+      </div>
+      <section className="rounded-2xl bg-surface p-5">
         <h2 className="mb-3 text-2xl font-black">How to play</h2>
         <ol className="grid list-decimal gap-2 pl-6 text-lg">
           {rules.map((rule) => (

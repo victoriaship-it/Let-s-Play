@@ -13,7 +13,7 @@ import {
 import { useNight, useNightReady } from "@/core/session/store";
 import type { Player } from "@/core/types";
 
-const inputStyle = "min-h-12 w-full min-w-0 rounded-2xl border-2 border-ink bg-surface px-4";
+const inputStyle = "min-h-12 w-full min-w-0 rounded-2xl border-2 border-line bg-surface px-4";
 
 export function PlayersScreen() {
   const ready = useNightReady();
@@ -83,7 +83,7 @@ export function PlayersScreen() {
         </Button>
       </div>
 
-      <ul className="grid gap-2" aria-label="Players">
+      <ul className="grid grid-cols-1 gap-2" aria-label="Players">
         {ready && players.map((player) => <PlayerRow key={player.id} player={player} />)}
       </ul>
 
@@ -106,10 +106,11 @@ function PlayerRow({ player }: { player: Player }) {
 
   if (draft === null) {
     return (
-      <li className="flex items-center gap-2 rounded-md bg-surface p-2 pl-4">
+      <li className="flex items-center gap-2 rounded-2xl bg-surface p-2 pl-4">
         <span className="min-w-0 flex-1 truncate text-lg font-bold">{player.name}</span>
         <Button
           variant="secondary"
+          className="px-3!"
           aria-label={`Edit ${player.name}`}
           onClick={() => setDraft(player.name)}
         >
@@ -117,6 +118,7 @@ function PlayerRow({ player }: { player: Player }) {
         </Button>
         <Button
           variant="secondary"
+          className="px-3!"
           aria-label={`Remove ${player.name}`}
           onClick={() => removePlayer(player.id)}
         >

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
-import { Cloth } from "@/components/Cloth";
+import { GameIcon } from "@/components/GameIcon";
 import { Screen } from "@/components/Screen";
 import { activePlayers } from "@/core/players/players";
 import { useNight, useNightReady } from "@/core/session/store";
@@ -25,14 +25,12 @@ export function GameLibrary() {
         {games.map(({ definition: game }) => {
           const reason = ready ? whyUnavailable(game, count) : null;
           return (
-            <li
-              key={game.id}
-              data-game={game.id}
-              className="flex flex-col overflow-hidden rounded-md bg-paper ring-4 ring-ink"
-            >
-              <Cloth name={game.id} className="h-12" />
+            <li key={game.id} data-game={game.id} className="flex flex-col rounded-3xl bg-surface">
               <div className="flex flex-1 flex-col gap-3 p-5">
-                <h2 className="font-display text-4xl">{game.name}</h2>
+                <div className="flex items-center gap-4">
+                  <GameIcon game={game.id} />
+                  <h2 className="text-2xl font-black">{game.name}</h2>
+                </div>
                 <p className="flex-1 text-lg">{game.description}</p>
                 <ul className="flex flex-wrap gap-2 text-sm font-bold">
                   {[
@@ -40,7 +38,7 @@ export function GameLibrary() {
                     `About ${game.estimatedMinutes} min`,
                     SCREEN_LABELS[game.bestScreen],
                   ].map((tag) => (
-                    <li key={tag} className="rounded-sm bg-surface px-3 py-1">
+                    <li key={tag} className="rounded-lg bg-paper px-3 py-1">
                       {tag}
                     </li>
                   ))}
@@ -53,10 +51,7 @@ export function GameLibrary() {
                     </Link>
                   </p>
                 ) : (
-                  <ButtonLink
-                    href={`/games/${game.id}`}
-                    aria-label={`Choose ${game.name}`}
-                  >
+                  <ButtonLink href={`/games/${game.id}`} aria-label={`Choose ${game.name}`}>
                     Choose
                   </ButtonLink>
                 )}

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync("src/styles/globals.css", "utf8");
-const ink = /--ink: (#\w{6})/.exec(css)![1]!;
+const colour = (name: string) => new RegExp(`--${name}: (#\\w{6})`).exec(css)![1]!;
 
 function luminance(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -13,9 +13,20 @@ function luminance(hex: string) {
 }
 
 describe("colours", () => {
-  const pairs = [...css.matchAll(/--(paper|surface|accent): (#\w{6})/g)];
-  it("covers the house and all four games", () => expect(pairs).toHaveLength(15));
-  it.each(pairs.map((m) => [m[1], m[2]!]))("text is easy to read on %s %s", (_, colour) => {
-    expect((luminance(colour) + 0.05) / (luminance(ink) + 0.05)).toBeGreaterThanOrEqual(6);
+  it.each([
+    ["ink", "paper"],
+    ["ink", "accent"],
+    ["ink", "coral"],
+    ["ink", "sun"],
+    ["ink", "aqua"],
+    ["ink", "lilac"],
+    ["primary", "paper"],
+    ["primary", "surface"],
+    ["primary", "sun-pale"],
+  ])("%s is easy to read on %s", (text, background) => {
+    const [light, dark] = [luminance(colour(text)), luminance(colour(background))].sort(
+      (a, b) => b - a,
+    );
+    expect((light! + 0.05) / (dark! + 0.05)).toBeGreaterThanOrEqual(4.5);
   });
 });

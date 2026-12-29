@@ -1,84 +1,91 @@
 @import "tailwindcss";
 
 /*
- * THE LOOK. Each game wears its own cloth, like aso ebi: a full page of colour, one accent
- * that clashes with it on purpose, and a woven strip (see components/Cloth.tsx).
- * Text is always zobo, a dark hibiscus red. tests/unit/theme.test.ts checks the contrast.
- * Outlines are only for things people can press or type in.
+ * THE LOOK. Purple leads: pale lilac pages, white cards, purple for the main button and the
+ * timer. Coral, yellow and aqua only appear in small places, such as each game's icon.
+ * One typeface, no patterns. tests/unit/theme.test.ts checks that text is easy to read.
  */
-:root,
-[data-game="house"] {
-  --ink: #3f0528;
-  --paper: #e8a3c0;
-  --surface: #fdeaf1;
-  --accent: #d9e650;
-  --thread: #ff7a3d;
+:root {
+  --ink: #2c2a4a;
+  --paper: #f0e9ff;
+  --surface: #ffffff;
+  --primary: #6a4fcf;
+  --accent: #dabfff;
+  --line: #907ad6;
+  --coral: #ff9470;
+  --sun: #ffcb52;
+  --aqua: #58cdcb;
+  --lilac: #b79cf5;
+  --sun-pale: #fff2d4;
+
+  /* Slides are sized from these, so the same slide fits a TV or the small demo. */
+  --slide-w: 1vw;
+  --slide-h: 1vh;
+  --slide-min: 1vmin;
 }
-[data-game="impostor"] {
-  --paper: #aebb3f;
-  --surface: #f4f7d6;
-  --accent: #ff9ccb;
-  --thread: #ff7a3d;
+[data-tile="impostor"] {
+  --tile: var(--coral);
+  --tile-pale: #ffe8df;
 }
-[data-game="powerpoint-party"] {
-  --paper: #ff8f4a;
-  --surface: #ffeadb;
-  --accent: #c9b8ff;
-  --thread: #d9e650;
+[data-tile="powerpoint-party"] {
+  --tile: var(--sun);
+  --tile-pale: var(--sun-pale);
 }
-[data-game="debate-arena"] {
-  --paper: #4cbfb0;
-  --surface: #dff7f2;
-  --accent: #ffa9bf;
-  --thread: #d9e650;
+[data-tile="debate-arena"] {
+  --tile: var(--aqua);
+  --tile-pale: #dcf5f3;
 }
-[data-game="charades"] {
-  --paper: #b4a2f4;
-  --surface: #efeaff;
-  --accent: #dceb4e;
-  --thread: #ff8f4a;
+[data-tile="charades"] {
+  --tile: var(--lilac);
+  --tile-pale: #ece3ff;
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
+  --color-primary: var(--primary);
   --color-accent: var(--accent);
-  --color-thread: var(--thread);
-  --font-sans: var(--font-familjen), system-ui, sans-serif;
-  --font-display: var(--font-danfo), var(--font-familjen), serif;
+  --color-line: var(--line);
+  --color-coral: var(--coral);
+  --color-sun: var(--sun);
+  --color-aqua: var(--aqua);
+  --color-lilac: var(--lilac);
+  --color-tile: var(--tile);
+  --color-tile-pale: var(--tile-pale);
+  --color-sun-pale: var(--sun-pale);
+  --font-sans: var(--font-lexend), system-ui, sans-serif;
+  --font-weight-black: 700;
+  --font-weight-bold: 600;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-paper font-sans text-ink antialiased;
   }
-  h1 {
-    @apply font-display font-normal;
+  h1,
+  h2 {
+    letter-spacing: -0.025em;
   }
   :focus-visible {
     outline: 4px solid var(--ink);
     outline-offset: 3px;
+  }
+  .bg-primary :focus-visible {
+    outline-color: white;
   }
   button {
     cursor: pointer;
   }
 }
 
-/* The one unprompted movement: the cloth unrolls when the start page opens. */
-.unroll {
-  animation: unroll 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-@keyframes unroll {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   ::before,
   ::after {

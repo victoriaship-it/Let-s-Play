@@ -19,8 +19,8 @@ export function Screen({
     >
       <StartAtTop step={title} />
       <h1
-        className="leading-none text-balance break-words"
-        style={fitText(title, "clamp(3rem, 8vw, 4.5rem)")}
+        className="leading-[1.05] font-black text-balance break-words"
+        style={fitText(title, "clamp(2.5rem, 7vw, 4rem)")}
       >
         {title}
       </h1>

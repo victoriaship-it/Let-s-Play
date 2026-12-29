@@ -9,13 +9,7 @@ import { Button } from "./Button";
 const MAX_LENGTH = 120;
 
 /** The group's own topics. They stay on this device and are always shown as plain text. */
-export function CustomPrompts({
-  gameId,
-  example,
-}: {
-  gameId: GameId;
-  example: string;
-}) {
+export function CustomPrompts({ gameId, example }: { gameId: GameId; example: string }) {
   const topics = useNight((s) => s.customPrompts[gameId]);
   const setCustomPrompts = useNight((s) => s.setCustomPrompts);
   const [draft, setDraft] = useState("");
@@ -45,7 +39,7 @@ export function CustomPrompts({
             aria-label="New topic"
             aria-describedby="own-topics-help"
             maxLength={MAX_LENGTH}
-            className="min-h-12 w-full min-w-0 rounded-2xl border-2 border-ink bg-surface px-4"
+            className="min-h-12 w-full min-w-0 rounded-2xl border-2 border-line bg-surface px-4"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
@@ -59,13 +53,8 @@ export function CustomPrompts({
       </form>
       <ul className="grid gap-2">
         {topics.map((topic) => (
-          <li
-            key={topic}
-            className="flex items-center gap-2 rounded-md bg-surface p-2 pl-4"
-          >
-            <span className="min-w-0 flex-1 font-bold break-words">
-              {topic}
-            </span>
+          <li key={topic} className="flex items-center gap-2 rounded-2xl bg-surface p-2 pl-4">
+            <span className="min-w-0 flex-1 font-bold break-words">{topic}</span>
             <Button
               variant="secondary"
               aria-label={`Remove ${topic}`}

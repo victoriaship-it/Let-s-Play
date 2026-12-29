@@ -80,6 +80,21 @@ test("nothing spills off the side of the screen", async ({ page }) => {
   }
 });
 
+test("the start page demo shows a new topic and slide that fit", async ({ page }) => {
+  await page.goto("/");
+  const slide = page.getByTestId("demo-slide");
+  const before = await slide.innerText();
+  for (let i = 0; i < 25; i++) {
+    await page.getByRole("button", { name: "Give me another" }).click();
+    const spill = await slide.evaluate((el) => {
+      const inner = el.firstElementChild!.firstElementChild!.getBoundingClientRect();
+      return Math.max(inner.height - el.clientHeight, el.scrollWidth - el.clientWidth);
+    });
+    expect(spill, await slide.innerText()).toBeLessThanOrEqual(0);
+  }
+  expect(await slide.innerText()).not.toBe(before);
+});
+
 test("long names never spill off a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/players");
@@ -87,6 +102,9 @@ test("long names never spill off a small phone", async ({ page }) => {
     await page.getByLabel("Player name").fill(name);
     await page.getByRole("button", { name: "Add", exact: true }).click();
   }
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(0);
   await page.goto("/games/impostor/play");
   await page.getByRole("button", { name: "Deal the roles" }).click();
   const spill = () =>
@@ -118,8 +136,7 @@ test("the lettering still loads without internet", async ({ page, context }) => 
     await document.fonts.ready;
     return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family);
   });
-  expect(loaded.some((family) => /danfo/i.test(family))).toBe(true);
-  expect(loaded.some((family) => /familjen/i.test(family))).toBe(true);
+  expect(loaded.some((family) => /lexend/i.test(family))).toBe(true);
 });
 
 test("pages not opened before still work without internet", async ({ page, context }) => {

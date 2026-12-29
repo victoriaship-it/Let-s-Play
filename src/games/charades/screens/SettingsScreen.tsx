@@ -92,7 +92,7 @@ export function SettingsScreen({
             <section
               key={team.id}
               aria-label={team.name}
-              className="min-w-0 rounded-md bg-surface p-4"
+              className="min-w-0 rounded-2xl bg-surface p-4"
             >
               <h3 className="text-lg font-black">{team.name}</h3>
               <ul>
@@ -103,7 +103,7 @@ export function SettingsScreen({
                       <span className="min-w-0 flex-1 truncate font-bold">{name}</span>
                       <select
                         aria-label={`Team for ${name}`}
-                        className="min-h-11 rounded-xl border-2 border-ink bg-surface px-2"
+                        className="min-h-11 rounded-xl border-2 border-line bg-surface px-2"
                         value={team.id}
                         onChange={(event) => setTeams(movePlayer(teams, id, event.target.value))}
                       >
