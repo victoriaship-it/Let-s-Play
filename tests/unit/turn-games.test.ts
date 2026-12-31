@@ -63,9 +63,12 @@ describe("points", () => {
     ]).toEqual([3, 2, 1, 0]);
   });
 
-  it("rewards both the reader and the guesser, or nobody", () => {
-    expect(scoreReading("a", "b").map((award) => award.playerId)).toEqual(["a", "b"]);
-    expect(scoreReading("a", null)).toEqual([]);
+  it("rewards the reader once and everybody who got it together, or nobody", () => {
+    expect(scoreReading("a", ["b"]).map((award) => award.playerId)).toEqual(["a", "b"]);
+    expect(
+      scoreReading("a", ["b", "c", "d"]).map((award) => [award.playerId, award.points]),
+    ).toEqual(["a", "b", "c", "d"].map((id) => [id, 1]));
+    expect(scoreReading("a", [])).toEqual([]);
   });
 });
 

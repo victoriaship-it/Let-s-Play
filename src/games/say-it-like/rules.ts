@@ -13,11 +13,11 @@ export function makeOptions(
   return shuffle([answer, ...shuffle(others, rng).slice(0, OPTION_COUNT - 1)], rng);
 }
 
-/** A right guess rewards the reader and the person who guessed first. */
-export const scoreReading = (readerId: string, guesserId: string | null): Award[] =>
-  guesserId === null
+/** Everybody who got it scores. The reader scores once, however many people got it. */
+export const scoreReading = (readerId: string, guesserIds: readonly string[]): Award[] =>
+  guesserIds.length === 0
     ? []
     : [
         { playerId: readerId, points: 1, reason: "Played a character well" },
-        { playerId: guesserId, points: 1, reason: "Guessed the character" },
+        ...guesserIds.map((playerId) => ({ playerId, points: 1, reason: "Guessed the character" })),
       ];

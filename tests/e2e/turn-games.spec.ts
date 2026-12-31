@@ -45,7 +45,7 @@ test("Pitch Me If You Can: the reason stays hidden until the pitch is over", asy
       await page.reload();
     }
     await readSecret(page, reason);
-      await expect(page.getByTestId("product")).toBeVisible();
+    await expect(page.getByTestId("product")).toBeVisible();
     await expect
       .poll(() =>
         page
@@ -119,7 +119,7 @@ test("Family Meeting: words are ticked, the timer keeps going, and the family vo
   expect(await fits(page)).toBeLessThanOrEqual(0);
 });
 
-test("Say It Like: a right guess gives both people a point", async ({ page }) => {
+test("Say It Like: people who shout it together all get a point", async ({ page }) => {
   await start(page, "say-it-like");
   await button(page, "Set the order").click();
   await button(page, /^Start with/).click();
@@ -132,11 +132,15 @@ test("Say It Like: a right guess gives both people a point", async ({ page }) =>
   expect(await fits(page)).toBeLessThanOrEqual(0);
   await button(page, "Somebody got it").click();
   await expect(page.getByText(character)).toHaveCount(0);
-  await button(page, /^Player \d$/)
-    .first()
-    .click();
+  const names = page.getByRole("button", { name: /Player \d$/ });
+  const all = await names.count();
+  for (let i = 0; i < all; i++) await names.nth(i).click();
+  await names.first().click();
+  await expect(page.locator("[aria-pressed=true]")).toHaveCount(all - 1);
+  expect(await fits(page)).toBeLessThanOrEqual(0);
+  await button(page, /got it$/).click();
   await expect(page.getByTestId("character")).toHaveText(character);
-  await expect(page.getByText("+1")).toHaveCount(2);
+  await expect(page.getByText("+1")).toHaveCount(all);
 
   await button(page, /^Next up/).click();
   await readSecret(page, (await card(page)).character);

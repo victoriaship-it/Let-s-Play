@@ -74,7 +74,9 @@ test("scores can be corrected, undone, kept through a refresh and cleared", asyn
   await page.getByRole("button", { name: "Give 1 to Bayo" }).click();
   await page.getByRole("button", { name: "Undo last change" }).click();
   await expect(page.getByRole("list", { name: "Points to take back" })).toContainText("Bayo +1");
-  await expect(page.getByRole("button", { name: "Yes, take it back" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Yes, take it back" })).toBeInViewport({
+    ratio: 1,
+  });
   await page.getByRole("button", { name: "Yes, take it back" }).click();
   await page.reload();
 
@@ -125,8 +127,21 @@ test("visitors can play a round of Impostor on the start page", async ({ page })
 
 test("the start page keeps working when the light goes", async ({ page }) => {
   await page.goto("/");
+  // The two buttons stay side by side, with the light on and off, even on the smallest phone.
+  const sideBySide = async (second: string) => {
+    const first = (await page.getByRole("link", { name: "Start playing" }).boundingBox())!;
+    const other = (await page.getByRole("button", { name: second }).boundingBox())!;
+    expect(other.y).toBe(first.y);
+    expect(other.x).toBeGreaterThan(first.x + first.width);
+  };
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: 640 });
+  await sideBySide("Take the light");
+  await page.setViewportSize(size);
+  await sideBySide("Take the light");
   await page.getByRole("button", { name: "Take the light" }).click();
   await expect(page.getByText("NEPA has taken the light.")).toBeVisible();
+  await sideBySide("Up NEPA!");
   // The menu goes dark too. White words on a pale bar could not be read.
   await expect(page.getByRole("banner")).toHaveCSS("background-color", "rgb(23, 21, 43)");
   await expect(page.getByRole("banner")).toHaveCSS("color", "rgb(255, 255, 255)");

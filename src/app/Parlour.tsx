@@ -232,11 +232,11 @@ export function Parlour() {
               ? "NEPA has taken the light. No problem, the games work without internet too."
               : "Nigerian humour, played on one phone or laptop. Free, with no accounts and no wahala."}
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:flex">
             <ButtonLink
               href="/games"
               variant={dark ? "onDark" : "primary"}
-              className="min-h-14 px-7 text-lg"
+              className="min-h-14 px-2 whitespace-nowrap sm:px-7 sm:text-lg"
             >
               Start playing
             </ButtonLink>
@@ -244,7 +244,7 @@ export function Parlour() {
               variant="secondary"
               aria-pressed={dark}
               onClick={() => setDark(!dark)}
-              className="min-h-14 px-6 text-lg"
+              className="min-h-14 px-2 whitespace-nowrap sm:px-6 sm:text-lg"
             >
               {dark ? "Up NEPA!" : "Take the light"}
             </Button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/Button";
 import { Actions, Screen } from "@/components/Screen";
 import { Timer } from "@/components/Timer";
@@ -9,7 +10,7 @@ import { TurnGame, type TurnGameConfig, type TurnProps } from "../turns/TurnGame
 import { categories, prompts, sentences } from "./content";
 import { makeOptions, scoreReading } from "./rules";
 
-type Card = { character: string; sentence: string; options: string[]; guesserId: string | null };
+type Card = { character: string; sentence: string; options: string[]; guesserIds: string[] };
 
 const everybody = prompts.map((prompt) => prompt.text);
 
@@ -25,6 +26,10 @@ function Turn({
   finish,
 }: TurnProps<Card>) {
   const reader = nameOf(playerId);
+  const [right, setRight] = useState<string[]>([]);
+  /** "Ada", "Ada and Tolu", or "3 people". */
+  const who = (ids: readonly string[]) =>
+    ids.length > 2 ? `${ids.length} people` : ids.map(nameOf).join(" and ");
   const options = (
     <ul aria-label="Who it could be" className="grid gap-2 sm:grid-cols-2">
       {card.options.map((option) => (
@@ -71,28 +76,42 @@ function Turn({
   }
   if (phase === "guess") {
     return (
-      <Screen title="Who guessed it first?">
-        <p className="text-lg">{reader}, only you know the answer. Tap the first correct person.</p>
+      <Screen title="Who got it right?">
+        <p className="text-lg">
+          {reader}, only you know the answer. Tap whoever got it first. If people said it together,
+          tap all of them.
+        </p>
         <div className="grid gap-3 sm:grid-cols-2">
           {playerIds
             .filter((id) => id !== playerId)
             .map((id) => (
               <Button
                 key={id}
-                variant="secondary"
+                variant={right.includes(id) ? "primary" : "secondary"}
+                aria-pressed={right.includes(id)}
                 className="wrap-anywhere"
-                onClick={() => finish(scoreReading(playerId, id), { ...card, guesserId: id })}
+                onClick={() =>
+                  setRight(right.includes(id) ? right.filter((x) => x !== id) : [...right, id])
+                }
               >
+                {right.includes(id) && "✓ "}
                 {nameOf(id)}
               </Button>
             ))}
         </div>
-        <Button onClick={() => finish([])}>Nobody got it</Button>
+        <Actions>
+          <Button
+            className="wrap-anywhere"
+            onClick={() => finish(scoreReading(playerId, right), { ...card, guesserIds: right })}
+          >
+            {right.length ? `${who(right)} got it` : "Nobody got it"}
+          </Button>
+        </Actions>
       </Screen>
     );
   }
   return (
-    <Screen title={card.guesserId ? `${nameOf(card.guesserId)} got it!` : "Nobody got it"}>
+    <Screen title={card.guesserIds?.length ? `${who(card.guesserIds)} got it!` : "Nobody got it"}>
       <p className="font-bold">{reader} was</p>
       <Big testId="character">{card.character}</Big>
     </Screen>
@@ -118,7 +137,7 @@ const config: TurnGameConfig<Card> = {
       character,
       sentence: draw(sentences).text,
       options: makeOptions(character, everybody),
-      guesserId: null,
+      guesserIds: [],
     };
   },
   Turn,

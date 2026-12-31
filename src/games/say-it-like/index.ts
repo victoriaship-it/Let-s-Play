@@ -18,7 +18,7 @@ export const rules = [
   "Look at your secret character. Nobody else should see it.",
   "Read the sentence the way that character would say it.",
   "Everybody else shouts who you are, from six choices.",
-  "If somebody is right, you both get a point.",
+  "If somebody is right, you both get a point. If people say it together, they all get one.",
 ] as const;
 
 export const bigGroupTip = "With 10 or more, pick 5 or 6 performers. Everybody can guess.";
