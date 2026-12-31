@@ -31,19 +31,17 @@ const boardEntry = (id: BoardId): Entry => {
   return { id, name, short, art: BOARDS[id], field: BOARD_FIELD[id], minutes, board: true };
 };
 
-const GROUPS: { id: GroupId; name: string; tab: string; field: string; games: Entry[] }[] = [
+const GROUPS: { id: GroupId; name: string; tab: string; games: Entry[] }[] = [
   {
     id: "act",
     name: "Act and guess",
     tab: "Act",
-    field: "bg-aqua",
     games: [entry("charades"), entry("say-it-like"), entry("impostor")],
   },
   {
     id: "talk",
     name: "Talk your way out",
     tab: "Talk",
-    field: "bg-coral",
     games: [
       entry("powerpoint-party"),
       entry("make-it-make-sense"),
@@ -56,7 +54,6 @@ const GROUPS: { id: GroupId; name: string; tab: string; field: string; games: En
     id: "board",
     name: "Board and cards",
     tab: "Board",
-    field: "bg-lilac",
     games: BOARD_IDS.map(boardEntry),
   },
 ];
@@ -95,14 +92,14 @@ export function GameLibrary() {
           aria-label="Kinds of games"
           className="grid grid-cols-3 gap-1 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex sm:w-fit sm:rounded-full sm:bg-surface sm:p-1.5"
         >
-          {GROUPS.map(({ id, name, tab, field }) => (
+          {GROUPS.map(({ id, name, tab }) => (
             <button
               key={id}
               type="button"
               aria-label={name}
               aria-pressed={id === open}
               onClick={() => show(id)}
-              className={`grid min-h-15 content-center justify-items-center gap-1 rounded-2xl text-sm leading-none font-bold sm:min-h-12 sm:rounded-full sm:px-5 sm:text-lg sm:whitespace-nowrap lg:px-7 sm:aria-pressed:bg-primary sm:aria-pressed:text-white ${id === open ? field : "hover:bg-paper"}`}
+              className={`grid min-h-15 content-center justify-items-center gap-1 rounded-2xl text-sm leading-none font-bold sm:min-h-12 sm:rounded-full sm:px-5 sm:text-lg sm:whitespace-nowrap lg:px-7 ${id === open ? "bg-primary text-white" : "hover:bg-paper"}`}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -124,31 +121,29 @@ export function GameLibrary() {
       </div>
 
       <section aria-labelledby="group" className="gutter pt-4 pb-5 sm:pt-7 sm:pb-12">
-        <div className={`rounded-3xl p-3 sm:bg-transparent! sm:p-0 ${group.field}`}>
-          <h2 id="group" className="px-1.5 pt-1 pb-3 text-xl sm:sr-only">
-            {group.name}
-          </h2>
-          <ul
-            className={`grid gap-2.5 sm:grid-cols-2 sm:gap-5 ${group.games.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
-          >
-            {group.games.map((game) => (
-              <GameCard key={game.id} game={game} panel={group.field} />
-            ))}
-          </ul>
-        </div>
+        <h2 id="group" className="pb-3 text-xl sm:sr-only">
+          {group.name}
+        </h2>
+        <ul
+          className={`grid gap-2.5 sm:grid-cols-2 sm:gap-5 ${group.games.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+        >
+          {group.games.map((game) => (
+            <GameCard key={game.id} game={game} />
+          ))}
+        </ul>
       </section>
     </main>
   );
 }
 
 /** A short row on a phone, and a big picture card on a laptop. */
-function GameCard({ game, panel }: { game: Entry; panel: string }) {
+function GameCard({ game }: { game: Entry }) {
   const { id, name, short, art, field, minutes, board } = game;
   return (
     <li className="relative flex rounded-2xl bg-surface p-2 sm:flex-col sm:overflow-hidden sm:rounded-3xl sm:p-0">
       <span
         aria-hidden
-        className={`relative w-22 shrink-0 overflow-hidden rounded-xl sm:h-56 sm:w-full sm:rounded-none ${field} ${field === panel ? "max-sm:bg-accent" : ""}`}
+        className={`relative w-24 shrink-0 overflow-hidden rounded-xl sm:h-56 sm:w-full sm:rounded-none ${field}`}
       >
         <svg
           viewBox={board ? "-10 0 220 220" : "-20 -26 240 246"}
@@ -158,7 +153,7 @@ function GameCard({ game, panel }: { game: Entry; panel: string }) {
           {art}
         </svg>
       </span>
-      <div className="flex min-h-22 min-w-0 flex-1 items-center gap-2.5 py-1 pr-1.5 pl-3.5 sm:gap-3 sm:p-5">
+      <div className="flex min-h-24 min-w-0 flex-1 items-center gap-2 py-1 pr-1 pl-3 sm:gap-3 sm:p-5">
         <div className="min-w-0 flex-1 sm:self-start">
           <h3 className="text-lg leading-tight sm:text-xl">{name}</h3>
           <p className="mt-0.5 text-[.95rem] leading-snug sm:mt-1 sm:text-base">{short}</p>

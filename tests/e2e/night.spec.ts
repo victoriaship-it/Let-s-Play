@@ -237,6 +237,37 @@ test("the menu stays at the top, but never covers a presentation", async ({ page
   expect(onTop).toBe(true);
 });
 
+test("on a phone the menu makes room for the game, and the way out stays", async ({
+  page,
+}, info) => {
+  const phone = info.project.name === "phone";
+  await fillWithNumbers(page, 5);
+  const menu = page.getByRole("banner");
+  await expect(menu).toBeVisible();
+  await page.goto("/games/charades/play");
+  await expect(menu).toBeVisible({ visible: !phone });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const back = page.getByRole("link", { name: "Back to all games" }).filter({ visible: true });
+  await expect(back).toBeInViewport({ ratio: 1 });
+  await back.click();
+  await expect(menu).toBeVisible();
+});
+
+test("Edit and Remove are small, but easy to tap", async ({ page }) => {
+  await fillWithNumbers(page, 3);
+  for (const name of ["Edit Player 1", "Remove Player 1"]) {
+    const area = await page.getByRole("button", { name, exact: true }).evaluate((button) => {
+      const { left, width, top, height } = button.getBoundingClientRect();
+      const hit = (y: number) => document.elementFromPoint(left + width / 2, y) === button;
+      let [from, to] = [top + height / 2, top + height / 2];
+      while (hit(from - 1)) from--;
+      while (hit(to + 1)) to++;
+      return to - from;
+    });
+    expect(area).toBeGreaterThanOrEqual(44);
+  }
+});
+
 test("the footer leads to every page, and its big name fills the width", async ({ page }) => {
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
@@ -377,7 +408,7 @@ test("the back button leaves a game, and the game carries on afterwards", async 
 test("the start page always opens at the top", async ({ page }) => {
   const logo = page.getByRole("banner").getByRole("link", { name: "Let's Play" });
   const height = () => page.evaluate(() => Math.round(window.scrollY));
-  for (const path of ["/games", "/players", "/leaderboard", "/games/impostor/play", "/"]) {
+  for (const path of ["/games", "/players", "/leaderboard", "/faq", "/"]) {
     await page.goto(path);
     await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
     await logo.click();

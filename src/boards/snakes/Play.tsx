@@ -55,7 +55,7 @@ export function Play({ seats, state, commit }: PlayProps<SnakesState>) {
       turn={turn}
       over={over}
       note={state.note}
-      detail={(s) => (shown[s] ? `On ${shown[s]}` : "At the start")}
+      detail={(s) => (shown[s] ? `On ${shown[s]}` : seats.length > 2 ? "Start" : "At the start")}
       moodOf={(s) =>
         winner === s
           ? "laugh"
@@ -70,7 +70,7 @@ export function Play({ seats, state, commit }: PlayProps<SnakesState>) {
     >
       <WoodFrame
         viewBox="0 0 10 11"
-        className="sm:max-lg:max-w-[clamp(24rem,calc((100dvh-27rem)*.909),42rem)] lg:max-w-[calc((100dvh-12.5rem)*.909)]"
+        className="max-sm:max-w-[max(17rem,calc((100dvh-16.5rem)*.909))] sm:max-lg:max-w-[clamp(24rem,calc((100dvh-27rem)*.909),42rem)] lg:max-w-[calc((100dvh-12.5rem)*.909)]"
         board={
           <>
             <Board />

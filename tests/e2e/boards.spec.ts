@@ -242,6 +242,8 @@ for (const [id, name] of [
   ["snakes-and-ladders", "Snakes and Ladders board"],
 ] as const) {
   test(`the ${id} board is big, and the dice still fits under or beside it`, async ({ page }) => {
+    // What is left of a common phone between the browser's own bars.
+    if (page.viewportSize()!.width < 640) await page.setViewportSize({ width: 390, height: 664 });
     await page.goto(`/games/${id}/play`);
     await page.getByRole("button", { name: "4", exact: true }).click();
     await button(page, "Start the game").click();
@@ -252,8 +254,8 @@ for (const [id, name] of [
     const box = (await board.boundingBox())!;
     const framed = (await page.getByTestId("framed-board").boundingBox())!;
     if (width < 640) {
-      expect(framed.width).toBeGreaterThan(width * 0.95);
-      expect(box.width).toBeGreaterThan(width * 0.94);
+      expect(framed.width).toBeGreaterThan(width * 0.92);
+      expect(box.width).toBeGreaterThan(width * 0.89);
       // And nothing makes the page slide sideways.
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     } else expect(box.height).toBeGreaterThan(height * 0.75);

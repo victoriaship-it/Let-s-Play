@@ -11,7 +11,7 @@ import { SoundButton } from "./SoundButton";
 
 /**
  * Where a game is played. The game's own colour, character and rules sit beside a white panel. On a
- * phone they shrink to a strip, and the rules open with the how-to-play video.
+ * phone they shrink to a strip that stays at the top in place of the menu, and the rules open with the how-to-play video.
  */
 export function Stage({
   game,
@@ -98,7 +98,7 @@ export function StageFrame({
     >
       <GameDevice />
       <div
-        className={`${field} flex items-start gap-3 px-4 py-1 sm:px-10 ${slim ? "lg:rounded-3xl lg:px-5" : "lg:hidden"}`}
+        className={`${field} flex items-start gap-3 px-4 py-1 max-sm:sticky max-sm:top-0 max-sm:z-20 sm:px-10 ${slim ? "lg:rounded-3xl lg:px-5" : "lg:hidden"}`}
       >
         <div className={slim ? "lg:hidden" : undefined}>
           <BackToGames />
@@ -132,7 +132,7 @@ export function StageFrame({
         </svg>
       </aside>
       <div
-        className={`relative flex min-w-0 flex-1 flex-col gap-3 bg-surface px-4 pb-4 sm:px-10 lg:rounded-3xl ${slim ? "pt-3 lg:p-5" : "pt-6 lg:min-h-[max(30rem,min(46rem,calc(100dvh-7.5rem)))] lg:self-start lg:p-10 lg:pb-6"}`}
+        className={`relative flex min-w-0 flex-1 flex-col gap-3 bg-surface px-4 pb-4 sm:px-10 lg:rounded-3xl ${slim ? "pt-2 sm:pt-3 lg:p-5" : "pt-6 lg:min-h-[max(30rem,min(46rem,calc(100dvh-7.5rem)))] lg:self-start lg:p-10 lg:pb-6"}`}
       >
         <StageContext value={{}}>{children}</StageContext>
       </div>

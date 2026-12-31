@@ -14,6 +14,8 @@ const LINKS = [
 
 export function Frame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  /** On a phone a game needs the whole screen. Its own bar has the way out. */
+  const inGame = /^\/games\/[^/]+\/play$/.test(pathname);
   /** Pressing the link of the page you are already on takes you back to its top. */
   const toTop = (href: string) =>
     pathname === href
@@ -25,7 +27,9 @@ export function Frame({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-20 bg-paper font-bold">
+      <header
+        className={`sticky top-0 z-20 bg-paper font-bold ${inGame ? "max-sm:hidden [@media(max-height:500px)]:hidden" : ""}`}
+      >
         <div className="gutter flex items-center justify-between py-1.5 sm:py-3">
           <Link
             href="/"
