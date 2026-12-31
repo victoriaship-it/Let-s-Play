@@ -1,0 +1,294 @@
+{
+  "impostor": [
+    {
+      "say": "Impostor. Everybody knows the word except one person. Find who is bluffing.",
+      "seconds": 6.18
+    },
+    {
+      "say": "Sit close together with one phone. You need at least 3 people. The app picks a secret word, and secretly makes one of you the impostor.",
+      "seconds": 11.5
+    },
+    {
+      "say": "Pass the phone round. On your turn, hold the button to see your role. Everybody else must look away.",
+      "seconds": 8.15
+    },
+    {
+      "say": "Most people see the word. Here, it is jollof rice. The impostor only sees the category, which is food.",
+      "seconds": 9.21
+    },
+    {
+      "say": "Now go round the room. Everybody gives one clue about the word. Use one word if you can. The impostor has to pretend.",
+      "seconds": 11.28
+    },
+    {
+      "say": "Choose your clue well. If it is too obvious, the impostor will know the word. If it is too strange, everybody will suspect you.",
+      "seconds": 10.84
+    },
+    {
+      "say": "After the clues, argue it out for 3 minutes. Who sounded like they were guessing? Defend yourself, even if you are the impostor.",
+      "seconds": 10.06
+    },
+    {
+      "say": "Count to three, and everybody points at one person. Tap the person with the most votes. If two people tie, vote once more.",
+      "seconds": 9.83
+    },
+    {
+      "say": "If you catch the impostor, everybody else gets 1 point. The impostor gets one last chance. If they guess the word, they get 1 point too.",
+      "seconds": 12.02
+    },
+    {
+      "say": "If you accuse the wrong person, the impostor escapes with 2 points. Then play again with a new word and a new impostor.",
+      "seconds": 10.28
+    }
+  ],
+  "powerpoint-party": [
+    {
+      "say": "PowerPoint Party. Present slides you have never seen, with your full chest.",
+      "seconds": 6.82
+    },
+    {
+      "say": "You need at least 3 people. Use a laptop or a TV if you can, so that everybody sees the slides. The app picks who presents first.",
+      "seconds": 11.33
+    },
+    {
+      "say": "On your turn, you get a ridiculous topic. If you don't like it, you can swap it, but only one time.",
+      "seconds": 9.19
+    },
+    {
+      "say": "You have 1 minute to prepare what you will say. The slides stay hidden, even from you.",
+      "seconds": 7.19
+    },
+    {
+      "say": "Now stand up and present. You will see five slides for the first time, together with everybody else. Tap the slide to move on.",
+      "seconds": 11.31
+    },
+    {
+      "say": "The slides have nothing to do with your topic. That is the game. Connect them with a straight face, like you made them yourself.",
+      "seconds": 10.4
+    },
+    {
+      "say": "You have 2 minutes for all five slides. When the time is up, you stop, and everybody claps for you.",
+      "seconds": 8.22
+    },
+    {
+      "say": "When everybody has presented, vote by raising hands for three winners: the funniest, the most convincing and the most unhinged. Nobody votes for themselves.",
+      "seconds": 10.27
+    },
+    {
+      "say": "Each win is worth 2 points, so one person can take 6 points home. If people tie, they get 1 point each.",
+      "seconds": 9.88
+    }
+  ],
+  "make-it-make-sense": [
+    {
+      "say": "Make It Make Sense. The slides match your topic. Now prove it, like an expert.",
+      "seconds": 7.96
+    },
+    {
+      "say": "You need at least 3 people. Use a laptop or a TV if you can, so that everybody sees the slides. The app picks who presents first.",
+      "seconds": 11.33
+    },
+    {
+      "say": "On your turn, you get a ridiculous topic. If you don't like it, you can swap it, but only one time.",
+      "seconds": 9.19
+    },
+    {
+      "say": "You have 1 minute to prepare what you will say. The slides stay hidden, even from you.",
+      "seconds": 7.19
+    },
+    {
+      "say": "Now stand up and present. You will see five slides for the first time, together with everybody else. Tap the slide to move on.",
+      "seconds": 11.31
+    },
+    {
+      "say": "The slides were made for your topic, so there is no excuse. Explain each one and prove your point, like an expert on television.",
+      "seconds": 11.31
+    },
+    {
+      "say": "You have 2 minutes for all five slides. When the time is up, you stop, and everybody claps for you.",
+      "seconds": 8.22
+    },
+    {
+      "say": "When everybody has presented, vote by raising hands for three winners: the funniest, the most convincing and the most unhinged. Nobody votes for themselves.",
+      "seconds": 10.27
+    },
+    {
+      "say": "Each win is worth 2 points, so one person can take 6 points home. If people tie, they get 1 point each.",
+      "seconds": 9.88
+    }
+  ],
+  "debate-arena": [
+    {
+      "say": "Debate Arena. Defend a side you did not choose, whether you believe it or not.",
+      "seconds": 8.55
+    },
+    {
+      "say": "You need at least 3 people: two to argue, and somebody to vote. The app picks a topic for you. Here is one.",
+      "seconds": 9.4
+    },
+    {
+      "say": "The app also picks who argues For and who argues Against. You don't choose your side.",
+      "seconds": 7.62
+    },
+    {
+      "say": "You must defend your side with your full chest, even if you don't believe one word of it.",
+      "seconds": 6.82
+    },
+    {
+      "say": "Both sides get 1 minute to prepare. Think of your points, and think of what the other side will say.",
+      "seconds": 9.01
+    },
+    {
+      "say": "For speaks first, for a minute and a half. Let them finish. No interrupting, even when it hurts.",
+      "seconds": 9.52
+    },
+    {
+      "say": "Then Against gets the same time. After that, each side has 45 seconds to reply to what the other side said.",
+      "seconds": 11.46
+    },
+    {
+      "say": "Everybody else votes by raising a hand. Vote for the better argument, not the side you agree with. Debaters don't vote.",
+      "seconds": 10.05
+    },
+    {
+      "say": "Each person on the winning side gets 2 points. If it is a tie, everybody who debated gets 1.",
+      "seconds": 8.96
+    }
+  ],
+  "charades": [
+    {
+      "say": "Charades. Act it out. No talking, no pointing, no begging.",
+      "seconds": 5.96
+    },
+    {
+      "say": "You need at least 4 people. Split into two teams or more, with at least 2 people in each. The app can shuffle the teams for you.",
+      "seconds": 9.79
+    },
+    {
+      "say": "One person acts, and only their own team guesses. The actor holds the phone and starts the clock. Nobody else should see the word.",
+      "seconds": 11.36
+    },
+    {
+      "say": "Act it out with your body. No talking, no pointing at things in the room, and no begging.",
+      "seconds": 6.78
+    },
+    {
+      "say": "Your team shouts what they think it is. When somebody gets it right, tap Correct, and a new word appears.",
+      "seconds": 8.81
+    },
+    {
+      "say": "If you are stuck, tap Skip. You don't lose points, but the clock keeps running. Each turn is 1 minute.",
+      "seconds": 9.42
+    },
+    {
+      "say": "When the time is up, check the list together. If something was marked wrong, tap it to change it.",
+      "seconds": 7.14
+    },
+    {
+      "say": "Then the phone goes to the next team. A new person acts each time, and every team gets the same number of turns.",
+      "seconds": 9.64
+    },
+    {
+      "say": "The team with the most correct answers wins, and each person in it gets 2 points. If teams tie, it is 1 point each.",
+      "seconds": 11.3
+    }
+  ],
+  "pitch-me": [
+    {
+      "say": "Pitch Me If You Can. Sell a useless product to a buyer with a secret reason to say yes.",
+      "seconds": 8.18
+    },
+    {
+      "say": "You need at least 3 people. One person sells, one person buys, and everybody else judges. Then it is the next person's turn to sell.",
+      "seconds": 11.5
+    },
+    {
+      "say": "First, the buyer takes the phone and secretly sees the one thing that will make them buy. Buyer, don't tell anybody.",
+      "seconds": 9.84
+    },
+    {
+      "say": "Now the seller sees the product, and it is always something useless. Like a broom with four sticks.",
+      "seconds": 8.65
+    },
+    {
+      "say": "The seller has 1 minute to sell it. Try everything: beg, praise, give a discount, tell a story. One of them may be the secret.",
+      "seconds": 11.09
+    },
+    {
+      "say": "The buyer can ask any question, but must keep a straight face, even when the seller says the right thing.",
+      "seconds": 7.25
+    },
+    {
+      "say": "When the time is up, the secret comes out. Everybody except the seller raises a hand: did the seller find it?",
+      "seconds": 9.86
+    },
+    {
+      "say": "If the seller found the secret, that is 3 points. If not, but the room would still buy it, that is 2 points. If nobody is convinced, carry your market and go.",
+      "seconds": 15.14
+    }
+  ],
+  "family-meeting": [
+    {
+      "say": "Family Meeting. You are in trouble. Give an excuse with three strange words in it.",
+      "seconds": 6.55
+    },
+    {
+      "say": "You need at least 3 people. One person is in trouble, and everybody else is the family. The app says what they are accused of.",
+      "seconds": 10.28
+    },
+    {
+      "say": "If you are in trouble, you get three strange words. All three must be inside your excuse.",
+      "seconds": 7.7
+    },
+    {
+      "say": "You have 1 minute to talk your way out of it. Make the story as big as you like, but fit the words in.",
+      "seconds": 7.81
+    },
+    {
+      "say": "Family, listen well. Tick each word on the screen when you hear it, so that nobody can cheat.",
+      "seconds": 7.46
+    },
+    {
+      "say": "Then the family votes. Raise your hand if you think they are guilty. If it is half and half, let them go.",
+      "seconds": 8
+    },
+    {
+      "say": "Not guilty is worth 2 points. Using all three words is worth 1 more, even if they find you guilty.",
+      "seconds": 9.09
+    },
+    {
+      "say": "After that, the next person is in trouble with a new offence and new words. Points are added when everybody has had a turn.",
+      "seconds": 10.27
+    }
+  ],
+  "say-it-like": [
+    {
+      "say": "Say It Like. Read a normal sentence as a secret character. Can they guess who you are?",
+      "seconds": 7.83
+    },
+    {
+      "say": "You need at least 3 people. One person performs, and everybody else guesses. Everybody gets a turn to perform.",
+      "seconds": 9.76
+    },
+    {
+      "say": "On your turn, take the phone and look at your secret character. Here, it is a danfo conductor. Nobody else should see it.",
+      "seconds": 9.66
+    },
+    {
+      "say": "Then everybody sees one normal sentence, and six choices for who you could be.",
+      "seconds": 6.06
+    },
+    {
+      "say": "Say only that sentence, as often as you like. Change your voice, your face and your body until you sound like the character.",
+      "seconds": 10.51
+    },
+    {
+      "say": "Everybody else shouts the answer. You have 45 seconds, and the first correct person wins it.",
+      "seconds": 7.41
+    },
+    {
+      "say": "If somebody is right, tap their name. They get 1 point, and so do you for performing well. If nobody gets it, nobody scores.",
+      "seconds": 10.64
+    }
+  ]
+}

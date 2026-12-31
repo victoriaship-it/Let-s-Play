@@ -27,7 +27,12 @@ export default async function PlayPage({ params }: Props) {
     </>
   );
   return (
-    <Stage game={definition.id} name={definition.name} rules={rules}>
+    <Stage
+      game={definition.id}
+      name={definition.name}
+      description={definition.description}
+      rules={rules}
+    >
       <PlayersFirst game={definition.id} minPlayers={definition.minPlayers} notice={notice}>
         <PlayScreen />
       </PlayersFirst>

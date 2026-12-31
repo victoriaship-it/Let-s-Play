@@ -277,7 +277,11 @@ function ArmShape({ from, arm, who }: { from: readonly [number, number]; arm: Ar
   const { skin, top, topShade } = CAST[who];
   const d = `M${from[0]} ${from[1]}Q${arm[0]} ${arm[1]} ${arm[2]} ${arm[3]}`;
   return (
-    <g {...line}>
+    <g
+      {...line}
+      className={arm[3] < 100 ? "arm-up" : undefined}
+      style={{ transformOrigin: `${from[0]}px ${from[1]}px` }}
+    >
       <path d={d} stroke={skin} strokeWidth="21" />
       <path d={d} stroke={topShade} strokeWidth="31" pathLength="100" strokeDasharray="42 200" />
       <path d={d} stroke={top} strokeWidth="26" pathLength="100" strokeDasharray="41 200" />
@@ -326,7 +330,7 @@ export function Person({
       <path d={BROWS[mood]} {...line} stroke={HAIR} strokeWidth="5" />
       <path d="M95 97q5 4 10 0" {...line} stroke={shade} strokeWidth="5" />
       {who === "bayo" ? <ellipse cx="100" cy="110" rx="19" ry="12" fill={skin} /> : null}
-      {MOUTH[mood]}
+      <g className={`mouth-${mood}`}>{MOUTH[mood]}</g>
       {mood === "worried" && (
         <path d="M150 48q9 13 0 17-9-4 0-17ZM46 60q8 12 0 16-8-4 0-16Z" fill="#58cdcb" />
       )}

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { GameId } from "@/core/types";
+import { HowToPlay } from "@/howto/HowToPlay";
 import { BackToGames } from "./BackToGames";
 import { GameDevice } from "./GameDevice";
 import { DRAWINGS, FIELD } from "./art/GameArt";
@@ -9,16 +10,18 @@ import { StageContext } from "./Screen";
 
 /**
  * Where a game is played. The game's own colour, character and rules sit beside a white panel. On a
- * phone they shrink to a strip, and the rules open with a tap.
+ * phone they shrink to a strip, and the rules open with the how-to-play video.
  */
 export function Stage({
   game,
   name,
+  description,
   rules,
   children,
 }: {
   game: GameId;
   name: string;
+  description: string;
   rules: readonly string[];
   children: ReactNode;
 }) {
@@ -29,6 +32,7 @@ export function Stage({
       ))}
     </ol>
   );
+  const film = { game, name, description, rules: list };
   return (
     <div
       data-game={game}
@@ -37,13 +41,15 @@ export function Stage({
       <GameDevice />
       <div className={`${FIELD[game]} flex items-start gap-3 px-4 py-1 sm:px-10 lg:hidden`}>
         <BackToGames />
-        <details className="min-w-0 flex-1">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
-            <span className="font-display text-lg">{name}</span>
-            <span className="text-sm font-bold underline underline-offset-4">How to play</span>
-          </summary>
-          <div className="pt-1 pb-4">{list}</div>
-        </details>
+        <div className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3">
+          <span className="font-display text-lg leading-tight">{name}</span>
+          <HowToPlay
+            {...film}
+            className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm font-bold"
+          >
+            How to play
+          </HowToPlay>
+        </div>
       </div>
       <aside
         aria-label="How to play"
@@ -55,6 +61,12 @@ export function Stage({
           </div>
           <p className="mb-4 font-display text-2xl leading-tight">{name}</p>
           {list}
+          <HowToPlay
+            {...film}
+            className="mt-5 flex min-h-12 cursor-pointer items-center gap-3 rounded-full bg-surface pr-5 pl-3 font-bold"
+          >
+            Watch how to play
+          </HowToPlay>
         </div>
         <svg viewBox="-40 -52 280 262" aria-hidden className="block w-full shrink-0">
           {DRAWINGS[game]}

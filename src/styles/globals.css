@@ -192,6 +192,160 @@ body:has([data-light="off"]) header :focus-visible {
   }
 }
 
+/* How-to-play videos. Each part of a picture waits for its moment, then stays. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+/* In a video, people breathe, talk and wave. */
+.film-breathe {
+  animation: film-breathe 1.5s ease-in-out infinite alternate;
+}
+.film-picture .mouth-shout,
+.film-picture .mouth-laugh {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: film-talk 0.32s ease-in-out infinite alternate;
+}
+.film-picture .arm-up {
+  animation: film-wave 0.45s ease-in-out infinite alternate;
+}
+/* Each scene slides in over the one before it. */
+.film-next {
+  animation: film-next 0.6s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+.film-picture[data-paused="true"] * {
+  animation-play-state: paused;
+}
+.film-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: slide-pop 0.4s cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
+}
+.film-fade {
+  animation: film-fade 0.3s backwards;
+}
+.film-rise {
+  animation: film-rise 0.5s cubic-bezier(0.2, 1.2, 0.5, 1) backwards;
+}
+.film-drop {
+  animation: film-drop 0.6s cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+}
+.film-left {
+  animation: film-left 0.6s cubic-bezier(0.2, 1, 0.4, 1) backwards;
+}
+.film-right {
+  animation: film-right 0.6s cubic-bezier(0.2, 1, 0.4, 1) backwards;
+}
+.film-out {
+  animation: film-out 0.2s forwards;
+}
+.film-lively {
+  animation: film-lively 0.7s ease-in-out infinite alternate;
+}
+.film-press {
+  animation: film-press 1.4s ease-in-out infinite alternate;
+}
+.film-pass {
+  animation: film-pass 1.6s 0.6s ease-in-out backwards;
+}
+.film-drain {
+  animation: film-drain linear forwards;
+}
+.film-pose-one {
+  animation: film-pose 0.7s step-end infinite;
+}
+.film-pose-two {
+  opacity: 0;
+  animation: film-pose-other 0.7s step-end infinite;
+}
+@keyframes film-breathe {
+  to {
+    translate: 0 -5px;
+  }
+}
+@keyframes film-talk {
+  to {
+    scale: 0.9 0.45;
+  }
+}
+@keyframes film-wave {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 6deg;
+  }
+}
+@keyframes film-next {
+  from {
+    translate: 640px 0;
+  }
+}
+@keyframes film-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes film-rise {
+  from {
+    opacity: 0;
+    translate: 0 60px;
+  }
+}
+@keyframes film-drop {
+  from {
+    opacity: 0;
+    translate: 0 -90px;
+  }
+}
+@keyframes film-left {
+  from {
+    opacity: 0;
+    translate: -120px 0;
+  }
+}
+@keyframes film-right {
+  from {
+    opacity: 0;
+    translate: 120px 0;
+  }
+}
+@keyframes film-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes film-lively {
+  to {
+    translate: 0 7px;
+  }
+}
+@keyframes film-press {
+  to {
+    translate: 6px 10px;
+  }
+}
+@keyframes film-pass {
+  from {
+    translate: -80px 0;
+  }
+}
+@keyframes film-drain {
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes film-pose {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes film-pose-other {
+  50% {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
