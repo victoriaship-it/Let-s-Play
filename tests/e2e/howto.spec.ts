@@ -80,7 +80,10 @@ test("the video works without internet", async ({ page, context }) => {
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
+  // The voice was never played here before, but it was saved on the first visit.
+  const voice = page.waitForResponse(/\/voice\/pitch-me/);
   const film = await open(page, "pitch-me");
+  expect((await voice).status()).toBe(200);
   await expect(film.getByTestId("caption")).toContainText("Pitch Me If You Can");
 });
 
