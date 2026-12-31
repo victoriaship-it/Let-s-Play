@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { GAME_IDS } from "../../src/core/types";
+import { BOARD_IDS, GAME_IDS } from "../../src/core/types";
 
 const open = async (page: Page, game: string) => {
   await page.goto(`/games/${game}/play`);
@@ -13,7 +13,7 @@ const open = async (page: Page, game: string) => {
 /** The tests speed up the clock, which a real voice can't follow, so they play without it. */
 const silence = (page: Page) => page.route("**/voice/*.mp3", (route) => route.abort());
 
-for (const game of GAME_IDS) {
+for (const game of [...GAME_IDS, ...BOARD_IDS]) {
   test(`${game}: the video plays to the end by itself`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));

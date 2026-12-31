@@ -25,7 +25,8 @@ async function watchDevice(page: Page) {
     });
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (when) {
-      seen.buzzes++;
+      // Only the buzzer is this harsh. The clock ticks before it in a softer voice.
+      if (this.type === "square") seen.buzzes++;
       start.call(this, when);
     };
   });

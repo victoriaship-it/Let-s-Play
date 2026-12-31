@@ -52,12 +52,17 @@ for (const [game, how] of [
 ] as const) {
   test(`${game} goes all the way to a winner`, async ({ page }) => {
     test.setTimeout(90_000);
+    // The same rolls every time, because a few real games take very long.
+    await page.addInitScript(() => {
+      let seed = 7919;
+      Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    });
     await page.clock.install();
     await page.goto(`/games/${game}/play`);
     await button(page, how).click();
     if (game === "ludo") await button(page, "2 pieces, quicker").click();
     await button(page, "Start the game").click();
-    const roll = button(page, "Roll the die");
+    const roll = button(page, "Roll the dice");
     const piece = page.getByRole("button", { name: /^(Move piece|Bring a piece)/ }).first();
     const again = button(page, "Play again");
     for (let i = 0; i < 1500 && !(await again.isVisible()); i++) {
@@ -72,6 +77,91 @@ for (const [game, how] of [
     await expect(page.getByRole("list", { name: "At the table" })).toBeVisible();
   });
 }
+
+test("ludo has two dice, and nothing moves until you tap it", async ({ page }) => {
+  await open(page, "ludo", "2");
+  await expect(button(page, "Roll the dice")).toBeVisible();
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage["lets-play:night"]);
+    const { state } = saved.state.tables.ludo;
+    // One piece is out, so each number has only one or two choices.
+    Object.assign(state, {
+      pieces: [
+        [3, -1, -1, -1],
+        [-1, -1, -1, -1],
+      ],
+      rolled: [4, 6],
+      left: [4, 6],
+    });
+    localStorage["lets-play:night"] = JSON.stringify(saved);
+  });
+  await page.reload();
+  const four = button(page, "Use the 4");
+  const six = button(page, "Use the 6");
+  await expect(four).toHaveAttribute("aria-pressed", "true");
+  await expect(four).toBeInViewport({ ratio: 1 });
+  await page.clock.install();
+  await page.clock.runFor(5000);
+  await expect(button(page, "Move piece 1")).toHaveCount(1);
+  await expect(button(page, "Bring a piece out")).toHaveCount(0);
+
+  await six.click();
+  await expect(six).toHaveAttribute("aria-pressed", "true");
+  await button(page, "Bring a piece out").press("Enter");
+  await page.clock.runFor(1500);
+  // The 6 is gone. Now two pieces can take the 4.
+  await expect(six).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Move piece/ })).toHaveCount(2);
+  await page.clock.runFor(5000);
+  await button(page, "Move piece 2").press("Enter");
+  await page.clock.runFor(1500);
+  await expect(
+    page.getByRole("list", { name: "At the table" }).getByRole("listitem").nth(1),
+  ).toHaveAttribute("aria-current", "true");
+});
+
+for (const game of ["ludo", "snakes-and-ladders", "last-card"]) {
+  test(`${game} can be played by one person and three characters`, async ({ page }) => {
+    // Every roll is a 2, because a 6 would give somebody another turn.
+    await page.addInitScript(() => {
+      Math.random = () => 0.3;
+    });
+    await page.goto(`/games/${game}/play`);
+    const characters = page.getByRole("group", { name: "Characters playing too" });
+    const seats = page.getByRole("list", { name: "At the table" }).getByRole("listitem");
+    const start = button(page, "Start the game");
+    // Four people fill the table. Two people may leave the characters out, or bring them in.
+    await button(page, "4").click();
+    await expect(characters).toHaveCount(0);
+    await button(page, "2").click();
+    await expect(characters.getByRole("button", { pressed: true })).toHaveText("None");
+    await button(page, "Just me").click();
+    await button(page, "3 characters").click();
+    await expect(
+      page.getByRole("list", { name: "Who is playing" }).getByRole("listitem"),
+    ).toHaveCount(4);
+    await start.click();
+    await expect(seats).toHaveCount(4);
+    const names = await seats.allInnerTexts();
+    expect(new Set(names.map((name) => name.split("\n")[0])).size).toBe(4);
+
+    // Every character takes its turn, and then it is yours again.
+    const you = seats.first();
+    await expect(you).toHaveAttribute("aria-current", "true");
+    if (game === "last-card") await button(page, "Go to market").click();
+    else await button(page, "Roll the dice").click();
+    await expect(seats.nth(1)).toHaveAttribute("aria-current", "true", { timeout: 15_000 });
+    await expect(you).toHaveAttribute("aria-current", "true", { timeout: 25_000 });
+  });
+}
+
+test("ayo is only ever for two", async ({ page }) => {
+  await page.goto("/games/ayo/play");
+  await expect(page.getByRole("group", { name: "Characters playing too" })).toHaveCount(0);
+  await expect(
+    page.getByRole("list", { name: "Who is playing" }).getByRole("listitem"),
+  ).toHaveCount(2);
+});
 
 test("ayo shares the seeds, then the character answers", async ({ page }) => {
   await open(page, "ayo", "Just me");
@@ -100,3 +190,71 @@ test("last card never shows a hand to the wrong person", async ({ page }) => {
   await expect(button(page, /^I'm Player 2/)).toBeVisible();
   await expect(page.getByRole("list", { name: "At the table" })).toContainText("6 cards");
 });
+
+for (const remembers of [true, false]) {
+  test(`last card: somebody who ${remembers ? "says it" : "forgets"}`, async ({ page }) => {
+    await open(page, "last-card", "2");
+    await expect(page.getByRole("list", { name: "At the table" })).toBeVisible();
+    await page.evaluate(() => {
+      const card = (shape: string, number: number) => ({ id: `${shape}-${number}`, shape, number });
+      const saved = JSON.parse(localStorage["lets-play:night"]);
+      const { state } = saved.state.tables["last-card"];
+      state.hands = [
+        [card("circle", 3), card("star", 4)],
+        [card("cross", 3), card("cross", 7), card("cross", 10)],
+      ];
+      state.pile = [card("circle", 7)];
+      state.market = [card("star", 1), card("star", 2), card("star", 3), card("star", 5)];
+      // Like a game that was saved before this rule.
+      delete state.calling;
+      localStorage["lets-play:night"] = JSON.stringify(saved);
+    });
+    await page.reload();
+    await page.clock.install();
+    const hand = page.getByTestId("hand").getByRole("button");
+    const say = button(page, "Last card!");
+    await button(page, /^I'm Player 1/).click();
+    await expect(hand).toHaveCount(2);
+    await expect(button(page, "star 4")).toBeDisabled();
+    await button(page, "circle 3").press("Enter");
+    await expect(say).toBeInViewport({ ratio: 1 });
+    // Player 2 can't see anything until Player 1 is done.
+    await expect(button(page, /^I'm Player 2/)).toHaveCount(0);
+    const list = page.getByRole("list", { name: "At the table" });
+    if (remembers) {
+      await say.click();
+      await expect(list).toContainText("Last card!");
+    } else {
+      await page.clock.runFor(6500);
+      await expect(page.getByRole("status")).toContainText("You picked these 2 cards");
+      await expect(hand).toHaveCount(2);
+      await button(page, "Hide my cards").click();
+      await expect(list).toContainText("3 cards");
+    }
+    await expect(hand).toHaveCount(0);
+    await expect(button(page, /^I'm Player 2/)).toBeVisible();
+  });
+}
+
+for (const [id, name] of [
+  ["ludo", "Ludo board"],
+  ["snakes-and-ladders", "Snakes and Ladders board"],
+] as const) {
+  test(`the ${id} board is big, and the dice still fits under or beside it`, async ({ page }) => {
+    await page.goto(`/games/${id}/play`);
+    await page.getByRole("button", { name: "4", exact: true }).click();
+    await button(page, "Start the game").click();
+    const board = page.locator(`main svg[aria-label^="${name}"]`);
+    await expect(board).toBeInViewport({ ratio: 1 });
+    await expect(button(page, "Roll the dice")).toBeInViewport({ ratio: 1 });
+    const { width, height } = page.viewportSize()!;
+    const box = (await board.boundingBox())!;
+    const framed = (await page.getByTestId("framed-board").boundingBox())!;
+    if (width < 640) {
+      expect(framed.width).toBeGreaterThan(width * 0.95);
+      expect(box.width).toBeGreaterThan(width * 0.94);
+      // And nothing makes the page slide sideways.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    } else expect(box.height).toBeGreaterThan(height * 0.75);
+  });
+}

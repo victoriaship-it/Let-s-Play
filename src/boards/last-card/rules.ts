@@ -44,6 +44,8 @@ export type LastCardState = Turned & {
   owed: number;
   /** The played cards have been put back in the market once already. The next time, the game ends. */
   reshuffled: boolean;
+  /** Somebody who has just got down to one card, and must say so before the game goes on. */
+  calling: number | null;
 };
 
 export function startLastCard(seats: number, first: number, rng?: Rng): LastCardState {
@@ -59,6 +61,7 @@ export function startLastCard(seats: number, first: number, rng?: Rng): LastCard
     needed: null,
     owed: 0,
     reshuffled: false,
+    calling: null,
     turn: first,
     note: "",
     winner: null,
@@ -141,10 +144,12 @@ export function play(
     pile: [...state.pile, card],
     needed: card.shape === null ? need : null,
     owed: 0,
+    calling: hands[turn]!.length === 1 ? turn : null,
     turn: nextSeat(turn, seats),
     note: `{${turn}} played ${card.shape} ${card.number}.`,
   };
-  if (!hands[turn]!.length) return { ...next, winner: turn, note: `{${turn}} has no cards left!` };
+  if (!hands[turn]!.length)
+    return { ...next, winner: turn, note: `Check up! {${turn}} has no cards left!` };
 
   const after = `{${next.turn}}`;
   if (card.number === 1) {
@@ -176,6 +181,29 @@ export function play(
     next = { ...next, note: `{${turn}} said: I need ${need}.` };
   }
   return next;
+}
+
+/** Two more cards for somebody who forgets to say it, as in the real game. */
+export const FORGOT = 2;
+
+/** Somebody with one card left has said "Last card", or has forgotten to. */
+export function call(state: LastCardState, said: boolean, rng?: Rng): LastCardState {
+  const { calling, owed, turn } = state;
+  if (calling === null) return state;
+  const next =
+    owed && turn !== calling
+      ? ` {${turn}} must pick ${owed}, or answer with another ${topOf(state).number}.`
+      : "";
+  if (said) {
+    return { ...state, calling: null, note: `Last card! {${calling}} has one card left.${next}` };
+  }
+  const after = { ...pick(state, calling, FORGOT, rng), calling: null };
+  return after.winner !== null
+    ? after
+    : {
+        ...after,
+        note: `{${calling}} forgot to say Last card, and picked ${FORGOT} cards.${next}`,
+      };
 }
 
 const favourite = (hand: readonly Card[]): Shape => {

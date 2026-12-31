@@ -1,6 +1,5 @@
 "use client";
 
-import { playTimeUp } from "@/core/sound";
 import { formatTime } from "@/core/timer/timer";
 import { useTimer } from "@/core/timer/useTimer";
 import { Button } from "./Button";
@@ -23,7 +22,6 @@ export function Timer({
   playerId?: string;
 }) {
   const { remainingMs, running, finished, start, pause, restart } = useTimer(durationMs, {
-    onFinish: playTimeUp,
     autoStart,
     saveAs,
   });

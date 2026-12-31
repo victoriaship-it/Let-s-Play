@@ -25,6 +25,7 @@ export const createSession = (): NightSession => ({
   pausedGames: {},
   tables: {},
   quietAuntie: false,
+  soundOff: false,
 });
 
 /** Fills gaps in saved data. Add a step here whenever SESSION_VERSION goes up. */
@@ -42,6 +43,7 @@ export function migrateSession(saved: unknown): NightSession {
     pausedGames: old.pausedGames ?? {},
     tables: old.tables ?? {},
     quietAuntie: old.quietAuntie ?? false,
+    soundOff: old.soundOff ?? false,
   };
 }
 

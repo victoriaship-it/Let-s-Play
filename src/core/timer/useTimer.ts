@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNight } from "../session/store";
+import { playSound } from "../sound";
 import {
   createTimer,
   getRemaining,
@@ -11,15 +12,20 @@ import {
   type TimerState,
 } from "./timer";
 
+/** The clock can be heard for this many seconds before it runs out. */
+const TICKS = 3;
+
 export function useTimer(
   durationMs: number,
   {
     onFinish,
     autoStart = false,
+    sound = true,
     saveAs,
   }: {
     onFinish?: () => void;
     autoStart?: boolean;
+    sound?: boolean;
     /**
      * "game-id:turn". Keeps the time with the round, so leaving or refreshing never gives anybody
      * a fresh clock. It must be different for every turn.
@@ -65,12 +71,17 @@ export function useTimer(
 
   useEffect(() => {
     if (timer.status !== "running") return;
+    let heard = Infinity;
     const tick = () => {
       const left = getRemaining(timer, Date.now());
+      const second = Math.ceil(left / 1000);
+      if (sound && second > 0 && second <= TICKS && second < heard) playSound("tick");
+      heard = second;
       setRemainingMs(left);
       if (left === 0) {
         clearInterval(interval);
         setTimer(pauseTimer(timer, Date.now()));
+        if (sound) playSound("timeUp");
         onFinishRef.current?.();
       }
     };
@@ -80,7 +91,7 @@ export function useTimer(
       clearInterval(interval);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [timer]);
+  }, [timer, sound]);
 
   return {
     remainingMs,

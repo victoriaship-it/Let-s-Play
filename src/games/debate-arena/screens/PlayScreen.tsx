@@ -107,6 +107,7 @@ export function PlayScreen() {
         {topic}
         <RoundPoints awards={round.awards} nameOf={nameOf} />
         <RoundEnd
+          silent
           awards={round.awards}
           nameOf={nameOf}
           onPlayAgain={() => {

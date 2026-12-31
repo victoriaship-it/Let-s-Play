@@ -34,6 +34,10 @@ export type BoardModule<S extends Turned> = {
   Play: ComponentType<PlayProps<S>>;
 };
 
+/** Characters think for a moment, so you can follow. When there are several they hurry up. */
+export const thinkingMs = (seats: readonly Seat[], ms: number) =>
+  seats.filter((seat) => seat.bot).length > 1 ? ms * 0.6 : ms;
+
 export const nextSeat = (turn: number, seats: number, by = 1) => (turn + by) % seats;
 
 const FOR_YOU: Record<string, string> = {

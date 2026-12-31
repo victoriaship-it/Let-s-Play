@@ -35,6 +35,7 @@ type NightStore = NightSession & {
   /** Saves a board game after every move. Null leaves the table. */
   setTable: (id: BoardId, table: Table | null) => void;
   setQuietAuntie: (quietAuntie: boolean) => void;
+  setSoundOff: (soundOff: boolean) => void;
   startNewNight: (keepPlayers: boolean) => void;
 };
 
@@ -96,12 +97,14 @@ export const useNight = create<NightStore>()(
       setTable: (id, table) => set((s) => ({ tables: { ...s.tables, [id]: table ?? undefined } })),
 
       setQuietAuntie: (quietAuntie) => set({ quietAuntie }),
+      setSoundOff: (soundOff) => set({ soundOff }),
 
       startNewNight: (keepPlayers) =>
         set((s) => ({
           ...createSession(),
           customPrompts: s.customPrompts,
           quietAuntie: s.quietAuntie,
+          soundOff: s.soundOff,
           // The same group should not get last night's topics and slides again.
           usedPromptIds: Object.fromEntries(
             Object.entries(s.usedPromptIds).map(([id, used]) => [
@@ -133,6 +136,7 @@ export const useNight = create<NightStore>()(
         pausedGames,
         tables,
         quietAuntie,
+        soundOff,
       }): NightSession => ({
         version,
         players,
@@ -143,6 +147,7 @@ export const useNight = create<NightStore>()(
         pausedGames,
         tables,
         quietAuntie,
+        soundOff,
       }),
       // Loaded by NightProvider after the first render, so server and browser markup match.
       skipHydration: true,

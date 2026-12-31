@@ -205,6 +205,59 @@ body:has([data-light="night"]) header :focus-visible,
 .slide-pop {
   animation: slide-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
 }
+/* Last Card */
+.card-deal {
+  animation: card-from-table 0.35s ease-out backwards;
+}
+.card-from-them {
+  animation: card-from-table 0.4s cubic-bezier(0.2, 0.9, 0.4, 1) backwards;
+}
+.card-from-you {
+  animation: card-from-hand 0.4s cubic-bezier(0.2, 0.9, 0.4, 1) backwards;
+}
+.card-shout {
+  animation: card-shout 2.2s both;
+}
+.card-hurry {
+  transform-origin: left;
+  animation: card-hurry linear forwards;
+}
+@keyframes card-from-table {
+  from {
+    opacity: 0;
+    translate: 0 -8rem;
+  }
+}
+@keyframes card-from-hand {
+  from {
+    opacity: 0;
+    translate: 0 9rem;
+  }
+}
+@keyframes card-shout {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  12% {
+    opacity: 1;
+    scale: 1.12;
+  }
+  18%,
+  82% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+@keyframes card-hurry {
+  to {
+    scale: 0 1;
+  }
+}
 .slide-rise {
   animation: slide-rise 0.6s cubic-bezier(0.2, 1.2, 0.5, 1) backwards;
 }

@@ -2,6 +2,7 @@
 
 import type { Award } from "@/core/scoring/scoring";
 import { useNight } from "@/core/session/store";
+import { useSound } from "@/core/sound";
 import { Auntie } from "./Auntie";
 import { Button } from "./Button";
 import { Actions } from "./Screen";
@@ -20,15 +21,19 @@ export function bestOf(awards: readonly Award[]): string[] {
 export function RoundEnd({
   awards,
   nameOf,
+  silent = false,
   onPlayAgain,
   onLeave,
 }: {
   awards: readonly Award[];
   nameOf: (playerId: string) => string;
+  /** Something else on the screen makes a sound already. */
+  silent?: boolean;
   onPlayAgain: () => void;
   onLeave: (href: string) => void;
 }) {
   const best = bestOf(awards);
+  useSound(silent ? null : best.length ? "win" : "lose");
   const seed = useNight((s) => s.scoreEvents.length);
   return (
     <>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { playSound } from "@/core/sound";
 import { Button, ButtonLink } from "@/components/Button";
 import { GoatHead } from "@/components/art/Goat";
 import { Eyes, Person, type Mood, type Who } from "@/components/art/Person";
@@ -108,6 +109,7 @@ function useGuests() {
 
   const poke = (guest: Guest) => {
     if (away[guest]) return;
+    playSound(guest === "goat" ? "goat" : "poke");
     clearTimeout(timers.current.get("hint"));
     const { lines, leaves, returns } = GUESTS[guest];
     const count = pokes[guest] ?? 0;
@@ -531,7 +533,10 @@ export function Parlour() {
             <Button
               variant="secondary"
               aria-pressed={dark}
-              onClick={() => setDark(!dark)}
+              onClick={() => {
+                playSound("light");
+                setDark(!dark);
+              }}
               className="min-h-14 px-2 whitespace-nowrap sm:px-6 sm:text-lg"
             >
               {dark ? "Up NEPA!" : "Take the light"}

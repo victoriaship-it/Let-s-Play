@@ -78,7 +78,8 @@ export const BOARDS = {
       <rect y="0" width="212" height="88" rx="42" fill="#8d5a34" />
       {Array.from({ length: 12 }, (_, i) => (
         <g key={i} transform={`translate(${31 + (i % 6) * 30} ${i < 6 ? 26 : 62})`}>
-          <circle r="13" fill="#4a2a17" />
+          <circle r="14" fill="#c08a58" />
+          <circle r="13" cy="-.8" fill="#4a2a17" />
           {[
             [-4, -3],
             [4, -4],
@@ -87,7 +88,10 @@ export const BOARDS = {
           ]
             .slice(0, 1 + ((i * 5) % 4))
             .map(([a, b]) => (
-              <circle key={`${a}${b}`} cx={a} cy={b} r="4" fill="#d9d3e6" />
+              <g key={`${a}${b}`} transform={`translate(${a} ${b})`}>
+                <circle r="4.300" fill="#a9ad9b" />
+                <circle cx="-1.200" cy="-1.400" r="1.400" fill="#fff" />
+              </g>
             ))}
         </g>
       ))}
@@ -97,16 +101,16 @@ export const BOARDS = {
     <g transform="translate(100 118)" stroke="#2c2a4a" strokeWidth="3">
       <g transform="translate(-38 8) rotate(-22)">
         <rect x="-34" y="-62" width="68" height="104" rx="10" fill="#fff" />
-        <circle cy="-10" r="18" fill="#ff9470" stroke="none" />
+        <circle cy="-10" r="18" fill="#8a1c2f" stroke="none" />
       </g>
       <g transform="translate(38 8) rotate(22)">
         <rect x="-34" y="-62" width="68" height="104" rx="10" fill="#fff" />
-        <path d="M0-30 20 8h-40Z" fill="#58cdcb" stroke="none" />
+        <path d="M0-30 20 8h-40Z" fill="#8a1c2f" stroke="none" />
       </g>
       <rect x="-34" y="-66" width="68" height="104" rx="10" fill="#fff" />
       <path
         d="M0-38 8-20l20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2Z"
-        fill="#6a4fcf"
+        fill="#8a1c2f"
         stroke="none"
       />
     </g>

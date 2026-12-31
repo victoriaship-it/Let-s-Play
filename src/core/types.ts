@@ -98,6 +98,8 @@ export type NightSession = {
   tables: Partial<Record<BoardId, Table>>;
   /** Auntie has been asked to rest. */
   quietAuntie: boolean;
+  /** Game sounds are off. The how-to-play videos have their own button. */
+  soundOff: boolean;
 };
 
 export type GameDefinition = {

@@ -14,6 +14,7 @@ export function TableLayout({
   colour,
   moodOf,
   stacked = false,
+  big = false,
   controls,
   children,
 }: {
@@ -28,12 +29,14 @@ export function TableLayout({
   moodOf?: (seat: number) => Mood;
   /** For a wide board: everybody stays above it on a laptop too. */
   stacked?: boolean;
+  /** For a square board: it nearly touches the edges on a phone and fills the height on a laptop. */
+  big?: boolean;
   controls: ReactNode;
   children: ReactNode;
 }) {
   return (
     <main
-      className={`grid min-w-0 content-start gap-3 lg:flex-1 lg:gap-y-5 ${stacked ? "" : "lg:grid-cols-[minmax(0,1fr)_13rem] lg:grid-rows-[auto_1fr] lg:gap-x-7"}`}
+      className={`grid min-w-0 content-start lg:flex-1 ${big ? "gap-2 lg:gap-3" : "gap-3"} lg:gap-y-5 ${stacked ? "" : "lg:grid-cols-[minmax(0,1fr)_13rem] lg:grid-rows-[auto_1fr] lg:gap-x-7"}`}
     >
       <h1 className="sr-only">
         {over ? "The game is over" : forYou(`${seats[turn]!.name}'s turn`)}
@@ -70,10 +73,14 @@ export function TableLayout({
           );
         })}
       </ul>
-      <div className={stacked ? "min-w-0" : "min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1"}>
+      <div
+        className={`min-w-0 ${stacked ? "" : "lg:col-start-1 lg:row-span-2 lg:row-start-1"} ${big ? "max-sm:-mx-3" : ""}`}
+      >
         {children}
       </div>
-      <div className={`grid content-start gap-3 lg:gap-4 ${stacked ? "" : "lg:col-start-2"}`}>
+      <div
+        className={`grid content-start gap-3 lg:gap-4 ${stacked ? "" : "lg:col-start-2"} ${big ? "lg:pb-12" : ""}`}
+      >
         <p role="status" className="min-h-[2lh] leading-snug font-bold lg:text-lg">
           {note ? withNames(note, seats) : `${seats[turn]!.name} to start.`}
         </p>

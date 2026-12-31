@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
+import { playSound } from "@/core/sound";
 import { HoldingPhone } from "@/components/PassPicture";
-import { withNames, type PlayProps } from "../board";
+import { thinkingMs, withNames, type PlayProps } from "../board";
 import { TableLayout } from "../TableLayout";
 import { useAfter } from "../useAfter";
-import { CardBack, CardFace, ShapeMark } from "./CardFace";
+import { CardFace, ShapeMark } from "./CardFace";
+import { ClothTable, Fan, HAND_CARD, lying, MarketPile, Others, PILE_CARD } from "./Table";
 import {
+  call,
   canPlay,
   chooseCard,
   goToMarket,
@@ -23,8 +26,32 @@ import {
 const nameOf = ({ shape, number }: Card) =>
   [shape ? `${shape} ${number}` : "20", POWERS[number]].filter(Boolean).join(", ");
 
-export function Play({ seats, state, commit }: PlayProps<LastCardState>) {
+/** One sound for each move: the most important thing that happened. */
+function soundOf(before: LastCardState, after: LastCardState) {
+  if (after.note.startsWith("Last card!")) return "lastCard";
+  if (after.pile.length <= before.pile.length) return "pick";
+  return POWERS[topOf(after).number] ? "power" : "card";
+}
+
+/** What people shout when a card goes down, taken from the start of the note. */
+const shoutOf = (note: string) =>
+  /^[A-Z][a-z ]+!/.exec(note)?.[0] ?? /I need [a-z]+(?=\.$)/.exec(note)?.[0].concat("!");
+
+/** How long people have to say "Last card". */
+const CALL_MS = 6000;
+/** Characters forget sometimes too. */
+const FORGETS = 0.12;
+
+export function Play({ seats, state, commit: save }: PlayProps<LastCardState>) {
   const { turn, winner, hands, needed, owed } = state;
+  // A game saved before this rule existed has nobody calling.
+  const calling = state.winner === null ? (state.calling ?? null) : null;
+  const commit = (next: LastCardState) => {
+    const sound = soundOf(state, next);
+    if (!seat.bot || sound === "power" || sound === "lastCard") playSound(sound);
+    if (next.pile.length > state.pile.length) setYours(!seat.bot);
+    save(next);
+  };
   const seat = seats[turn]!;
   const over = winner !== null;
   const people = seats.flatMap((s, i) => (s.bot ? [] : [i]));
@@ -33,6 +60,8 @@ export function Play({ seats, state, commit }: PlayProps<LastCardState>) {
   const [open, setOpen] = useState<number | null>(null);
   /** The cards somebody has just picked. They look at them before the phone moves on. */
   const [picked, setPicked] = useState<{ seat: number; cards: Card[] } | null>(null);
+  /** Whether the top card came from somebody holding this phone. */
+  const [byYou, setYours] = useState(false);
   /** An "I need" card that is waiting for a shape. */
   const [asking, setAsking] = useState<Card | null>(null);
 
@@ -52,7 +81,7 @@ export function Play({ seats, state, commit }: PlayProps<LastCardState>) {
   }, [alone]);
 
   useAfter(
-    seat.bot && !over ? 1700 : null,
+    seat.bot && !over && calling === null ? thinkingMs(seats, 1700) : null,
     () => {
       const choice = chooseCard(state);
       commit(choice ? play(state, choice.card, choice.need) : goToMarket(state));
@@ -60,14 +89,32 @@ export function Play({ seats, state, commit }: PlayProps<LastCardState>) {
     state,
   );
 
+  const caller = calling === null ? undefined : seats[calling]!;
+  const answer = (said: boolean) => {
+    const next = call(state, said);
+    if (!alone && !caller!.bot) {
+      if (!said && next.winner === null) {
+        setPicked({ seat: calling!, cards: next.hands[calling!]!.slice(1) });
+      }
+      if (!said || turn !== calling) setOpen(null);
+    }
+    commit(next);
+  };
+  useAfter(
+    caller ? (caller.bot ? 800 : CALL_MS) : null,
+    () => answer(!!caller?.bot && Math.random() >= FORGETS),
+    state,
+  );
+
   const top = topOf(state);
-  const viewer = picked?.seat ?? (alone ? people[0]! : open === turn ? turn : null);
-  const yours = !over && !seat.bot && viewer === turn && !picked;
+  const viewer =
+    picked?.seat ?? (alone ? people[0]! : open === turn || open === calling ? open : null);
+  const yours = !over && !seat.bot && viewer === turn && !picked && calling === null;
 
   const put = (card: Card, need: Shape | null = null) => {
     setAsking(null);
     const next = play(state, card, need);
-    if (next.turn !== turn) setOpen(null);
+    if (next.turn !== turn && next.calling === null) setOpen(null);
     commit(next);
   };
   const market = () => {
@@ -84,17 +131,22 @@ export function Play({ seats, state, commit }: PlayProps<LastCardState>) {
   const hand = viewer === null ? [] : hands[viewer]!;
   const options = yours ? hand.filter((card) => canPlay(state, card)) : [];
 
+  const shout = shoutOf(state.note);
+
   return (
     <TableLayout
       seats={seats}
-      turn={picked?.seat ?? turn}
+      big
+      turn={picked?.seat ?? calling ?? turn}
       over={over}
       note={
         asking
           ? "Which shape do you need?"
           : picked
             ? `You picked ${picked.cards.length === 1 ? "this card" : `these ${picked.cards.length} cards`}.`
-            : state.note || (yours ? "Match the shape or the number." : "")
+            : caller && !caller.bot
+              ? "One card left. Say it before the time runs out!"
+              : state.note || (yours ? "Match the shape or the number." : "")
       }
       detail={(s) => {
         const left = hands[s]!.length;
@@ -139,11 +191,23 @@ export function Play({ seats, state, commit }: PlayProps<LastCardState>) {
               Play something else
             </button>
           </div>
-        ) : viewer === null && !over && !seat.bot ? null : (
+        ) : caller && !caller.bot ? (
+          <Button
+            className="relative min-h-16 overflow-hidden text-2xl"
+            onClick={() => answer(true)}
+          >
+            Last card!
+            <span
+              aria-hidden
+              className="card-hurry absolute inset-x-0 bottom-0 h-2 bg-accent"
+              style={{ animationDuration: `${CALL_MS}ms` }}
+            />
+          </Button>
+        ) : viewer === null && !over && !seat.bot && !caller ? null : (
           <Button className="min-h-14 text-lg" disabled={!yours} onClick={market}>
             <span className="truncate">
               {!yours && !over
-                ? `${seat.name} is playing`
+                ? `${(caller ?? seat).name} is playing`
                 : owed
                   ? `Pick ${owed} cards`
                   : "Go to market"}
@@ -152,67 +216,86 @@ export function Play({ seats, state, commit }: PlayProps<LastCardState>) {
         )
       }
     >
-      <div className="grid gap-4 lg:gap-6">
-        <div className="flex items-center justify-center gap-5 rounded-3xl bg-paper p-3 lg:gap-8 lg:p-6">
-          <div className="relative">
-            <CardBack className="h-28 lg:h-44" />
-            <span className="absolute inset-x-0 -bottom-1 mx-auto w-fit rounded-full bg-surface px-2.5 text-sm font-bold">
-              {state.market.length} left
-            </span>
-          </div>
-          <div
-            key={top.id}
-            role="img"
-            aria-label={`On the table: ${nameOf(top)}`}
-            className="slide-pop"
-          >
-            <CardFace card={top} className="h-28 lg:h-44" />
-          </div>
-          {needed && (
-            <p className="grid justify-items-center gap-1 text-center text-sm font-bold">
-              I need
-              <svg
-                viewBox="-32 -32 64 64"
+      <div className="grid gap-2 lg:gap-3">
+        <ClothTable>
+          <Others seats={seats} counts={hands.map((h) => h.length)} hide={viewer} />
+          <div className="flex items-center justify-center gap-7 lg:gap-14">
+            <button
+              type="button"
+              aria-label={`The market, ${state.market.length} cards left`}
+              disabled={!yours || asking !== null}
+              onClick={market}
+              className={`relative block rounded-lg ${yours && !options.length ? "outline-4 outline-offset-4 outline-white" : ""}`}
+            >
+              <MarketPile count={state.market.length} />
+              <span className="absolute inset-x-0 -bottom-2 mx-auto w-fit rounded-full bg-surface px-2.5 text-sm font-bold text-ink">
+                {state.market.length} left
+              </span>
+            </button>
+            <div className="relative">
+              {state.pile.slice(-5, -1).map((card) => (
+                <span key={card.id} className="absolute inset-0" style={lying(card)}>
+                  <CardFace card={card} className={PILE_CARD} />
+                </span>
+              ))}
+              <div
+                key={top.id}
                 role="img"
-                aria-label={needed}
-                className="size-12 lg:size-16"
+                aria-label={`On the table: ${nameOf(top)}`}
+                className={`relative ${byYou ? "card-from-you" : "card-from-them"}`}
               >
-                <ShapeMark shape={needed} />
-              </svg>
+                <span className="block" style={lying(top)}>
+                  <CardFace card={top} className={PILE_CARD} />
+                </span>
+              </div>
+            </div>
+            {needed && (
+              <p className="grid justify-items-center gap-1 rounded-2xl bg-surface p-2 text-center text-sm font-bold lg:p-4">
+                I need
+                <svg
+                  viewBox="-32 -32 64 64"
+                  role="img"
+                  aria-label={needed}
+                  className="size-11 lg:size-16"
+                >
+                  <ShapeMark shape={needed} />
+                </svg>
+              </p>
+            )}
+          </div>
+          {shout && (
+            <p
+              key={`${state.note}${state.pile.length}${state.market.length}`}
+              aria-hidden
+              className="card-shout pointer-events-none absolute inset-0 z-10 m-auto h-fit w-fit rounded-3xl bg-surface px-6 py-3 font-display text-3xl whitespace-nowrap text-ink shadow-xl lg:text-5xl"
+            >
+              {shout}
             </p>
           )}
-        </div>
+        </ClothTable>
 
         {viewer !== null ? (
-          <ul
-            aria-label={`${seats[viewer]!.name}'s cards`}
-            data-testid="hand"
-            className="flex flex-wrap justify-center gap-2 lg:gap-3"
-          >
-            {(picked ? picked.cards : hand).map((card) => {
+          <Fan cards={picked ? picked.cards : hand} label={`${seats[viewer]!.name}'s cards`}>
+            {(card) => {
               const can = options.includes(card);
               return (
-                <li key={card.id}>
-                  <button
-                    type="button"
-                    disabled={!can}
-                    aria-label={nameOf(card)}
-                    aria-pressed={asking?.id === card.id || undefined}
-                    onClick={() => tap(card)}
-                    className={`block rounded-xl transition-transform ${can ? "-translate-y-1 hover:-translate-y-2.5" : yours ? "cursor-default opacity-45" : "cursor-default"} aria-pressed:outline-4 aria-pressed:outline-ink`}
-                  >
-                    <CardFace
-                      card={card}
-                      className={hand.length > 10 ? "h-20 lg:h-28" : "h-24 lg:h-36"}
-                    />
-                  </button>
-                </li>
+                <button
+                  type="button"
+                  disabled={!can}
+                  aria-label={nameOf(card)}
+                  aria-pressed={asking?.id === card.id || undefined}
+                  onClick={() => tap(card)}
+                  className={`block w-full rounded-lg transition-transform ${can ? "-translate-y-3 hover:-translate-y-5 focus-visible:-translate-y-5" : yours ? "cursor-default brightness-[.84]" : "cursor-default"} aria-pressed:-translate-y-6 aria-pressed:outline-4 aria-pressed:outline-ink`}
+                >
+                  <CardFace card={card} className={HAND_CARD} />
+                </button>
               );
-            })}
-          </ul>
+            }}
+          </Fan>
         ) : (
           !over &&
-          !seat.bot && (
+          !seat.bot &&
+          calling === null && (
             <div className="grid justify-items-center gap-3 text-center">
               <p className="font-display text-2xl leading-tight wrap-anywhere">
                 Pass to {seat.name}

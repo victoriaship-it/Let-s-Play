@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState, type ComponentProps, type ReactNode } from "react";
-import type { GameId } from "@/core/types";
+import type { BoardId, GameId } from "@/core/types";
 import { startSoundtrack, type Soundtrack } from "./sound";
 
 // Only loaded when somebody opens it.
@@ -14,14 +14,17 @@ export function HowToPlay({
   name,
   description,
   rules,
+  withRules = false,
   children,
   ...button
 }: {
-  game: GameId;
+  game: GameId | BoardId;
   name: string;
   description: string;
   /** The written rules, for people who would rather read. */
   rules: ReactNode;
+  /** Shows the written rules under the video on every screen, not only on a phone. */
+  withRules?: boolean;
 } & ComponentProps<"button">) {
   const [open, setOpen] = useState<{ soundtrack?: Soundtrack }>();
   return (
@@ -49,6 +52,7 @@ export function HowToPlay({
           name={name}
           description={description}
           rules={rules}
+          withRules={withRules}
           soundtrack={open.soundtrack}
           onClose={() => setOpen(undefined)}
         />

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useNight } from "@/core/session/store";
+import { useSound } from "@/core/sound";
 import { Person } from "./art/Person";
 
 const CURLS = [
@@ -23,6 +24,7 @@ export function Judge({
   playerIds: readonly string[];
   children: ReactNode;
 }) {
+  useSound("gavel");
   // Nobody is judged by their own face.
   const old = useNight((s) =>
     s.players.some((p) => playerIds.includes(p.id) && p.look?.face === "kunle"),

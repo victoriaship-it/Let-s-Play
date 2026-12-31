@@ -1,8 +1,9 @@
-import type { GameId } from "@/core/types";
+import type { BoardId, GameId } from "@/core/types";
 import recorded from "./voice.json";
 
 /** What the voice says in each scene, and for how many seconds. It is made from the captions. */
-export const VOICE: Partial<Record<GameId, { say: string; seconds: number }[]>> = recorded;
+export const VOICE: Partial<Record<GameId | BoardId, { say: string; seconds: number }[]>> =
+  recorded;
 
 const NOTHING =
   "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
@@ -20,7 +21,7 @@ export type Soundtrack = {
  * was first started by a tap, so it starts with nothing and gets the voice when that has loaded.
  * The whole file is fetched first, because Safari can't stream a file that was saved for offline.
  */
-export function startSoundtrack(game: GameId): Soundtrack | undefined {
+export function startSoundtrack(game: GameId | BoardId): Soundtrack | undefined {
   if (!VOICE[game]) return undefined;
   const audio = new Audio(NOTHING);
   audio.play().catch(() => {});

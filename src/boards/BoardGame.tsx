@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { BOARD_FIELD, BOARDS } from "@/components/art/boards";
 import { Champion } from "@/components/art/Champion";
 import { Auntie } from "@/components/Auntie";
@@ -9,17 +9,23 @@ import { Face } from "@/components/PlayerFace";
 import { RoundControls } from "@/components/RoundControls";
 import { Actions, Screen, StageContext } from "@/components/Screen";
 import { StageFrame } from "@/components/Stage";
+import { HowToPlay } from "@/howto/HowToPlay";
 import { useNight, useNightReady } from "@/core/session/store";
+import { useSound } from "@/core/sound";
 import type { BoardId, Table } from "@/core/types";
 import { forYou, type Turned } from "./board";
 import { BOARD_MODULES } from "./registry";
 import { Setup } from "./Setup";
 import { useAfter } from "./useAfter";
 
+/** Boards that are easier to play on when they fill the window. */
+const BIG_BOARDS: readonly BoardId[] = ["ludo", "snakes-and-ladders", "ayo", "last-card"];
+
 /** One board or card game: who is at the table, the game itself, and who won. */
 export function BoardGame({ id }: { id: BoardId }) {
   const { definition } = BOARD_MODULES[id];
   const ready = useNightReady();
+  const slim = useNight((s) => !!s.tables[id]?.state) && BIG_BOARDS.includes(id);
   const list = (
     <ol className="grid list-decimal gap-2 pl-5">
       {definition.rules.map((rule) => (
@@ -27,6 +33,14 @@ export function BoardGame({ id }: { id: BoardId }) {
       ))}
     </ol>
   );
+  const film = {
+    game: id,
+    name: definition.name,
+    description: definition.short,
+    rules: list,
+    // The rules leave the side of the board while people play.
+    withRules: true,
+  };
   return (
     <StageFrame
       id={id}
@@ -34,38 +48,27 @@ export function BoardGame({ id }: { id: BoardId }) {
       field={BOARD_FIELD[id]}
       art={BOARDS[id]}
       viewBox="-30 6 260 196"
+      slim={slim}
       list={list}
-      help={<Rules name={definition.name}>{list}</Rules>}
+      help={
+        <HowToPlay
+          {...film}
+          className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm font-bold max-sm:underline max-sm:underline-offset-4 max-sm:[&>svg]:hidden"
+        >
+          How to play
+        </HowToPlay>
+      }
+      wideHelp={
+        <HowToPlay
+          {...film}
+          className="mt-5 flex min-h-12 cursor-pointer items-center gap-3 rounded-full bg-surface pr-5 pl-3 font-bold"
+        >
+          Watch how to play
+        </HowToPlay>
+      }
     >
       <StageContext value={{}}>{ready && <AtTable id={id} />}</StageContext>
     </StageFrame>
-  );
-}
-
-function Rules({ name, children }: { name: string; children: React.ReactNode }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  return (
-    <>
-      <button
-        type="button"
-        className="min-h-11 shrink-0 text-sm font-bold underline underline-offset-4"
-        onClick={() => dialog.current?.showModal()}
-      >
-        How to play
-      </button>
-      <dialog
-        ref={dialog}
-        aria-label={`How to play ${name}`}
-        onClick={(event) => event.target === dialog.current && dialog.current.close()}
-        className="mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-surface text-ink backdrop:bg-[#17152b]/60 sm:my-auto sm:max-w-xl sm:rounded-3xl"
-      >
-        <div className="grid gap-5 p-6">
-          <h2 className="text-2xl">How to play {name}</h2>
-          {children}
-          <Button onClick={() => dialog.current?.close()}>Okay</Button>
-        </div>
-      </dialog>
-    </>
   );
 }
 
@@ -117,7 +120,10 @@ function AtTable({ id }: { id: BoardId }) {
   return (
     <>
       <Play seats={table.seats} state={state} commit={commit} />
-      <div className="mt-auto pt-2">
+      {/* Beside a big board, this sits under the dice. */}
+      <div
+        className={`mt-auto pt-2 ${BIG_BOARDS.includes(id) ? "lg:absolute lg:right-5 lg:bottom-3 lg:w-52" : ""}`}
+      >
         <RoundControls
           endLabel="End this game"
           endQuestion="End this game? You'll go back to choosing who is playing."
@@ -142,6 +148,8 @@ function Winner({
   const best = winner === "draw" ? undefined : seats[winner];
   const games = wins.reduce((sum, n) => sum + n, 0);
   useEffect(() => void navigator.vibrate?.(120), []);
+  // Losing to a character is the only sad one.
+  useSound(!best ? "right" : best.bot ? "lose" : "win");
   return (
     <Screen title={best ? forYou(`${best.name} wins!`) : "It's a draw"}>
       <div className="grid items-center gap-5 sm:grid-cols-[14rem_1fr] sm:gap-8">

@@ -8,9 +8,10 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { BOARDS } from "@/components/art/boards";
 import { DRAWINGS } from "@/components/art/GameArt";
 import { Button } from "@/components/Button";
-import type { GameId } from "@/core/types";
+import type { BoardId, GameId } from "@/core/types";
 import { FILMS } from "./films";
 import { Card, LILAC, Room, secondsFor, type Scene } from "./kit";
 import { muteSoundtrack, rewindSoundtrack, stopSoundtrack, VOICE, type Soundtrack } from "./sound";
@@ -21,11 +22,11 @@ const CHANGE = 0.7;
 /** If the sound gets stuck for this many seconds, the video goes on without it. */
 const STUCK = 3;
 
-const opening = (game: GameId, name: string, description: string): Scene => ({
+const opening = (game: GameId | BoardId, name: string, description: string): Scene => ({
   say: `${name}. ${description}`,
   picture: (
     <Room wall={LILAC}>
-      <g transform="translate(208 212) scale(1.12)">{DRAWINGS[game]}</g>
+      <g transform="translate(208 212) scale(1.12)">{{ ...DRAWINGS, ...BOARDS }[game]}</g>
       <g className="film-drop">
         <Card x={320} y={80} lines={[name]} size={name.length > 14 ? 44 : 56} />
       </g>
@@ -34,7 +35,7 @@ const opening = (game: GameId, name: string, description: string): Scene => ({
 });
 
 /** When each scene starts and how long it lasts. The voice decides, if there is one. */
-function plan(game: GameId, scenes: readonly Scene[]) {
+function plan(game: GameId | BoardId, scenes: readonly Scene[]) {
   let start = 0;
   return scenes.map((scene, index) => {
     const usual = secondsFor(scene.say);
@@ -54,13 +55,15 @@ export default function FilmPlayer({
   name,
   description,
   rules,
+  withRules,
   soundtrack,
   onClose,
 }: {
-  game: GameId;
+  game: GameId | BoardId;
   name: string;
   description: string;
   rules: ReactNode;
+  withRules: boolean;
   soundtrack?: Soundtrack;
   onClose: () => void;
 }) {
@@ -202,7 +205,7 @@ export default function FilmPlayer({
             </Button>
           )}
         </div>
-        <div className="bg-paper px-4 py-5 sm:hidden">
+        <div className={`bg-paper px-4 py-5 sm:px-6 ${withRules ? "" : "sm:hidden"}`}>
           <p className="mb-3 font-display text-lg">In short</p>
           {rules}
         </div>

@@ -129,7 +129,7 @@ function Turn({
             ? `${accused} may go. We are still watching.`
             : `${accused} will wash all the plates tonight.`}
         </Judge>
-        <Reaction playerIds={[playerId]} happy={card.freed} />
+        <Reaction playerIds={[playerId]} happy={card.freed} silent />
       </div>
       <p className="text-lg">
         {usedAll

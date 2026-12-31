@@ -64,29 +64,40 @@ export function Setup({
     while (all.length < maxSeats) all.push({ name: "", look: pickLook(all.map((p) => p.look)) });
     return all;
   });
-  const [bot, setBot] = useState<Look>(
-    () => last?.seats.find((seat) => seat.bot)?.look ?? pickLook(places.map((place) => place.look)),
-  );
-  const [picking, setPicking] = useState<number | "bot" | null>(null);
+  const lastBots = last?.seats.flatMap((seat) => (seat.bot ? [seat.look] : [])) ?? [];
+  const [botLooks, setBotLooks] = useState<Look[]>(() => {
+    const all = [...lastBots];
+    while (all.length < maxSeats - 1) {
+      all.push(pickLook([...places.map((place) => place.look), ...all]));
+    }
+    return all;
+  });
+  const [wanted, setWanted] = useState(lastBots.length);
+  /** The seat whose character is being changed. The characters sit after the people. */
+  const [picking, setPicking] = useState<number | null>(null);
 
   const people = places.slice(0, count);
   const alone = count === 1;
-  const botName = CHARACTER_NAMES[bot.face];
-  const looks = alone ? [people[0]!.look, bot] : people.map((p) => p.look);
+  // Somebody alone needs at least one character to play against.
+  const fewest = alone ? 1 : 0;
+  const most = maxSeats - count;
+  const bots = botLooks.slice(0, Math.min(most, Math.max(fewest, wanted)));
+  const looks = [...people.map((p) => p.look), ...bots];
   const change = (i: number, part: Partial<Place>) =>
     setPlaces(places.with(i, { ...places[i]!, ...part }));
 
   const start = () => {
     const names = seatNames(
-      alone ? [people[0]!.name || "You", botName] : people.map((p) => p.name),
+      looks.map((look, i) =>
+        i >= count ? CHARACTER_NAMES[look.face] : people[i]!.name || (alone ? "You" : ""),
+      ),
     );
     onStart(
-      names.map((name, i) => ({ name, look: looks[i]!, bot: alone && i === 1 })),
+      names.map((name, i) => ({ name, look: looks[i]!, bot: i >= count })),
       quick,
     );
   };
 
-  const picked = picking === null ? null : picking === "bot" ? 1 : picking;
   return (
     <Screen title="How many of you are playing?">
       <div
@@ -107,6 +118,27 @@ export function Setup({
         ))}
       </div>
 
+      {most > fewest && (
+        <Options
+          legend="Characters playing too"
+          options={Array.from({ length: most - fewest + 1 }, (_, i) => fewest + i)}
+          value={bots.length}
+          labelOf={(n) => (n ? String(n) : "None")}
+          nameOf={(n) => `${n || "No"} ${n === 1 ? "character" : "characters"}`}
+          onChange={setWanted}
+        />
+      )}
+
+      {speed && (
+        <Options
+          legend={speed.question}
+          options={[false, true]}
+          value={quick}
+          labelOf={(value) => (value ? speed.quick : speed.full)}
+          onChange={setQuick}
+        />
+      )}
+
       <ul aria-label="Who is playing" className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">
         {people.map((place, i) => (
           <li key={i} className="flex items-center gap-3 rounded-2xl bg-paper p-2.5 pr-3">
@@ -126,59 +158,84 @@ export function Setup({
             />
           </li>
         ))}
-        {alone && (
-          <li className="flex items-center gap-3 rounded-2xl bg-paper p-2.5 pr-4">
+        {bots.map((look, i) => (
+          <li key={`bot-${i}`} className="flex items-center gap-3 rounded-2xl bg-paper p-2.5 pr-4">
             <ChangeFace
-              label="Change who plays against you"
-              look={bot}
+              label={bots.length === 1 ? "Change the other player" : `Change character ${i + 1}`}
+              look={look}
               mood="smug"
-              onClick={() => setPicking("bot")}
+              onClick={() => setPicking(count + i)}
             />
             <span className="min-w-0">
-              <span className="block text-lg leading-tight font-bold">{botName}</span>
+              <span className="block text-lg leading-tight font-bold">
+                {CHARACTER_NAMES[look.face]}
+              </span>
               Plays against you
             </span>
           </li>
-        )}
+        ))}
       </ul>
-
-      {speed && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="font-bold">{speed.question}</span>
-          <div role="group" aria-label={speed.question} className="flex gap-2">
-            {[false, true].map((value) => (
-              <button
-                key={String(value)}
-                type="button"
-                aria-pressed={quick === value}
-                onClick={() => setQuick(value)}
-                className="min-h-11 rounded-xl bg-paper px-4 font-bold hover:bg-accent aria-pressed:bg-primary aria-pressed:text-white"
-              >
-                {value ? speed.quick : speed.full}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       <Actions>
         <Button onClick={start}>Start the game</Button>
       </Actions>
 
-      {picked !== null && (
+      {picking !== null && (
         <CharacterPicker
           name={
-            picking === "bot"
-              ? botName
-              : cleanName(places[picked]!.name) || (alone ? "You" : `Player ${picked + 1}`)
+            picking >= count
+              ? CHARACTER_NAMES[looks[picking]!.face]
+              : cleanName(places[picking]!.name) || (alone ? "You" : `Player ${picking + 1}`)
           }
-          look={looks[picked]!}
-          others={looks.filter((_, i) => i !== picked)}
-          onPick={(look) => (picking === "bot" ? setBot(look) : change(picked, { look }))}
+          look={looks[picking]!}
+          others={looks.filter((_, i) => i !== picking)}
+          onPick={(look) =>
+            picking >= count
+              ? setBotLooks(botLooks.with(picking - count, look))
+              : change(picking, { look })
+          }
           onClose={() => setPicking(null)}
         />
       )}
     </Screen>
+  );
+}
+
+/** A small row of choices with its question beside it. */
+function Options<T extends number | boolean>({
+  legend,
+  options,
+  value,
+  labelOf,
+  nameOf,
+  onChange,
+}: {
+  legend: string;
+  options: readonly T[];
+  value: T;
+  labelOf: (option: T) => string;
+  /** For screen readers, when the label is only a number. */
+  nameOf?: (option: T) => string;
+  onChange: (option: T) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span className="font-bold">{legend}</span>
+      <div role="group" aria-label={legend} className="flex gap-2">
+        {options.map((option) => (
+          <button
+            key={String(option)}
+            type="button"
+            aria-label={nameOf?.(option)}
+            aria-pressed={option === value}
+            onClick={() => onChange(option)}
+            className="min-h-11 rounded-xl bg-paper px-4 font-bold hover:bg-accent aria-pressed:bg-primary aria-pressed:text-white"
+          >
+            {labelOf(option)}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

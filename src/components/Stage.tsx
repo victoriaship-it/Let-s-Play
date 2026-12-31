@@ -7,6 +7,7 @@ import { BackToGames } from "./BackToGames";
 import { GameDevice } from "./GameDevice";
 import { DRAWINGS, FIELD } from "./art/GameArt";
 import { StageContext } from "./Screen";
+import { SoundButton } from "./SoundButton";
 
 /**
  * Where a game is played. The game's own colour, character and rules sit beside a white panel. On a
@@ -43,7 +44,7 @@ export function Stage({
       help={
         <HowToPlay
           {...film}
-          className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm font-bold"
+          className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm font-bold max-sm:[&>svg]:hidden max-sm:underline max-sm:underline-offset-4"
         >
           How to play
         </HowToPlay>
@@ -72,6 +73,7 @@ export function StageFrame({
   list,
   help,
   wideHelp,
+  slim = false,
   children,
 }: {
   id: string;
@@ -85,24 +87,36 @@ export function StageFrame({
   /** Opens the rules on a phone, where the panel does not fit. */
   help: ReactNode;
   wideHelp?: ReactNode;
+  /** For a big board: on a laptop the rules shrink to a strip too, so the board gets their room. */
+  slim?: boolean;
   children: ReactNode;
 }) {
   return (
     <div
       data-game={id}
-      className="flex flex-1 flex-col lg:mx-auto lg:grid lg:w-full lg:max-w-[2100px] lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-6 lg:px-20 lg:pt-4 lg:pb-8 xl:px-[150px]"
+      className={`flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-[2100px] lg:px-20 xl:px-[150px] ${slim ? "lg:gap-2 lg:pt-2 lg:pb-2" : "lg:grid lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-6 lg:pt-4 lg:pb-8"}`}
     >
       <GameDevice />
-      <div className={`${field} flex items-start gap-3 px-4 py-1 sm:px-10 lg:hidden`}>
-        <BackToGames />
-        <div className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3">
-          <span className="font-display text-lg leading-tight">{name}</span>
+      <div
+        className={`${field} flex items-start gap-3 px-4 py-1 sm:px-10 ${slim ? "lg:rounded-3xl lg:px-5" : "lg:hidden"}`}
+      >
+        <div className={slim ? "lg:hidden" : undefined}>
+          <BackToGames />
+        </div>
+        {slim && (
+          <div className="max-lg:hidden">
+            <BackToGames wide />
+          </div>
+        )}
+        <div className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 sm:gap-3">
+          <span className="min-w-0 flex-1 font-display leading-tight sm:text-lg">{name}</span>
           {help}
+          <SoundButton />
         </div>
       </div>
       <aside
         aria-label="How to play"
-        className={`${field} sticky top-[5.25rem] flex max-h-[46rem] min-h-[30rem] flex-col justify-between gap-6 self-start overflow-hidden rounded-3xl lg:h-[calc(100dvh-7.5rem)] max-lg:hidden`}
+        className={`${field} sticky top-[5.25rem] flex max-h-[46rem] min-h-[30rem] flex-col justify-between gap-6 self-start overflow-hidden rounded-3xl lg:h-[calc(100dvh-7.5rem)] max-lg:hidden ${slim ? "lg:hidden" : ""}`}
       >
         <div className="p-7 pb-0">
           <div className="mb-5">
@@ -111,12 +125,15 @@ export function StageFrame({
           <p className="mb-4 font-display text-2xl leading-tight">{name}</p>
           {list}
           {wideHelp}
+          <SoundButton wide className="mt-3" />
         </div>
         <svg viewBox={viewBox} aria-hidden className="block w-full shrink-0">
           {art}
         </svg>
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col gap-3 bg-surface px-4 pt-6 pb-4 sm:px-10 lg:min-h-[max(30rem,min(46rem,calc(100dvh-7.5rem)))] lg:self-start lg:rounded-3xl lg:p-10 lg:pb-6">
+      <div
+        className={`relative flex min-w-0 flex-1 flex-col gap-3 bg-surface px-4 pb-4 sm:px-10 lg:rounded-3xl ${slim ? "pt-3 lg:p-5" : "pt-6 lg:min-h-[max(30rem,min(46rem,calc(100dvh-7.5rem)))] lg:self-start lg:p-10 lg:pb-6"}`}
+      >
         <StageContext value={{}}>{children}</StageContext>
       </div>
     </div>

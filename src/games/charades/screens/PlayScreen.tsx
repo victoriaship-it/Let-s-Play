@@ -11,7 +11,7 @@ import { RoundPoints } from "@/components/RoundPoints";
 import { Actions, Screen } from "@/components/Screen";
 import { activePlayers } from "@/core/players/players";
 import { useNight, useNightReady } from "@/core/session/store";
-import { playTimeUp } from "@/core/sound";
+import { playSound } from "@/core/sound";
 import { teamsNow } from "@/core/teams/teams";
 import { formatTime } from "@/core/timer/timer";
 import { useTimer } from "@/core/timer/useTimer";
@@ -127,17 +127,15 @@ export function PlayScreen() {
           round={round}
           actorId={actorId}
           actor={actor}
-          onAttempt={(correct) =>
+          onAttempt={(correct) => {
+            if (round.settings.sound) playSound(correct ? "right" : "wrong");
             update({
               ...round,
               attempts: [...round.attempts, { text: round.prompt, correct }],
               prompt: nextPrompt(),
-            })
-          }
-          onTimeUp={() => {
-            if (round.settings.sound) playTimeUp();
-            update(endTurn(round));
+            });
           }}
+          onTimeUp={() => update(endTurn(round))}
         />
       )}
       {round.phase === "review" && (
@@ -201,6 +199,7 @@ function TurnScreen({
 }) {
   const { remainingMs, running, start, pause, restart } = useTimer(round.settings.turnMs, {
     autoStart: true,
+    sound: round.settings.sound,
     saveAs: `${GAME}:turn-${round.turn}`,
     onFinish: onTimeUp,
   });

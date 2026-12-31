@@ -3,6 +3,7 @@ import { BOARD_GAMES } from "@/boards/registry";
 import { games } from "@/games/registry";
 import { GoatHead } from "./art/Goat";
 import { LogoMark } from "./Logo";
+import { SoundButton } from "./SoundButton";
 
 const COLUMNS: { title: string; links: (readonly [href: string, label: string])[] }[] = [
   {
@@ -42,6 +43,7 @@ export function Footer() {
           <p className="mt-4 max-w-[26ch] text-lg">
             Party games for the people already in your house.
           </p>
+          <SoundButton wide className="mt-4" />
         </div>
         {COLUMNS.map(({ title, links }) => (
           <nav key={title} aria-label={title} className="max-lg:first-of-type:row-span-2">

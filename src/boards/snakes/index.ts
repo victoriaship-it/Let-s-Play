@@ -10,7 +10,7 @@ export const snakes: BoardModule<SnakesState> = {
     minutes: 10,
     maxSeats: 4,
     rules: [
-      "Roll the die and move that many squares.",
+      "Roll the dice and move that many squares.",
       "Stop at the bottom of a ladder and you climb up.",
       "Stop on a snake's head and you slide down.",
       "A 6 gives you one more roll.",
