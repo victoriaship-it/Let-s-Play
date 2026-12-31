@@ -241,7 +241,7 @@ export const familyMeeting: Film = [
     ),
   },
   {
-    say: "If you are in trouble, you get three strange words. All three must be inside your excuse.",
+    say: "If you are in trouble, you get three strange words. All three must be inside your excuse. First, you get 30 seconds to think.",
     picture: (
       <Room wall={AQUA}>
         <Bust who="sola" x={320} mood="worried" look={[0, -5]} />

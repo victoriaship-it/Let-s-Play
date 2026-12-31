@@ -5,6 +5,7 @@ import { useNight } from "@/core/session/store";
 import { useSound } from "@/core/sound";
 import { Auntie } from "./Auntie";
 import { Button } from "./Button";
+import { Confetti } from "./Confetti";
 import { Actions } from "./Screen";
 
 /** Whoever got the most points this round. */
@@ -37,6 +38,7 @@ export function RoundEnd({
   const seed = useNight((s) => s.scoreEvents.length);
   return (
     <>
+      {best.length > 0 && <Confetti />}
       <Auntie
         moment={best.length > 1 ? "tied" : best.length ? "round" : "nobody"}
         seed={seed}

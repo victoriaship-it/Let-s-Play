@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
-import { playSound } from "@/core/sound";
+import { loadWords, playSound, sayWords } from "@/core/sound";
 import { HoldingPhone } from "@/components/PassPicture";
 import { thinkingMs, withNames, type PlayProps } from "../board";
 import { TableLayout } from "../TableLayout";
@@ -48,7 +48,8 @@ export function Play({ seats, state, commit: save }: PlayProps<LastCardState>) {
   const calling = state.winner === null ? (state.calling ?? null) : null;
   const commit = (next: LastCardState) => {
     const sound = soundOf(state, next);
-    if (!seat.bot || sound === "power" || sound === "lastCard") playSound(sound);
+    if (sound === "power" || sound === "lastCard") sayWords(shoutOf(next.note), sound);
+    else if (!seat.bot) playSound(sound);
     if (next.pile.length > state.pile.length) setYours(!seat.bot);
     save(next);
   };
@@ -64,6 +65,8 @@ export function Play({ seats, state, commit: save }: PlayProps<LastCardState>) {
   const [byYou, setYours] = useState(false);
   /** An "I need" card that is waiting for a shape. */
   const [asking, setAsking] = useState<Card | null>(null);
+
+  useEffect(() => void loadWords(), []);
 
   useEffect(() => {
     if (alone) return;

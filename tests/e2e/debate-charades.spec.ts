@@ -5,7 +5,9 @@ const button = (page: Page, name: string | RegExp) => page.getByRole("button", {
 
 async function open(page: Page, count: number, game: string) {
   await fillWithNumbers(page, count);
-  await expect(page.getByRole("list", { name: "Players" }).getByRole("listitem")).toHaveCount(count);
+  await expect(page.getByRole("list", { name: "Players" }).getByRole("listitem")).toHaveCount(
+    count,
+  );
   await page.goto(`/games/${game}/play`);
 }
 
@@ -30,6 +32,7 @@ test("a full debate with rebuttals, then points for the winning side", async ({ 
   }
   await button(page, /^For wins/).click();
   await expect(page.getByRole("heading", { name: "For wins!" })).toBeVisible();
+  await expect(page.getByTestId("winner-confetti").locator("span")).not.toHaveCount(0);
   await page.reload();
   await button(page, "See the scores").click();
   await expect(page.getByRole("list", { name: "Ranking" }).getByText("2 pts")).toHaveCount(2);
@@ -46,7 +49,9 @@ test("a debate can end in a tie, without rebuttals", async ({ page }) => {
   await button(page, "Next: Against").click();
   await button(page, "Time to vote").click();
   await button(page, "It's a tie").click();
-  await expect(page.getByRole("list", { name: "Points this round" }).getByText("+1")).toHaveCount(2);
+  await expect(page.getByRole("list", { name: "Points this round" }).getByText("+1")).toHaveCount(
+    2,
+  );
 });
 
 const currentPrompt = (page: Page) =>
@@ -55,11 +60,16 @@ const currentPrompt = (page: Page) =>
       JSON.parse(localStorage.getItem("lets-play:night")!).state.currentGame.state.prompt as string,
   );
 
-test("a full game of charades, with a corrected tap and words that show at once", async ({ page }) => {
+test("a full game of charades, with a corrected tap and words that show at once", async ({
+  page,
+}) => {
   await page.clock.install();
   await open(page, 4, "charades");
   await page.getByText("More options").click();
-  await page.getByRole("group", { name: "Turns for each team" }).getByText("1", { exact: true }).click();
+  await page
+    .getByRole("group", { name: "Turns for each team" })
+    .getByText("1", { exact: true })
+    .click();
   await button(page, "Start with these teams").click();
 
   await button(page, "Start the clock").click();
@@ -84,11 +94,15 @@ test("a full game of charades, with a corrected tap and words that show at once"
   await expect(page.getByText("Team 1 got 2.")).toBeVisible();
   await button(page, "Next team").click();
 
-  await expect(page.getByRole("list", { name: "Team scores" }).getByText("2 correct")).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "Team scores" }).getByText("2 correct"),
+  ).toBeVisible();
   await button(page, "Start the clock").click();
   await page.clock.runFor(61_000);
   await button(page, "Finish the game").click();
-  await expect(page.getByRole("list", { name: "Points this round" }).getByText("+2")).toHaveCount(2);
+  await expect(page.getByRole("list", { name: "Points this round" }).getByText("+2")).toHaveCount(
+    2,
+  );
 });
 
 test("every button for a turn is on screen without scrolling", async ({ page }, info) => {

@@ -5,6 +5,7 @@ import { BOARD_FIELD, BOARDS } from "@/components/art/boards";
 import { Champion } from "@/components/art/Champion";
 import { Auntie } from "@/components/Auntie";
 import { Button } from "@/components/Button";
+import { Confetti } from "@/components/Confetti";
 import { Face } from "@/components/PlayerFace";
 import { RoundControls } from "@/components/RoundControls";
 import { Actions, Screen, StageContext } from "@/components/Screen";
@@ -152,6 +153,7 @@ function Winner({
   useSound(!best ? "right" : best.bot ? "lose" : "win");
   return (
     <Screen title={best ? forYou(`${best.name} wins!`) : "It's a draw"}>
+      {best && <Confetti />}
       <div className="grid items-center gap-5 sm:grid-cols-[14rem_1fr] sm:gap-8">
         {best && (
           <Champion

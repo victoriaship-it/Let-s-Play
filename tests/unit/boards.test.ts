@@ -3,6 +3,7 @@ import type { Rng } from "@/core/random/random";
 import { rollDie } from "@/boards/board";
 import * as ayo from "@/boards/ayo/rules";
 import * as cards from "@/boards/last-card/rules";
+import words from "@/core/sound/words.json";
 import * as ludo from "@/boards/ludo/rules";
 import * as snakes from "@/boards/snakes/rules";
 
@@ -292,6 +293,23 @@ describe("Last Card", () => {
         expect(new Set(all).size).toBe(54);
         expect(all).toHaveLength(54);
       }
+    }
+  });
+});
+
+describe("the shouts in Last Card", () => {
+  it("are all recorded, one after another", () => {
+    const shouts = [
+      "Last card!",
+      ...Object.values(cards.POWERS).flatMap((power) => (power === "I need" ? [] : [`${power}!`])),
+      ...cards.SHAPES.map((shape) => `I need ${shape}!`),
+    ];
+    expect(Object.keys(words).sort()).toEqual(shouts.sort());
+    let end = 0;
+    for (const [from, length] of Object.values(words) as [number, number][]) {
+      expect(from).toBeGreaterThan(end + 0.2);
+      expect(length).toBeGreaterThan(0.4);
+      end = from + length;
     }
   });
 });

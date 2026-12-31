@@ -72,6 +72,7 @@ for (const [game, how] of [
     }
     await expect(page.getByRole("heading", { name: /wins?!$/ })).toBeVisible();
     await expect(page.getByRole("complementary", { name: "Auntie" })).toBeVisible();
+    await expect(page.getByTestId("winner-confetti")).toBeAttached();
     await expect(page.getByRole("list", { name: "Games won" })).toContainText("1 won");
     await again.click();
     await expect(page.getByRole("list", { name: "At the table" })).toBeVisible();
@@ -256,5 +257,39 @@ for (const [id, name] of [
       // And nothing makes the page slide sideways.
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     } else expect(box.height).toBeGreaterThan(height * 0.75);
+  });
+}
+
+for (const [end, motion] of [
+  ["win", "no-preference"],
+  ["win", "reduce"],
+  ["draw", "no-preference"],
+] as const) {
+  test(`a ${end} with ${motion} motion gets the right confetti`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await open(page, "last-card", "2");
+    await expect(page.getByRole("list", { name: "At the table" })).toBeVisible();
+    await page.evaluate(
+      (winner) => {
+        const saved = JSON.parse(localStorage["lets-play:night"]);
+        saved.state.tables["last-card"].state.winner = winner;
+        localStorage["lets-play:night"] = JSON.stringify(saved);
+      },
+      end === "win" ? 0 : "draw",
+    );
+    await page.reload();
+    const again = button(page, "Play again");
+    const paper = page.getByTestId("winner-confetti");
+    await expect(again).toBeVisible();
+    if (end === "draw") return expect(paper).toHaveCount(0);
+    if (motion === "reduce") return expect(paper.locator("span")).toHaveCount(0);
+    await expect(paper.locator("span")).not.toHaveCount(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(0);
+    await expect(paper.locator("span")).toHaveCount(0, { timeout: 8000 });
+    // It never stops anybody from tapping, and it goes away with the screen.
+    await again.click();
+    await expect(paper).toHaveCount(0);
   });
 }
