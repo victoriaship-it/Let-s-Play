@@ -23,7 +23,7 @@ export default function PrivacyPage() {
         ],
         [
           "How to delete everything",
-          "On the Scores page, start a new night and choose to clear the scores and names. Topics you added stay until you remove them in each game. To remove everything at once, clear this website's data in your browser settings.",
+          "On the Scores page, start a new night and choose to clear the scores and names. Topics you added stay until you remove them in each game. The site also remembers which topics and slides you have seen, so you get new ones next time. To remove everything at once, clear this website's data in your browser settings.",
         ],
         [
           "Shared devices",

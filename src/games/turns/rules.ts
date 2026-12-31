@@ -5,7 +5,7 @@ import type { Award } from "@/core/scoring/scoring";
  * Shared by the games where people take turns in the spotlight: Pitch Me If You Can, Family
  * Meeting and Say It Like. Each game deals a card for a turn and decides what it is worth.
  */
-export type TurnSettings = { categories: string[]; talkMs: number };
+export type TurnSettings = { categories: string[]; talkMs: number; prepareMs?: number };
 
 export type TurnRound<Card> = {
   settings: TurnSettings;

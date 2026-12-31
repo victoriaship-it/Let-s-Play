@@ -16,8 +16,8 @@ export const definition: GameDefinition = {
 
 export const rules = [
   "Get a topic. You can swap it once.",
-  "Prepare your argument while the slides stay hidden.",
-  "Present five slides made for that topic before time runs out.",
+  "Think of why it is true, while the slides stay hidden.",
+  "Use the five slides made for that topic to prove your point.",
   "The audience votes. Nobody votes for themselves.",
 ] as const;
 

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { drawPrompt } from "@/core/content/prompts";
 import { categories, prompts } from "@/games/powerpoint-party/content";
@@ -8,7 +9,7 @@ import {
   pickSlideTypes,
   suggestPresenters,
 } from "@/games/powerpoint-party/rules";
-import { SLIDE_TYPES, slidePrompts, slides } from "@/games/powerpoint-party/slides";
+import { CLOSERS, OPENERS, SLIDE_TYPES, slidePrompts, slides } from "@/games/powerpoint-party/slides";
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `p${i}`);
 const settings = {
@@ -20,10 +21,14 @@ const settings = {
 };
 
 describe("PowerPoint Party content", () => {
-  it("has at least 100 different topics and 100 slides", () => {
+  it("has at least 100 different topics and 350 different slides", () => {
     expect(new Set(prompts.map((p) => p.text.toLowerCase())).size).toBeGreaterThanOrEqual(100);
     expect(new Set(prompts.map((p) => p.id)).size).toBe(prompts.length);
-    expect(slides.length).toBeGreaterThanOrEqual(100);
+    expect(slides.length).toBeGreaterThanOrEqual(350);
+    expect(new Set(slides.map((s) => s.title + ("body" in s ? s.body : ""))).size).toBe(slides.length);
+    for (const slide of slides)
+      if (slide.type === "photo")
+        expect(existsSync(`public/products/${slide.photo}.webp`), slide.photo).toBe(true);
     expect(new Set(slides.map((s) => s.id)).size).toBe(slides.length);
     expect(categories).toHaveLength(12);
   });
@@ -57,25 +62,26 @@ describe("PowerPoint Party rounds", () => {
     expect(new Set(suggestPresenters(ids(14))).size).toBe(6);
   });
 
-  it("gives five slides of five different types, with a title first and a demand last", () => {
+  it("gives five slides of five different types, with an opener first and a closer last", () => {
     for (let i = 0; i < 50; i++) {
       const types = pickSlideTypes(SLIDE_TYPES);
       expect(new Set(types).size).toBe(5);
-      expect([types[0], types[4]]).toEqual(["dramatic-title", "closing-demand"]);
+      expect(OPENERS).toContain(types[0]);
+      expect(CLOSERS).toContain(types[4]);
     }
   });
 
-  it("does not repeat a slide for the first 11 presenters", () => {
+  it("does not repeat a slide for the first 24 presenters", () => {
     let used: string[] = [];
     const seen: string[] = [];
-    for (let act = 0; act < 11; act++) {
+    for (let act = 0; act < 24; act++) {
       for (const type of pickSlideTypes(SLIDE_TYPES)) {
         const drawn = drawPrompt(slidePrompts, used, { categories: [type] })!;
         used = drawn.usedIds;
         seen.push(drawn.prompt.id);
       }
     }
-    expect(new Set(seen).size).toBe(55);
+    expect(new Set(seen).size).toBe(120);
   });
 
   it("adds up points across categories, pairs and ties", () => {

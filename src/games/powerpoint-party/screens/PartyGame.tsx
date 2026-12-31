@@ -38,6 +38,8 @@ export type PartyConfig = {
   getSlide: (id: string) => Slide | undefined;
   /** An example of an own topic. Without it, people cannot add their own. */
   customExample?: string;
+  /** A line that helps the presenter with a slide. */
+  cueFor?: (slide: Slide) => string;
   /** The slides written for a topic. Without it, every act gets surprise slides. */
   slidesFor?: (topicId: string) => string[];
 };

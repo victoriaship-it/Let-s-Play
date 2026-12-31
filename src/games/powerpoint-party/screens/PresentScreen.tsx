@@ -66,6 +66,14 @@ export function PresentScreen({ config, round, update }: PartyProps) {
         {slide && <SlideView slide={slide} />}
       </div>
       <div className="grid grid-cols-3 gap-2 p-3">
+        {slide && config.cueFor && (
+          <p
+            data-testid="cue"
+            className="col-span-3 text-center text-[clamp(1rem,1.7vw,1.75rem)] leading-tight font-bold"
+          >
+            {config.cueFor(slide)}
+          </p>
+        )}
         <Button variant="secondary" disabled={round.slideIndex === 0} onClick={() => go(-1)}>
           Back
         </Button>

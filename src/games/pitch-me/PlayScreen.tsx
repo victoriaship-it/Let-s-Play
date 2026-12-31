@@ -42,6 +42,7 @@ function Turn({ phase, card, playerId, nameOf, talkMs, timerKey, go, finish }: T
       <PassTo
         name={buyer}
         hint={`You are the buyer. ${seller} will sell you something.`}
+        done="Hide it and show everybody the product"
         onDone={() => go("product")}
       >
         <div className="grid gap-3">

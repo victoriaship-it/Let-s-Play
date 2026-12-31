@@ -285,10 +285,7 @@ test("long names never spill off a small phone", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Pass to");
     expect(await spill()).toBeLessThanOrEqual(0);
     await page.getByRole("button", { name: /^I'm/ }).click();
-    await page.getByText("I can't hold").click();
-    await page.getByRole("button", { name: "Tap to show" }).click();
     expect(await spill()).toBeLessThanOrEqual(0);
-    await page.getByRole("button", { name: "Tap to hide" }).click();
     await page.getByRole("button", { name: /next person|Everyone is ready/ }).click();
   }
 });

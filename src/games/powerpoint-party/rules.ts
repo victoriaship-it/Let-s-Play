@@ -1,6 +1,7 @@
-import { shuffle, type Rng } from "@/core/random/random";
+import { pickRandom, shuffle, type Rng } from "@/core/random/random";
 import type { Award } from "@/core/scoring/scoring";
 import type { SensitiveSubject } from "@/core/types";
+import { CLOSERS, OPENERS, type SlideType } from "./slides";
 
 export const SLIDES_PER_PRESENTER = 5;
 export const DEFAULT_PREPARE_MS = 60_000;
@@ -41,13 +42,13 @@ export const suggestPresenters = (playerIds: readonly string[], rng: Rng = Math.
     ? shuffle(playerIds, rng).slice(0, BIG_GROUP_PRESENTERS)
     : [...playerIds];
 
-/** Opens with a title and ends with a demand. The three between are all different types. */
-export function pickSlideTypes(types: readonly string[], rng: Rng = Math.random): string[] {
-  const middle = types.filter((type) => type !== "dramatic-title" && type !== "closing-demand");
+/** Opens and closes with a slide made for that. The three between are all different types. */
+export function pickSlideTypes(types: readonly SlideType[], rng: Rng = Math.random): SlideType[] {
+  const middle = types.filter((type) => !OPENERS.includes(type) && !CLOSERS.includes(type));
   return [
-    "dramatic-title",
+    pickRandom(OPENERS, rng)!,
     ...shuffle(middle, rng).slice(0, SLIDES_PER_PRESENTER - 2),
-    "closing-demand",
+    pickRandom(CLOSERS, rng)!,
   ];
 }
 

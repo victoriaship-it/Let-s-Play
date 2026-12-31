@@ -91,6 +91,13 @@ export const useNight = create<NightStore>()(
         set((s) => ({
           ...createSession(),
           customPrompts: s.customPrompts,
+          // The same group should not get last night's topics and slides again.
+          usedPromptIds: Object.fromEntries(
+            Object.entries(s.usedPromptIds).map(([id, used]) => [
+              id,
+              used.filter((promptId) => !promptId.startsWith("custom:")),
+            ]),
+          ) as NightSession["usedPromptIds"],
           players: keepPlayers ? s.players.filter((p) => p.active) : [],
         })),
     }),

@@ -40,6 +40,7 @@ function Turn({
       <PassTo
         name={reader}
         hint="You will read a sentence as somebody else."
+        done="Hide it and show everybody the sentence"
         onDone={() => go("read")}
       >
         <div className="grid gap-3">

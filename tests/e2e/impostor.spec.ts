@@ -28,27 +28,22 @@ async function startWith(page: Page, count: number) {
   await page.getByRole("button", { name: "Deal the roles" }).click();
 }
 
-/** Passes the device round, holding to reveal, and checks who sees what. */
+/** Passes the device round, and checks who sees what. */
 async function dealToEveryone(page: Page) {
   const { word, impostors, players } = await savedRound(page);
   for (const name of players) {
     await expect(page.getByRole("heading", { name: `Pass to ${name}`, exact: true })).toBeVisible();
-    await page.getByRole("button", { name: `I'm ${name}`, exact: true }).click();
     const main = page.getByRole("main");
     await expect(main).not.toContainText(word);
     await expect(main).not.toContainText("You are the impostor");
 
-    await page.getByRole("button", { name: "Hold to reveal" }).hover();
-    await page.mouse.down();
+    await page.getByRole("button", { name: `I'm ${name}, show me`, exact: true }).click();
     if (impostors.includes(name)) {
       await expect(main).toContainText("You are the impostor");
       await expect(main).not.toContainText(word);
     } else {
       await expect(main).toContainText(word);
     }
-    await page.mouse.up();
-    await expect(main).not.toContainText(word);
-    await expect(main).not.toContainText("You are the impostor");
     await page.getByRole("button", { name: /next person|Everyone is ready/ }).click();
   }
   return { word, impostors, players };
@@ -88,13 +83,18 @@ test("a refresh in the middle of a secret goes back to passing the device", asyn
   await startWith(page, 4);
   const { word, players } = await savedRound(page);
   await page.getByRole("button", { name: `I'm ${players[0]}` }).click();
-  await page.getByRole("button", { name: "Hold to reveal" }).hover();
-  await page.mouse.down();
-  await expect(page.getByTestId("secret")).not.toContainText("Hidden");
+  await expect(page.getByTestId("secret")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: `Pass to ${players[0]}` })).toBeVisible();
   await expect(page.getByRole("main")).not.toContainText(word);
-  await page.mouse.up();
+  // Locking the phone, or going to another app, hides it too.
+  await page.getByRole("button", { name: `I'm ${players[0]}` }).click();
+  await expect(page.getByTestId("secret")).toBeVisible();
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByRole("heading", { name: `Pass to ${players[0]}` })).toBeVisible();
+  // A quick double tap cannot skip past the secret.
+  await page.getByRole("button", { name: `I'm ${players[0]}` }).dblclick();
+  await expect(page.getByTestId("secret")).toBeVisible();
 });
 
 test("skipping a word asks first, then deals again from the start", async ({ page }) => {

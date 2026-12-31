@@ -55,27 +55,25 @@ const currentPrompt = (page: Page) =>
       JSON.parse(localStorage.getItem("lets-play:night")!).state.currentGame.state.prompt as string,
   );
 
-test("a full game of charades, with a corrected tap and hidden prompts", async ({ page }) => {
+test("a full game of charades, with a corrected tap and words that show at once", async ({ page }) => {
   await page.clock.install();
   await open(page, 4, "charades");
   await page.getByText("More options").click();
   await page.getByRole("group", { name: "Turns for each team" }).getByText("1", { exact: true }).click();
   await button(page, "Start with these teams").click();
 
-  const main = page.getByRole("main");
   await button(page, "Start the clock").click();
   const first = await currentPrompt(page);
-  await expect(main).not.toContainText(first);
-  await page.getByText("I can't hold").click();
-  await button(page, "Tap to show").click();
-  await expect(main).toContainText(first);
+  await expect(page.getByTestId("word")).toContainText(first);
 
-  // The prompt was still showing. The next one must start hidden.
+  // The next word is there straight after a tap, and an arrow key does the same.
   await button(page, "✓ Correct").click();
   const second = await currentPrompt(page);
-  await expect(page.getByTestId("secret")).toContainText("Hidden");
-  await expect(main).not.toContainText(second);
-  await button(page, "Skip").click();
+  expect(second).not.toBe(first);
+  await expect(page.getByTestId("word")).toContainText(second);
+  await expect(page.getByTestId("word")).toContainText("Word 2");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByTestId("word")).toContainText("Word 3");
   await expect(page.getByText("1 correct")).toBeVisible();
 
   await page.clock.runFor(61_000);
@@ -100,18 +98,15 @@ test("every button for a turn is on screen without scrolling", async ({ page }, 
   await open(page, 4, "charades");
   await button(page, "Start with these teams").click();
   await button(page, "Start the clock").click();
-  await expect(button(page, "Hold to reveal")).toBeVisible();
+  await expect(page.getByTestId("word")).toBeVisible();
   const height = page.viewportSize()!.height;
   const box = async (name: string) => (await button(page, name).boundingBox())!;
-  const [hold, correct, skip] = [
-    await box("Hold to reveal"),
-    await box("✓ Correct"),
-    await box("Skip"),
-  ];
+  const [correct, skip] = [await box("✓ Correct"), await box("Skip")];
+  const word = (await page.getByTestId("word").boundingBox())!;
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(correct.y + correct.height).toBeLessThanOrEqual(height);
   expect(skip.y + skip.height).toBeLessThanOrEqual(height);
-  expect(hold.y + hold.height).toBeLessThanOrEqual(correct.y);
+  expect(word.y + word.height).toBeLessThanOrEqual(correct.y);
 });
 
 test("each step of a debate opens at the top", async ({ page }) => {

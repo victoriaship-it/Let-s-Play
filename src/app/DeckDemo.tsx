@@ -7,7 +7,7 @@ import { prompts, slidesFor } from "@/games/make-it-make-sense/decks";
 import { SlideView } from "@/games/powerpoint-party/screens/SlideView";
 import type { Slide } from "@/games/powerpoint-party/slides";
 
-const TOPICS = ["The flying slipper", "I'm on my way", "Where does my salary"].map((start) =>
+const TOPICS = ["The flying slipper", "Why 'I'm on my way'", "Where does my salary"].map((start) =>
   prompts.find((topic) => topic.text.includes(start))!,
 );
 

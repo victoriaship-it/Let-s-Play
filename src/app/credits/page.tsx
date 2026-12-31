@@ -10,9 +10,10 @@ export default function CreditsPage() {
     <>
       <Screen title="Photo credits">
         <p className="max-w-[60ch] text-xl">
-          The product photos in Pitch Me If You Can were shared by these people on Wikimedia
-          Commons. We cropped and resized them, and our versions keep the same licences. The jokes
-          are ours, and have nothing to do with the photographers.
+          The photos in Pitch Me If You Can and on the slides of PowerPoint Party and Make It Make
+          Sense were shared by these people on Wikimedia Commons. We cropped and resized them, and
+          our versions keep the same licences. The jokes are ours, and have nothing to do with the
+          photographers.
         </p>
         <ul className="grid gap-x-10 gap-y-5 pt-4 pb-16 sm:grid-cols-2 lg:grid-cols-3">
           {Object.entries(PHOTOS).map(([product, photo]) => (

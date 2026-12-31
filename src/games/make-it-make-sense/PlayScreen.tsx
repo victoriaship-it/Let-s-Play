@@ -1,7 +1,7 @@
 "use client";
 
 import { PartyGame, type PartyConfig } from "../powerpoint-party/screens/PartyGame";
-import { categories, getSlide, prompts, slidesFor } from "./decks";
+import { categories, CUES, getSlide, prompts, slidesFor } from "./decks";
 
 /** Plays exactly like PowerPoint Party, except that each topic brings its own slides. */
 const config: PartyConfig = {
@@ -10,8 +10,9 @@ const config: PartyConfig = {
   prompts,
   categories,
   prepareHint:
-    "Plan your argument. You will see five slides about this topic, for the first time, together with everybody else. Tap the slide to move on.",
+    "Think of two or three reasons why this is true. Your five slides will help you prove it, and each one tells you what to do with it. Tap the slide to move on.",
   getSlide,
+  cueFor: (slide) => CUES[slide.type],
   slidesFor: (topicId) => slidesFor(topicId).map((slide) => slide.id),
 };
 

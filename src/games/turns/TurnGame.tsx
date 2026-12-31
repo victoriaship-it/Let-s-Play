@@ -35,6 +35,8 @@ export type TurnProps<Card> = {
   playerIds: string[];
   nameOf: (playerId: string) => string;
   talkMs: number;
+  /** Only for games with prepareSeconds. */
+  prepareMs: number;
   /** For the timer of this turn. */
   timerKey: string;
   go: (phase: string, card?: Card) => void;
@@ -53,6 +55,9 @@ export type TurnGameConfig<Card> = {
   whoLegend: string;
   /** Without it, people cannot add their own. */
   customExample?: string;
+  /** Choices for a time to think before talking. Without it, there is none. */
+  prepareSeconds?: readonly number[];
+  defaultPrepareSeconds?: number;
   talkLegend: string;
   talkSeconds: readonly number[];
   defaultSeconds: number;
@@ -192,6 +197,7 @@ export function TurnGame<Card>({ config }: { config: TurnGameConfig<Card> }) {
         playerIds={playerIds}
         nameOf={nameOf}
         talkMs={round.settings.talkMs}
+        prepareMs={round.settings.prepareMs ?? (config.defaultPrepareSeconds ?? 0) * 1000}
         timerKey={`${id}:turn-${round.turn}`}
         go={(phase, card = round.card!) => update({ ...round, phase, card })}
         finish={(awards, card = round.card!) => update(endTurn({ ...round, card }, awards))}
@@ -240,7 +246,11 @@ function Settings<Card>({
   const custom = useNight((s) => s.customPrompts[id]);
   const [chosen, setChosen] = useState(() => suggestPresenters(players.map((p) => p.id)));
   const [settings, setSettings] = useState<TurnSettings>(
-    initial ?? { categories: [...categories, "custom"], talkMs: config.defaultSeconds * 1000 },
+    initial ?? {
+      categories: [...categories, "custom"],
+      talkMs: config.defaultSeconds * 1000,
+      prepareMs: (config.defaultPrepareSeconds ?? 0) * 1000,
+    },
   );
 
   const count = settings.categories.length
@@ -271,6 +281,21 @@ function Settings<Card>({
       )}
       {customExample && <CustomPrompts gameId={id} example={customExample} noun={noun} />}
       <MoreOptions hint="Time and categories">
+        {config.prepareSeconds && (
+          <ChoiceGroup legend="Time to prepare">
+            {config.prepareSeconds.map((seconds) => (
+              <Choice
+                key={seconds}
+                type="radio"
+                name="prepare"
+                checked={settings.prepareMs === seconds * 1000}
+                onChange={() => setSettings({ ...settings, prepareMs: seconds * 1000 })}
+              >
+                {seconds} sec
+              </Choice>
+            ))}
+          </ChoiceGroup>
+        )}
         <ChoiceGroup legend={config.talkLegend}>
           {config.talkSeconds.map((seconds) => (
             <Choice

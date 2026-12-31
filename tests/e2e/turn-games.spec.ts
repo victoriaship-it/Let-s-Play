@@ -17,18 +17,14 @@ const card = (page: Page) =>
     () => JSON.parse(localStorage.getItem("lets-play:night")!).state.currentGame.state.card,
   );
 
-/** Opens the secret by keyboard, checks it, and passes on. */
+/** Checks that the secret shows only after "I'm Player 1", then hides it and carries on. */
 async function readSecret(page: Page, secret: string) {
   await expect(page.getByRole("heading", { name: /^Pass to/ })).toBeVisible();
   expect(await page.locator("body").innerText()).not.toContain(secret);
   await button(page, /^I'm Player/).click();
-  expect(await page.locator("body").innerText()).not.toContain(secret);
-  await expect(button(page, "Check your secret first")).toBeDisabled();
-  await page.getByLabel("I can't hold, let me tap instead").check();
-  await button(page, "Tap to show").click();
   await expect(page.getByTestId("secret")).toContainText(secret);
-  await button(page, "Tap to hide").click();
-  await expect(page.getByText(secret)).toHaveCount(0);
+  await button(page, /^Hide it/).click();
+  await expect(page.getByTestId("secret")).toHaveCount(0);
 }
 
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -49,8 +45,7 @@ test("Pitch Me If You Can: the reason stays hidden until the pitch is over", asy
       await page.reload();
     }
     await readSecret(page, reason);
-    await button(page, "Hidden. Show everybody").click();
-    await expect(page.getByTestId("product")).toBeVisible();
+      await expect(page.getByTestId("product")).toBeVisible();
     await expect
       .poll(() =>
         page
@@ -96,6 +91,16 @@ test("Family Meeting: words are ticked, the timer keeps going, and the family vo
   await expect(page.getByTestId("offence")).not.toHaveText(first);
 
   const { words } = await card(page);
+  await button(page, "Start preparing").click();
+  // The accusation and the words stay on screen while they think.
+  await expect(page.getByTestId("offence")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Words to use" }).getByRole("listitem")).toHaveText(
+    words,
+  );
+  await page.clock.runFor(5_000);
+  await expect(page.getByRole("timer")).toHaveText("0:25");
+  await page.clock.runFor(26_000);
+  await expect(page.getByText("Time up!")).toBeVisible();
   await button(page, "I can explain").click();
   await page.clock.runFor(10_000);
   for (const word of words) await page.getByLabel(word, { exact: true }).check();
@@ -106,6 +111,7 @@ test("Family Meeting: words are ticked, the timer keeps going, and the family vo
   await expect(page.getByText("+3")).toBeVisible();
 
   await button(page, /^Next up/).click();
+  await button(page, "Start preparing").click();
   await button(page, "I can explain").click();
   await button(page, "The family will now decide").click();
   await page.getByRole("button", { name: "Guilty", exact: true }).click();
@@ -119,7 +125,6 @@ test("Say It Like: a right guess gives both people a point", async ({ page }) =>
   await button(page, /^Start with/).click();
   const { character, sentence } = await card(page);
   await readSecret(page, character);
-  await button(page, "Hidden. Show everybody").click();
   await expect(page.getByTestId("sentence")).toHaveText(sentence);
   const options = page.getByRole("list", { name: "Who it could be" }).getByRole("listitem");
   await expect(options).toHaveCount(6);
@@ -135,7 +140,6 @@ test("Say It Like: a right guess gives both people a point", async ({ page }) =>
 
   await button(page, /^Next up/).click();
   await readSecret(page, (await card(page)).character);
-  await button(page, "Hidden. Show everybody").click();
   await button(page, "Somebody got it").click();
   await button(page, "Nobody got it").click();
   await expect(page.getByText("+1")).toHaveCount(0);

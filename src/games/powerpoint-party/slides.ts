@@ -1,4 +1,5 @@
 import type { Prompt } from "@/core/types";
+import { moreSlides } from "./moreSlides";
 
 export const SLIDE_TYPES = [
   "dramatic-title",
@@ -9,6 +10,11 @@ export const SLIDE_TYPES = [
   "before-and-after",
   "timeline",
   "unexpected-object",
+  "breaking-news",
+  "photo",
+  "chat",
+  "review",
+  "agreement",
   "closing-demand",
 ] as const;
 
@@ -23,12 +29,22 @@ export type SlideContent =
   | { type: "before-and-after"; title: string; before: string; after: string; labels?: [string, string] }
   | { type: "timeline"; title: string; events: [when: string, what: string][] }
   | { type: "unexpected-object"; object: string; title: string }
+  | { type: "breaking-news"; title: string; body: string }
+  /** `photo` is the name of a picture in public/products. Its credit is on /credits. */
+  | { type: "photo"; photo: string; title: string }
+  | { type: "chat"; title: string; messages: [who: string, text: string][] }
+  | { type: "review"; title: string; stars: number; body: string }
+  | { type: "agreement"; title: string; terms: string[] }
   | { type: "closing-demand"; title: string; body: string };
+
+/** What a talk can open and close with. Two kinds of each, so talks do not all look the same. */
+export const OPENERS: readonly SlideType[] = ["dramatic-title", "breaking-news"];
+export const CLOSERS: readonly SlideType[] = ["closing-demand", "agreement"];
 
 export type Slide = SlideContent & { id: string };
 
 /** Slides must work with any topic, so none of them says what the talk is about. */
-const content: SlideContent[] = [
+const content: readonly SlideContent[] = [
   // Dramatic titles
   { type: "dramatic-title", title: "They told me not to share this", body: "So I made slides." },
   { type: "dramatic-title", title: "It started with one plate of rice", body: "It did not end there." },
@@ -103,7 +119,7 @@ const content: SlideContent[] = [
   { type: "before-and-after", title: "The room", before: "Full of doubters", after: "Full of doubters, but clapping" },
   { type: "before-and-after", title: "The scientific process", before: "A question", after: "A bigger question, with pepper" },
   // Timelines
-  { type: "timeline", title: "How we got here", events: [["1960", "All was calm"], ["1999", "Somebody touched it"], ["Yesterday", "Chaos"], ["Today", "This presentation"]] },
+  { type: "timeline", title: "How we got here", events: [["1960", "All was calm"], ["1999", "Somebody touched it"], ["Yesterday", "Chaos"], ["Today", "This talk"]] },
   { type: "timeline", title: "My journey", events: [["8:00", "Woke up"], ["8:01", "Regretted it"], ["14:00", "Became an expert"], ["Now", "Look at me"]] },
   { type: "timeline", title: "The next ten years", events: [["2027", "People laugh"], ["2030", "People listen"], ["2036", "Statue of me"]] },
   { type: "timeline", title: "Events of that night", events: [["19:00", "Arrived early"], ["22:00", "Event started"], ["22:05", "The incident"], ["22:06", "I was never there"]] },
@@ -139,6 +155,7 @@ const content: SlideContent[] = [
   { type: "closing-demand", title: "Somebody get me a cold drink", body: "Greatness is thirsty work." },
   { type: "closing-demand", title: "Repeat after me", body: "'We were wrong. You were right.'" },
   { type: "closing-demand", title: "Meet me outside", body: "For group photographs." },
+  ...moreSlides,
 ];
 
 export const slides: readonly Slide[] = content.map((slide, index) => {

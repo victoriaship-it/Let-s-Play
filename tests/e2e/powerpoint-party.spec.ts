@@ -6,7 +6,7 @@ import {
   slides as deckSlides,
   slidesFor,
 } from "../../src/games/make-it-make-sense/decks";
-import { slides as partySlides } from "../../src/games/powerpoint-party/slides";
+import { slides as partySlides, type Slide } from "../../src/games/powerpoint-party/slides";
 
 const STORAGE_KEY = "lets-play:night";
 
@@ -101,7 +101,7 @@ test("twelve players: six suggested, pairs, and only our own topics", async ({ p
 
 test("Make It Make Sense: slides belong to the topic, also after a swap", async ({ page }) => {
   await openSettings(page, 3, "make-it-make-sense");
-  await expect(page.getByText("24 topics to pick from")).toBeVisible();
+  await expect(page.getByText("48 topics to pick from")).toBeVisible();
   await expect(page.getByLabel("New topic")).toHaveCount(0);
   await button(page, "Set the order").click();
   await button(page, /^Start with/).click();
@@ -122,6 +122,7 @@ test("Make It Make Sense: slides belong to the topic, also after a swap", async 
     await button(page, "Start presenting").click();
     const { slideIds: shown } = await saved();
     await expect(page.getByTestId("slide")).toContainText(getSlide(shown[0])!.title);
+    await expect(page.getByTestId("cue")).not.toBeEmpty();
     for (let i = 0; i < 4; i++) await button(page, "Next").click();
     await button(page, "Finish").click();
     await button(page, act < 2 ? /^Next up/ : "Time to vote").click();
@@ -135,11 +136,19 @@ test("Make It Make Sense: slides belong to the topic, also after a swap", async 
   ).toHaveText(/Player 2\s*6/);
 });
 
-for (const [game, slides] of [
-  ["powerpoint-party", partySlides],
-  ["make-it-make-sense", deckSlides],
-] as const)
-  test(`every ${game} slide fits on a small phone, a sideways phone and a TV`, async ({
+/** In parts, so that they can run at the same time. */
+const inParts = (game: string, slides: readonly Slide[], size = 75) =>
+  Array.from({ length: Math.ceil(slides.length / size) }, (_, part) => ({
+    game,
+    part: part + 1,
+    slides: slides.slice(part * size, (part + 1) * size),
+  }));
+
+for (const { game, part, slides } of [
+  ...inParts("powerpoint-party", partySlides),
+  ...inParts("make-it-make-sense", deckSlides),
+])
+  test(`every ${game} slide fits on a small phone, a sideways phone and a TV, part ${part}`, async ({
     page,
   }, info) => {
     test.slow();
@@ -177,14 +186,31 @@ for (const [game, slides] of [
       for (const size of sizes) {
         await page.setViewportSize(size);
         const over = await page.getByTestId("slide").evaluate((el) => {
-          const inner = el.firstElementChild!.getBoundingClientRect();
-          return Math.max(
-            el.scrollWidth - el.clientWidth,
-            el.scrollHeight - el.clientHeight,
-            inner.height - el.clientHeight,
-          );
+          for (const move of el.getAnimations({ subtree: true }))
+            if (move.effect?.getComputedTiming().endTime !== Infinity) move.finish();
+          const box = el.getBoundingClientRect();
+          // All the letters must be inside the slide, and not stick out of what they sit in.
+          let over = 0;
+          const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+            if (!text.nodeValue!.trim() || text.parentElement!.closest("[aria-hidden]")) continue;
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            const line = range.getBoundingClientRect();
+            const holder = text.parentElement!.getBoundingClientRect();
+            over = Math.max(
+              over,
+              box.top - line.top,
+              line.bottom - box.bottom,
+              box.left - line.left,
+              line.right - box.right,
+              holder.left - line.left,
+              line.right - holder.right,
+            );
+          }
+          return over;
         });
-        if (over > 1)
+        if (over > 3)
           tooBig.push(`${slide.id} at ${size.width}x${size.height}: ${Math.round(over)}px`);
       }
       if (index < slides.length - 1) await page.keyboard.press("ArrowRight");

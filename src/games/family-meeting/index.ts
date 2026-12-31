@@ -17,7 +17,7 @@ export const definition: GameDefinition = {
 export const rules = [
   "The family accuses you of something silly.",
   "You get three strange words that must be in your excuse.",
-  "Talk your way out of it before time runs out.",
+  "Take a short time to prepare, then talk your way out of it.",
   "The family votes. Not guilty is 2 points, all three words is 1 more.",
 ] as const;
 

@@ -11,9 +11,34 @@ import { scoreExcuse, WORDS_PER_TURN } from "./rules";
 
 type Card = { offence: string; words: string[]; used: string[]; freed: boolean };
 
-function Turn({ phase, card, playerId, nameOf, talkMs, timerKey, go, finish }: TurnProps<Card>) {
+function Turn({
+  phase,
+  card,
+  playerId,
+  nameOf,
+  talkMs,
+  prepareMs,
+  timerKey,
+  go,
+  finish,
+}: TurnProps<Card>) {
   const accused = nameOf(playerId);
   const offence = <Big testId="offence">{card.offence}</Big>;
+  const wordList = (
+    <>
+      <p className="font-bold">Your excuse must include these three words:</p>
+      <ul aria-label="Words to use" className="flex flex-wrap gap-3">
+        {card.words.map((word) => (
+          <li
+            key={word}
+            className="rounded-2xl bg-paper px-5 py-3 font-display text-xl sm:text-2xl"
+          >
+            {word}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
   const usedAll = card.used.length === card.words.length;
   const decide = (freed: boolean) =>
     finish(scoreExcuse(playerId, freed, usedAll), { ...card, freed });
@@ -22,17 +47,26 @@ function Turn({ phase, card, playerId, nameOf, talkMs, timerKey, go, finish }: T
     return (
       <Screen title={`${accused}, you are accused of`}>
         {offence}
-        <p className="font-bold">Your excuse must include these three words:</p>
-        <ul aria-label="Words to use" className="flex flex-wrap gap-3">
-          {card.words.map((word) => (
-            <li
-              key={word}
-              className="rounded-2xl bg-paper px-5 py-3 font-display text-xl sm:text-2xl"
-            >
-              {word}
-            </li>
-          ))}
-        </ul>
+        {wordList}
+        <Actions>
+          <Button onClick={() => go("prepare")}>Start preparing</Button>
+        </Actions>
+      </Screen>
+    );
+  }
+  if (phase === "prepare") {
+    return (
+      <Screen title={`${accused}, prepare your excuse`}>
+        <p className="font-display text-xl leading-tight text-balance">
+          For <span data-testid="offence">{card.offence}</span>
+        </p>
+        <Timer
+          label="Time to think"
+          durationMs={prepareMs}
+          autoStart
+          saveAs={`${timerKey}:prepare`}
+        />
+        {wordList}
         <Actions>
           <Button onClick={() => go("excuse")}>I can explain</Button>
         </Actions>
@@ -101,12 +135,14 @@ const config: TurnGameConfig<Card> = {
   noun: ["offence", "offences"],
   whoLegend: "Who is in trouble?",
   customExample: "eating Chidinma's birthday cake at midnight",
+  prepareSeconds: [15, 30, 45, 60],
+  defaultPrepareSeconds: 30,
   talkLegend: "Time to explain",
   talkSeconds: [30, 45, 60, 90],
   defaultSeconds: 60,
   firstPhase: "charge",
   decidePhase: "vote",
-  skipPhases: ["charge"],
+  skipPhases: ["charge", "prepare"],
   deal: (draw, main) => ({
     offence: main().text,
     words: Array.from({ length: WORDS_PER_TURN }, () => draw(words).text),

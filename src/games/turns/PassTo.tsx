@@ -1,28 +1,50 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/Button";
-import { Actions, Screen } from "@/components/Screen";
 import { PassPicture } from "@/components/PassPicture";
-import { SecretReveal } from "@/components/SecretReveal";
+import { Actions, Screen } from "@/components/Screen";
+
+/** Long enough that a double tap on "I'm Ada" cannot also press the next button. */
+const READ_MS = 700;
 
 /**
- * Gives one person the device and shows them a secret. Whether they are ready is kept only in
- * memory, so a refresh always goes back to "Pass to [name]".
+ * Gives one person the device, then shows them a secret as soon as they say who they are. The secret
+ * is not in the page before that. Whether they are ready is kept only in memory, so a refresh, or
+ * leaving the page, goes back to "Pass to [name]".
  */
 export function PassTo({
   name,
   hint,
   children,
+  done = "Hide it and carry on",
   onDone,
 }: {
   name: string;
   hint: string;
   children: ReactNode;
+  /** The button that hides the secret and moves on. */
+  done?: string;
   onDone: () => void;
 }) {
   const [ready, setReady] = useState(false);
-  const [seen, setSeen] = useState(false);
+  const [read, setRead] = useState(false);
+
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => setRead(true), READ_MS);
+    const hide = () => {
+      setReady(false);
+      setRead(false);
+    };
+    window.addEventListener("pagehide", hide);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pagehide", hide);
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, [ready]);
 
   if (!ready) {
     return (
@@ -31,18 +53,23 @@ export function PassTo({
         <PassPicture />
         <Actions>
           <Button className="wrap-anywhere" onClick={() => setReady(true)}>
-            I&apos;m {name}
+            I&apos;m {name}, show me
           </Button>
         </Actions>
       </Screen>
     );
   }
   return (
-    <Screen title={name}>
-      <SecretReveal onSeen={() => setSeen(true)}>{children}</SecretReveal>
+    <Screen title={`Only ${name} should see this`}>
+      <div
+        data-testid="secret"
+        className="grid min-h-52 place-items-center rounded-3xl bg-accent p-6 text-center text-[clamp(1.5rem,2.8vw,2.25rem)] leading-tight font-black"
+      >
+        {children}
+      </div>
       <Actions>
-        <Button disabled={!seen} onClick={onDone}>
-          {seen ? "Hidden. Show everybody" : "Check your secret first"}
+        <Button disabled={!read} onClick={onDone}>
+          {done}
         </Button>
       </Actions>
     </Screen>

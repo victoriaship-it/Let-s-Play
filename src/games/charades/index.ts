@@ -16,7 +16,7 @@ export const definition: GameDefinition = {
 
 export const rules = [
   "Split into teams. One person acts, their team guesses.",
-  "The actor checks the prompt in private.",
+  "Only the actor may see the screen. The word shows straight away.",
   "Mark it Correct or Skip before time runs out.",
   "Every team gets the same number of turns.",
 ] as const;

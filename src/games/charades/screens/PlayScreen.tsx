@@ -1,14 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { PassPicture } from "@/components/PassPicture";
 import { RoundControls } from "@/components/RoundControls";
 import { RoundEnd } from "@/components/RoundEnd";
 import { RoundPoints } from "@/components/RoundPoints";
 import { Actions, Screen } from "@/components/Screen";
-import { SecretReveal } from "@/components/SecretReveal";
 import { activePlayers } from "@/core/players/players";
 import { useNight, useNightReady } from "@/core/session/store";
 import { playTimeUp } from "@/core/sound";
@@ -102,6 +101,10 @@ export function PlayScreen() {
           </p>
           <p className="font-bold">
             Turn {number} of {round.settings.turnsPerTeam}
+          </p>
+          <p className="rounded-2xl bg-accent px-5 py-4 text-lg font-bold">
+            {actor}, the word shows as soon as you start. Turn the screen so that only you can see
+            it.
           </p>
           {round.turn > 0 ? <TeamScores round={round} /> : <PassPicture />}
           <Actions>
@@ -197,6 +200,18 @@ function TurnScreen({
   });
   const correct = round.attempts.filter((a) => a.correct).length;
 
+  // On a laptop, the arrow keys are quicker than finding the pointer.
+  useEffect(() => {
+    if (!running) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.repeat) return;
+      if (event.key === "ArrowRight") onAttempt(true);
+      if (event.key === "ArrowLeft") onAttempt(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   return (
     <Screen title={`${actor} is acting`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -217,15 +232,27 @@ function TurnScreen({
         </div>
       </div>
       {running ? (
-        <SecretReveal compact secretKey={`${round.attempts.length}`}>
-          <span className="break-words">{round.prompt}</span>
-        </SecretReveal>
+        <div
+          // A new word pops in on a new colour, so the actor sees at once that it has changed.
+          key={round.attempts.length}
+          data-testid="word"
+          aria-live="polite"
+          className={`slide-pop grid min-h-44 flex-1 place-content-center gap-3 rounded-3xl p-5 text-center ${["bg-accent", "bg-aqua", "bg-coral"][round.attempts.length % 3]}`}
+        >
+          <p className="font-bold">Word {round.attempts.length + 1}</p>
+          <p className="font-display text-[clamp(2.75rem,6vw,5rem)] leading-tight text-balance break-words">
+            {round.prompt}
+          </p>
+        </div>
       ) : (
-        <p className="grid min-h-28 place-items-center rounded-2xl border-2 border-dashed border-line bg-paper p-3 text-center font-bold">
+        <p className="grid min-h-44 flex-1 place-items-center rounded-3xl border-2 border-dashed border-line bg-paper p-5 text-center font-bold">
           The clock is stopped, so the word is hidden.
         </p>
       )}
-      <div className="sticky bottom-0 z-10 mt-auto grid grid-cols-[1fr_2fr] gap-3 bg-surface py-3">
+      <div
+        data-actions
+        className="sticky bottom-0 z-10 mt-auto grid grid-cols-[1fr_2fr] gap-3 bg-surface py-3"
+      >
         <Button
           variant="secondary"
           className="min-h-16 text-lg"
@@ -237,6 +264,9 @@ function TurnScreen({
         <Button className="min-h-16 text-lg" disabled={!running} onClick={() => onAttempt(true)}>
           ✓ Correct
         </Button>
+        <p className="col-span-2 hidden text-center text-sm lg:block">
+          On a keyboard, press → for Correct and ← for Skip.
+        </p>
       </div>
     </Screen>
   );

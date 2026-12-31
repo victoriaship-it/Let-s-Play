@@ -44,7 +44,7 @@ export const impostor: Film = [
     ),
   },
   {
-    say: "Pass the phone round. On your turn, hold the button to see your role. Everybody else must look away.",
+    say: "Pass the phone round. Everybody else must look away.",
     picture: (
       <Room wall={LILAC}>
         <Bust who="sola" x={96} mood="flat" look={[-6, -2]} />
@@ -59,11 +59,11 @@ export const impostor: Film = [
         <At at={0.3} how="right">
           <Phone x={480} y={196} size={1.55}>
             <Words x={0} y={-52} lines={["Tolu"]} size={26} />
-            <Tap x={0} y={34} label="Hold" size={24} />
+            <Tap x={0} y={34} label="Show me" size={22} />
           </Phone>
           <Finger x={480} y={252} />
         </At>
-        <At at={2.6}>
+        <At at={1.6}>
           <Card x={172} y={104} lines={["We are not", "looking!"]} size={30} to={[120, 214]} />
         </At>
       </Room>

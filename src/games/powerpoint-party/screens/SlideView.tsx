@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { Person, type Arm, type Mood, type Who } from "@/components/art/Person";
 import { Danfo, Microphone } from "@/components/art/props";
@@ -39,6 +40,16 @@ function draw(slide: Slide, cover?: ReactNode) {
       return <Theatre slide={slide} cover={cover} />;
     case "closing-demand":
       return <Protest slide={slide} />;
+    case "breaking-news":
+      return <News slide={slide} />;
+    case "photo":
+      return <Snapshot slide={slide} />;
+    case "chat":
+      return <Chat slide={slide} />;
+    case "review":
+      return <Review slide={slide} />;
+    case "agreement":
+      return <Agreement slide={slide} />;
     case "made-up-statistic":
       return <Statistic slide={slide} />;
     case "expert-advice":
@@ -645,6 +656,215 @@ function Pie({ slide }: { slide: Of<"fake-chart"> }) {
             </li>
           ))}
         </ul>
+      </div>
+    </div>
+  );
+}
+
+/** A news channel, with somebody reading the news. */
+function News({ slide }: { slide: Of<"breaking-news"> }) {
+  return (
+    <div className="relative flex size-full flex-col overflow-hidden bg-[#4f518c]">
+      <svg
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden
+        className="absolute inset-0 size-full"
+      >
+        <path d="M0 62 14 40l10 12 16-30 14 26 12-16 14 22 8-10 12 18v38H0Z" fill="#6a6cab" />
+      </svg>
+      <p
+        className="relative w-fit rounded-full bg-coral font-bold"
+        style={{ ...type(2.8), margin: `${u(3)} ${u(4)} 0`, padding: `${u(0.8)} ${u(2.4)}` }}
+      >
+        Live
+      </p>
+      <div className="slide-rise relative min-h-0 flex-1">
+        <Bust
+          who={castFor(slide.id, 2)}
+          mood="flat"
+          look={[0, 0]}
+          left={[14, 226, 78, 210]}
+          right={[186, 236, 122, 210]}
+        />
+      </div>
+      <div className="relative bg-white" style={{ padding: `${u(2.4)} ${u(4)}` }}>
+        <h2
+          className="slide-pop leading-[1.06] text-balance break-words"
+          style={headline(slide.title, 6.4)}
+        >
+          {slide.title}
+        </h2>
+      </div>
+      <p
+        className="slide-pop relative bg-ink font-bold text-white"
+        style={{ ...type(3), ...later(1.1), padding: `${u(1.6)} ${u(4)}` }}
+      >
+        {slide.body}
+      </p>
+    </div>
+  );
+}
+
+/** A real photo, printed and stuck on the wall. */
+function Snapshot({ slide }: { slide: Of<"photo"> }) {
+  return (
+    <div
+      className="flex size-full flex-col items-center justify-center overflow-hidden bg-coral wide:flex-row"
+      style={{ padding: `${u(3)} ${u(4)}`, gap: u(4) }}
+    >
+      <div
+        className="slide-drop shrink-0 -rotate-2 bg-white"
+        style={{ padding: `${u(1.6)} ${u(1.6)} ${u(4)}` }}
+      >
+        <div className="relative aspect-[4/3] w-[min(76cqw,62cqh)] wide:w-[min(48cqw,94cqh)]">
+          <Image
+            src={`/products/${slide.photo}.webp`}
+            alt=""
+            fill
+            unoptimized
+            priority
+            className="object-cover"
+          />
+        </div>
+      </div>
+      <h2
+        className="slide-pop min-w-0 leading-[1.08] text-balance text-center wide:text-left"
+        style={{ ...headline(slide.title, 6), ...later(0.7) }}
+      >
+        {slide.title}
+      </h2>
+    </div>
+  );
+}
+
+/** Messages on a phone. The first person is on the left, and "Me" is always on the right. */
+function Chat({ slide }: { slide: Of<"chat"> }) {
+  return (
+    <div className="flex size-full flex-col bg-lilac" style={{ padding: `${u(3)} ${u(4)}` }}>
+      <h2 className="leading-[1.1] text-balance" style={headline(slide.title, 5.4)}>
+        {slide.title}
+      </h2>
+      <ul
+        className="mx-auto flex min-h-0 w-full max-w-[calc(90*var(--u))] flex-1 flex-col justify-evenly"
+        style={{ gap: u(1) }}
+      >
+        {slide.messages.map(([who, text], index) => {
+          const me = who === "Me";
+          return (
+            <li
+              key={index}
+              className={`slide-pop w-fit max-w-[84%] ${me ? "self-end bg-plum text-white" : "bg-white"}`}
+              style={{
+                ...later(0.3 + index * 0.8),
+                padding: `${u(1.4)} ${u(2.8)}`,
+                borderRadius: me
+                  ? `${u(3)} ${u(3)} ${u(0.6)} ${u(3)}`
+                  : `${u(3)} ${u(3)} ${u(3)} ${u(0.6)}`,
+              }}
+            >
+              <span className="block font-bold" style={type(2.3, 0.75)}>
+                {who}
+              </span>
+              <span
+                className="block font-display leading-tight text-balance break-words"
+                style={type(3.8, 1)}
+              >
+                {text}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function Review({ slide }: { slide: Of<"review"> }) {
+  return (
+    <Split
+      ground="bg-white"
+      art={
+        <Bust
+          who={castFor(slide.id, 4)}
+          mood={slide.stars > 3 ? "laugh" : slide.stars > 1 ? "flat" : "worried"}
+        />
+      }
+    >
+      <p
+        role="img"
+        aria-label={`${slide.stars} out of 5 stars`}
+        className="flex"
+        style={{ gap: u(0.8) }}
+      >
+        {[1, 2, 3, 4, 5].map((star) => (
+          <svg
+            key={star}
+            viewBox="0 0 24 24"
+            aria-hidden
+            className="slide-pop"
+            style={{ width: u(7.4), ...later(star * 0.12) }}
+          >
+            <path
+              d="m12 1.6 3.2 6.7 7.3.9-5.4 5 1.4 7.3L12 17.9l-6.5 3.6 1.4-7.300-5.400-5 7.300-.9Z"
+              fill={star <= slide.stars ? "#ff9470" : "#e6e3f2"}
+            />
+          </svg>
+        ))}
+      </p>
+      <h2 className="leading-[1.08] text-balance break-words" style={headline(slide.title, 6.4)}>
+        &ldquo;{slide.title}&rdquo;
+      </h2>
+      <p className="slide-pop font-bold" style={{ ...type(2.8), ...later(1) }}>
+        {slide.body}
+      </p>
+    </Split>
+  );
+}
+
+/** A paper that everybody is about to sign. */
+function Agreement({ slide }: { slide: Of<"agreement"> }) {
+  return (
+    <div
+      className="flex size-full items-center justify-center overflow-hidden bg-aqua"
+      style={{ padding: `${u(3)} ${u(4)}` }}
+    >
+      <div
+        className="slide-pop flex max-h-full w-full max-w-[calc(80*var(--u))] -rotate-1 flex-col bg-white"
+        style={{ padding: `${u(3.4)} ${u(5)}`, gap: u(2.2) }}
+      >
+        <h2 className="leading-[1.08] text-balance" style={headline(slide.title, 5.8)}>
+          {slide.title}
+        </h2>
+        <ul className="grid" style={{ gap: u(1.6) }}>
+          {slide.terms.map((term, index) => (
+            <li
+              key={term}
+              className="slide-pop flex items-center leading-tight font-bold"
+              style={{ ...type(3.8, 1), ...later(0.4 + index * 0.5), gap: u(2) }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden className="shrink-0" style={{ width: u(5) }}>
+                <circle cx="12" cy="12" r="12" fill="#6a4fcf" />
+                <path d="m6.5 12.5 3.8 3.8 7.2-8" fill="none" stroke="#fff" strokeWidth="3" />
+              </svg>
+              {term}
+            </li>
+          ))}
+        </ul>
+        <svg
+          viewBox="0 0 200 40"
+          aria-hidden
+          className="slide-pop self-end"
+          style={{ width: u(26), ...later(2) }}
+        >
+          <path
+            d="M6 28q14-34 22-14t-8 16q30-28 34-10t10 2 14-4 12 6 16-8 14 6 22-8 40 2"
+            fill="none"
+            stroke="#6a4fcf"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+        </svg>
       </div>
     </div>
   );

@@ -23,6 +23,7 @@ test("starting another game keeps the unfinished one", async ({ page }) => {
   await open(page, 4, "family-meeting");
   await button(page, "Set the order").click();
   await button(page, /^Start with/).click();
+  await button(page, "Start preparing").click();
   await button(page, "I can explain").click();
   await button(page, "The family will now decide").click();
   await button(page, "Not guilty").click();
@@ -91,12 +92,12 @@ test("the Charades word cannot be read while the clock is stopped", async ({ pag
   await open(page, 4, "charades");
   await button(page, "Start with these teams").click();
   await button(page, "Start the clock").click();
-  await expect(button(page, "Hold to reveal")).toBeVisible();
+  await expect(page.getByTestId("word")).toBeVisible();
   await button(page, "Pause").click();
-  await expect(button(page, "Hold to reveal")).toHaveCount(0);
+  await expect(page.getByTestId("word")).toHaveCount(0);
   await expect(page.getByText("The clock is stopped, so the word is hidden.")).toBeVisible();
   await button(page, "Resume").click();
-  await expect(button(page, "Hold to reveal")).toBeVisible();
+  await expect(page.getByTestId("word")).toBeVisible();
 });
 
 test("somebody who leaves loses their turn, and a tiny group cannot carry on", async ({ page }) => {
