@@ -5,6 +5,7 @@ import { useState, type ComponentType } from "react";
 import { Button } from "@/components/Button";
 import { CategoryChoices, Choice, ChoiceGroup, toggleItem } from "@/components/Choices";
 import { CustomPrompts } from "@/components/CustomPrompts";
+import { PlayerFace } from "@/components/PlayerFace";
 import { RoundControls } from "@/components/RoundControls";
 import { RoundEnd } from "@/components/RoundEnd";
 import { RoundPoints } from "@/components/RoundPoints";
@@ -131,6 +132,8 @@ export function TurnGame<Card>({ config }: { config: TurnGameConfig<Card> }) {
           <p className="text-lg">A hard room. Try again and beg better.</p>
         )}
         <RoundEnd
+          awards={round.awards}
+          nameOf={nameOf}
           onPlayAgain={() => {
             setLastSettings(round.settings);
             setCurrentGame(null);
@@ -163,8 +166,12 @@ export function TurnGame<Card>({ config }: { config: TurnGameConfig<Card> }) {
         <Screen title="Running order">
           <ol className="grid gap-2">
             {round.order.map((playerId, index) => (
-              <li key={playerId} className="flex gap-4 rounded-2xl bg-paper px-4 py-2.5 font-bold">
+              <li
+                key={playerId}
+                className="flex items-center gap-3 rounded-2xl bg-paper px-4 py-2 font-bold"
+              >
                 <span className="w-6 tabular-nums">{index + 1}</span>
+                <PlayerFace playerId={playerId} className="size-10" />
                 <span className="min-w-0 break-words">{nameOf(playerId)}</span>
               </li>
             ))}

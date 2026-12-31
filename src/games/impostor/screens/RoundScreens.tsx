@@ -193,7 +193,7 @@ export function ResultScreen({
         </div>
       </dl>
       <RoundPoints awards={round.awards} nameOf={nameOf} />
-      <RoundEnd onPlayAgain={onPlayAgain} onLeave={onLeave} />
+      <RoundEnd awards={round.awards} nameOf={nameOf} onPlayAgain={onPlayAgain} onLeave={onLeave} />
     </Screen>
   );
 }

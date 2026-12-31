@@ -7,6 +7,7 @@ export const definition: GameDefinition = {
   id: "impostor",
   name: "Impostor",
   description: "Everybody knows the word except one person. Find who is bluffing.",
+  short: "One person doesn't know the word.",
   minPlayers: 3,
   maxPlayers: 20,
   estimatedMinutes: 10,

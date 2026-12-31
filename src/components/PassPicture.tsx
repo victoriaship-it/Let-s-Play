@@ -1,7 +1,15 @@
-import { Person } from "./art/Person";
+"use client";
 
-/** Tolu holding out the phone. */
-export function PassPicture() {
+import type { Look } from "@/core/types";
+import { Person } from "./art/Person";
+import { useLook } from "./PlayerFace";
+
+/** The person whose turn it is, holding the phone. */
+export function PassPicture({ playerId }: { playerId: string }) {
+  return <HoldingPhone look={useLook(playerId)} />;
+}
+
+export function HoldingPhone({ look: { face, outfit } }: { look: Look }) {
   return (
     <svg
       viewBox="-20 -46 330 270"
@@ -9,8 +17,9 @@ export function PassPicture() {
       className="mx-auto my-auto block w-full max-w-72 rounded-3xl"
     >
       <Person
-        who="tolu"
-        mood="smile"
+        who={face}
+        outfit={outfit}
+        mood="laugh"
         look={[5, 1]}
         left={[14, 236, 92, 240]}
         right={[210, 200, 262, 172]}

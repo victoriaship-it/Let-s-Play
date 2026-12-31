@@ -1,3 +1,4 @@
+import { dressPlayers } from "../players/looks";
 import type { GameId, NightSession, SavedGame } from "../types";
 
 export const SESSION_VERSION = 1;
@@ -22,6 +23,8 @@ export const createSession = (): NightSession => ({
   customPrompts: emptyByGame(),
   currentGame: null,
   pausedGames: {},
+  tables: {},
+  quietAuntie: false,
 });
 
 /** Fills gaps in saved data. Add a step here whenever SESSION_VERSION goes up. */
@@ -31,12 +34,14 @@ export function migrateSession(saved: unknown): NightSession {
   const old = saved as Partial<NightSession>;
   return {
     version: SESSION_VERSION,
-    players: Array.isArray(old.players) ? old.players : fresh.players,
+    players: Array.isArray(old.players) ? dressPlayers(old.players) : fresh.players,
     scoreEvents: Array.isArray(old.scoreEvents) ? old.scoreEvents : fresh.scoreEvents,
     usedPromptIds: { ...fresh.usedPromptIds, ...old.usedPromptIds },
     customPrompts: { ...fresh.customPrompts, ...old.customPrompts },
     currentGame: old.currentGame ?? null,
     pausedGames: old.pausedGames ?? {},
+    tables: old.tables ?? {},
+    quietAuntie: old.quietAuntie ?? false,
   };
 }
 

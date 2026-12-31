@@ -7,6 +7,7 @@ export const definition: GameDefinition = {
   id: "say-it-like",
   name: "Say It Like",
   description: "Read a normal sentence as a secret character. Can they guess who you are?",
+  short: "Read a line as a secret character.",
   minPlayers: 3,
   maxPlayers: 20,
   estimatedMinutes: 10,

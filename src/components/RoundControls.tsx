@@ -11,7 +11,17 @@ type Skip = {
 };
 
 /** Quiet host controls under every round. Both ask before doing anything. */
-export function RoundControls({ skip, onEnd }: { skip?: Skip; onEnd: () => void }) {
+export function RoundControls({
+  skip,
+  endLabel = "End round",
+  endQuestion = "End this round? Nobody gets points for it.",
+  onEnd,
+}: {
+  skip?: Skip;
+  endLabel?: string;
+  endQuestion?: string;
+  onEnd: () => void;
+}) {
   const [asking, setAsking] = useState<"skip" | "end" | null>(null);
   const isSkip = asking === "skip" && skip !== undefined;
 
@@ -19,9 +29,7 @@ export function RoundControls({ skip, onEnd }: { skip?: Skip; onEnd: () => void 
     <footer className="grid gap-3">
       {isSkip || asking === "end" ? (
         <div className="grid gap-3 rounded-2xl bg-paper p-4">
-          <p className="font-bold">
-            {isSkip ? skip.question : "End this round? Nobody gets points for it."}
-          </p>
+          <p className="font-bold">{isSkip ? skip.question : endQuestion}</p>
           <div className="flex flex-wrap gap-3">
             <Button
               onClick={() => {
@@ -45,7 +53,7 @@ export function RoundControls({ skip, onEnd }: { skip?: Skip; onEnd: () => void 
             </button>
           )}
           <button className="min-h-11 underline" onClick={() => setAsking("end")}>
-            End round
+            {endLabel}
           </button>
         </div>
       )}

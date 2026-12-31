@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/Button";
 import { Champion } from "@/components/art/Champion";
 import { fitText } from "@/components/fitText";
 import { Actions, Screen } from "@/components/Screen";
+import { lookOf } from "@/core/players/looks";
 import { getNightAwards } from "@/core/scoring/awards";
 import { getStandings } from "@/core/scoring/scoring";
 import { useNight, useNightReady } from "@/core/session/store";
@@ -44,7 +45,11 @@ export function AwardsScreen() {
           <p className="text-lg font-bold">
             {winners[0]!.points} {winners[0]!.points === 1 ? "point" : "points"}
           </p>
-          <Champion className="mx-auto mt-4 -mb-6 w-52 sm:w-64" />
+          <div className="mt-4 -mb-6 flex justify-center">
+            {winners.slice(0, 3).map(({ player }) => (
+              <Champion key={player.id} look={lookOf(player)} className="w-52 min-w-0 sm:w-64" />
+            ))}
+          </div>
         </div>
       </section>
       <ul className="grid gap-3 sm:grid-cols-3">

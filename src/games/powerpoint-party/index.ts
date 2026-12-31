@@ -7,6 +7,7 @@ export const definition: GameDefinition = {
   id: "powerpoint-party",
   name: "PowerPoint Party",
   description: "Present slides you have never seen, with your full chest.",
+  short: "Present slides you have never seen.",
   minPlayers: 3,
   maxPlayers: 20,
   estimatedMinutes: 20,

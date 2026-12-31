@@ -97,7 +97,72 @@ body:has([data-light="off"]) header :focus-visible {
   outline-color: white;
 }
 
+/* At night the room is a deeper purple, with the light still on. */
+body:has([data-light="night"]) header {
+  background: #3b3868;
+  color: white;
+}
+body:has([data-light="night"]) header :focus-visible,
+[data-light="night"] :focus-visible {
+  outline-color: white;
+}
+
 /* Small signs of life in the drawings. */
+.guest:focus:not(:focus-visible) {
+  outline: none;
+}
+.poked {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: poked 0.45s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.twinkle {
+  animation: twinkle 1.6s ease-in-out infinite alternate;
+}
+.rain {
+  animation: rain 1.1s linear infinite;
+}
+.gavel {
+  animation: gavel 0.5s 0.2s cubic-bezier(0.6, 0, 1, 0.6) 3 backwards;
+}
+@keyframes gavel {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  45% {
+    transform: rotate(-62deg);
+  }
+}
+.die-rolling {
+  animation: die-rolling 0.33s linear infinite;
+}
+@keyframes die-rolling {
+  50% {
+    transform: translateY(-10px) rotate(180deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes poked {
+  30% {
+    transform: translateY(-16px) rotate(-3deg);
+  }
+  65% {
+    transform: scale(1.03, 0.95) rotate(2deg);
+  }
+}
+@keyframes twinkle {
+  to {
+    opacity: 0.45;
+  }
+}
+@keyframes rain {
+  to {
+    transform: translate(-50px, 212px);
+  }
+}
 .blink {
   transform-box: fill-box;
   transform-origin: center;

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { PassPicture } from "@/components/PassPicture";
+import { PlayerFace } from "@/components/PlayerFace";
 import { RoundControls } from "@/components/RoundControls";
 import { RoundEnd } from "@/components/RoundEnd";
 import { RoundPoints } from "@/components/RoundPoints";
@@ -79,6 +80,8 @@ export function PlayScreen() {
         <TeamScores round={round} />
         <RoundPoints awards={round.awards} nameOf={nameOf} />
         <RoundEnd
+          awards={round.awards}
+          nameOf={nameOf}
           onPlayAgain={() => {
             setLastSettings(round.settings);
             setCurrentGame(null);
@@ -106,7 +109,7 @@ export function PlayScreen() {
             {actor}, the word shows as soon as you start. Turn the screen so that only you can see
             it.
           </p>
-          {round.turn > 0 ? <TeamScores round={round} /> : <PassPicture />}
+          {round.turn > 0 ? <TeamScores round={round} /> : <PassPicture playerId={actorId} />}
           <Actions>
             <Button
               onClick={() => {
@@ -122,6 +125,7 @@ export function PlayScreen() {
         <TurnScreen
           key={round.turn}
           round={round}
+          actorId={actorId}
           actor={actor}
           onAttempt={(correct) =>
             update({
@@ -184,11 +188,13 @@ export function PlayScreen() {
 
 function TurnScreen({
   round,
+  actorId,
   actor,
   onAttempt,
   onTimeUp,
 }: {
   round: CharadesRound;
+  actorId: string;
   actor: string;
   onAttempt: (correct: boolean) => void;
   onTimeUp: () => void;
@@ -221,7 +227,21 @@ function TurnScreen({
         >
           {formatTime(remainingMs)}
         </p>
-        <p className="font-bold">{correct} correct</p>
+        <div className="flex items-center gap-2">
+          {/* Happy after a right answer, and not so happy after a skip. */}
+          <PlayerFace
+            playerId={actorId}
+            className="size-12"
+            mood={
+              remainingMs <= 10_000
+                ? "worried"
+                : ({ true: "laugh", false: "flat", undefined: "smile" } as const)[
+                    `${round.attempts.at(-1)?.correct}`
+                  ]
+            }
+          />
+          <p className="font-bold">{correct} correct</p>
+        </div>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={running ? pause : start}>
             {running ? "Pause" : "Resume"}

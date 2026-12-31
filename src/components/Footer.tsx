@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BOARD_GAMES } from "@/boards/registry";
 import { games } from "@/games/registry";
 import { GoatHead } from "./art/Goat";
 import { LogoMark } from "./Logo";
@@ -6,7 +7,9 @@ import { LogoMark } from "./Logo";
 const COLUMNS: { title: string; links: (readonly [href: string, label: string])[] }[] = [
   {
     title: "Play",
-    links: games.map(({ definition: game }) => [`/games/${game.id}`, game.name] as const),
+    links: [...games.map((game) => game.definition), ...Object.values(BOARD_GAMES)].map(
+      (game) => [`/games/${game.id}/play`, game.name] as const,
+    ),
   },
   {
     title: "Tonight",

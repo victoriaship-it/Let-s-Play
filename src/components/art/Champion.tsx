@@ -1,7 +1,8 @@
-import { Person } from "./Person";
+import type { Look } from "@/core/types";
+import { PARTY_WEAR, Person } from "./Person";
 
-/** Auntie with the trophy she was always going to win. */
-export function Champion({ className = "" }: { className?: string }) {
+/** The winner in party clothes with the trophy. Without a look, it's Auntie, who expected it. */
+export function Champion({ look, className = "" }: { look?: Look; className?: string }) {
   return (
     <svg viewBox="-60 -150 320 420" aria-hidden className={`block ${className}`}>
       <g transform="translate(100 -80)">
@@ -18,7 +19,9 @@ export function Champion({ className = "" }: { className?: string }) {
         />
       </g>
       <Person
-        who="auntie"
+        who={look?.face ?? "auntie"}
+        outfit={look?.outfit}
+        wear={look && PARTY_WEAR[look.face]}
         mood="laugh"
         look={[0, -4]}
         left={[-30, 90, 66, -30]}

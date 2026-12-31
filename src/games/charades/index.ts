@@ -7,6 +7,7 @@ export const definition: GameDefinition = {
   id: "charades",
   name: "Charades",
   description: "Act it out. No talking, no pointing, no begging.",
+  short: "Act it out. No talking.",
   minPlayers: 4,
   maxPlayers: 20,
   estimatedMinutes: 15,

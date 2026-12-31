@@ -7,6 +7,7 @@ export const definition: GameDefinition = {
   id: "family-meeting",
   name: "Family Meeting",
   description: "You are in trouble. Give an excuse with three strange words in it.",
+  short: "Talk your way out of trouble.",
   minPlayers: 3,
   maxPlayers: 20,
   estimatedMinutes: 15,

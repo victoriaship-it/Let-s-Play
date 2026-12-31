@@ -3,6 +3,8 @@
 import { Button } from "@/components/Button";
 import { Choice, ChoiceGroup, toggleItem } from "@/components/Choices";
 import { Actions, Screen } from "@/components/Screen";
+import { Judge } from "@/components/Judge";
+import { Reaction } from "@/components/Reaction";
 import { Timer } from "@/components/Timer";
 import { Big } from "@/components/Big";
 import { TurnGame, type TurnGameConfig, type TurnProps } from "../turns/TurnGame";
@@ -61,6 +63,7 @@ function Turn({
           For <span data-testid="offence">{card.offence}</span>
         </p>
         <Timer
+          playerId={playerId}
           label="Time to think"
           durationMs={prepareMs}
           autoStart
@@ -76,7 +79,13 @@ function Turn({
   if (phase === "excuse") {
     return (
       <Screen title={`${accused} can explain`}>
-        <Timer label="Talk your way out of it" durationMs={talkMs} autoStart saveAs={timerKey} />
+        <Timer
+          playerId={playerId}
+          label="Talk your way out of it"
+          durationMs={talkMs}
+          autoStart
+          saveAs={timerKey}
+        />
         <ChoiceGroup legend="Tick each word when you hear it">
           {card.words.map((word) => (
             <Choice
@@ -114,10 +123,15 @@ function Turn({
   }
   return (
     <Screen title={card.freed ? "Not guilty!" : "Guilty!"}>
+      <div className="flex flex-wrap items-end gap-4 lg:flex-nowrap">
+        <Judge playerIds={[playerId]}>
+          {card.freed
+            ? `${accused} may go. We are still watching.`
+            : `${accused} will wash all the plates tonight.`}
+        </Judge>
+        <Reaction playerIds={[playerId]} happy={card.freed} />
+      </div>
       <p className="text-lg">
-        {card.freed
-          ? `${accused} may go. We are still watching.`
-          : `${accused} will wash all the plates tonight.`}{" "}
         {usedAll
           ? "All three words were used."
           : `${card.used.length} of ${card.words.length} words were used.`}

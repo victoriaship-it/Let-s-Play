@@ -7,6 +7,7 @@ export const definition: GameDefinition = {
   id: "pitch-me",
   name: "Pitch Me If You Can",
   description: "Sell a useless product to a buyer with a secret reason to say yes.",
+  short: "Sell a useless product.",
   minPlayers: 3,
   maxPlayers: 20,
   estimatedMinutes: 15,

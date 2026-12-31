@@ -7,6 +7,7 @@ export const definition: GameDefinition = {
   id: "make-it-make-sense",
   name: "Make It Make Sense",
   description: "The slides match your topic. Now prove it, like an expert.",
+  short: "The slides match. Now prove it.",
   minPlayers: 3,
   maxPlayers: 20,
   estimatedMinutes: 20,

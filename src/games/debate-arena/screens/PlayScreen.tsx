@@ -7,6 +7,7 @@ import { Button } from "@/components/Button";
 import { RoundControls } from "@/components/RoundControls";
 import { RoundEnd } from "@/components/RoundEnd";
 import { RoundPoints } from "@/components/RoundPoints";
+import { Judge } from "@/components/Judge";
 import { Actions, Screen } from "@/components/Screen";
 import { SomebodyLeft } from "@/components/SomebodyLeft";
 import { Timer } from "@/components/Timer";
@@ -98,9 +99,16 @@ export function PlayScreen() {
   if (round.phase === "result") {
     return (
       <Screen title={round.result === "tie" ? "It's a tie!" : `${SIDE_NAMES[round.result!]} wins!`}>
+        <Judge playerIds={[...round.sides.for, ...round.sides.against]}>
+          {round.result === "tie"
+            ? "Order! Nobody won. Both of you, sit down."
+            : `Order! ${namesOn(round.result!)} convinced this court. Case closed.`}
+        </Judge>
         {topic}
         <RoundPoints awards={round.awards} nameOf={nameOf} />
         <RoundEnd
+          awards={round.awards}
+          nameOf={nameOf}
           onPlayAgain={() => {
             setLastSettings(round.settings);
             setCurrentGame(null);

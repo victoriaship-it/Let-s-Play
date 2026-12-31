@@ -83,18 +83,3 @@ export const FIELD: Record<GameId, string> = {
   "family-meeting": "bg-accent",
   "say-it-like": "bg-coral",
 };
-
-/** Somebody from the cast for each game. Decoration: the name is always written next to it. */
-export function GameArt({ game, className = "" }: { game: GameId; className?: string }) {
-  return (
-    <span aria-hidden className={`block overflow-hidden ${FIELD[game]} ${className}`}>
-      <svg
-        viewBox="-60 -52 320 262"
-        className="block h-full w-full"
-        preserveAspectRatio="xMidYMax meet"
-      >
-        {DRAWINGS[game]}
-      </svg>
-    </span>
-  );
-}

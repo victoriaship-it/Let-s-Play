@@ -7,6 +7,7 @@ export const definition: GameDefinition = {
   id: "debate-arena",
   name: "Debate Arena",
   description: "Defend a side you did not choose, whether you believe it or not.",
+  short: "Defend a side you didn't choose.",
   minPlayers: 3,
   maxPlayers: 20,
   estimatedMinutes: 10,

@@ -7,18 +7,20 @@ import { drawPrompt, type PromptFilter } from "../content/prompts";
 import {
   addNumberedPlayers,
   addPlayer,
+  changeLook,
   removePlayer,
   renamePlayer,
   type NameProblem,
 } from "../players/players";
 import { correctScore, createScoreEvents, undoLast, type Award } from "../scoring/scoring";
-import type { GameId, NightSession, Prompt, SavedTimer } from "../types";
+import type { BoardId, GameId, Look, NightSession, Prompt, SavedTimer, Table } from "../types";
 import { createSession, migrateSession, SESSION_VERSION, STORAGE_KEY, switchGame } from "./session";
 import { createSafeStorage } from "./storage";
 
 type NightStore = NightSession & {
   addPlayer: (name: string) => NameProblem | null;
   renamePlayer: (id: string, name: string) => NameProblem | null;
+  changeLook: (id: string, look: Look) => void;
   removePlayer: (id: string) => void;
   addNumberedPlayers: (total: number) => void;
   awardPoints: (awards: Award[], gameId: GameId) => void;
@@ -30,6 +32,9 @@ type NightStore = NightSession & {
   /** Goes back to an unfinished round of this game, if there is one. */
   resumeGame: (gameId: GameId) => void;
   saveTimer: (timer: SavedTimer) => void;
+  /** Saves a board game after every move. Null leaves the table. */
+  setTable: (id: BoardId, table: Table | null) => void;
+  setQuietAuntie: (quietAuntie: boolean) => void;
   startNewNight: (keepPlayers: boolean) => void;
 };
 
@@ -51,6 +56,7 @@ export const useNight = create<NightStore>()(
         if (!problem) set({ players });
         return problem;
       },
+      changeLook: (id, look) => set((s) => ({ players: changeLook(s.players, id, look) })),
       removePlayer: (id) => set((s) => ({ players: removePlayer(s.players, id) })),
       addNumberedPlayers: (total) =>
         set((s) => ({ players: addNumberedPlayers(s.players, total) })),
@@ -87,10 +93,15 @@ export const useNight = create<NightStore>()(
             : s,
         ),
 
+      setTable: (id, table) => set((s) => ({ tables: { ...s.tables, [id]: table ?? undefined } })),
+
+      setQuietAuntie: (quietAuntie) => set({ quietAuntie }),
+
       startNewNight: (keepPlayers) =>
         set((s) => ({
           ...createSession(),
           customPrompts: s.customPrompts,
+          quietAuntie: s.quietAuntie,
           // The same group should not get last night's topics and slides again.
           usedPromptIds: Object.fromEntries(
             Object.entries(s.usedPromptIds).map(([id, used]) => [
@@ -120,6 +131,8 @@ export const useNight = create<NightStore>()(
         customPrompts,
         currentGame,
         pausedGames,
+        tables,
+        quietAuntie,
       }): NightSession => ({
         version,
         players,
@@ -128,6 +141,8 @@ export const useNight = create<NightStore>()(
         customPrompts,
         currentGame,
         pausedGames,
+        tables,
+        quietAuntie,
       }),
       // Loaded by NightProvider after the first render, so server and browser markup match.
       skipHydration: true,

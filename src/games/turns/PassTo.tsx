@@ -14,12 +14,14 @@ const READ_MS = 700;
  * leaving the page, goes back to "Pass to [name]".
  */
 export function PassTo({
+  playerId,
   name,
   hint,
   children,
   done = "Hide it and carry on",
   onDone,
 }: {
+  playerId: string;
   name: string;
   hint: string;
   children: ReactNode;
@@ -50,7 +52,7 @@ export function PassTo({
     return (
       <Screen title={`Pass to ${name}`}>
         <p className="text-lg">{hint} Everybody else, look away.</p>
-        <PassPicture />
+        <PassPicture playerId={playerId} />
         <Actions>
           <Button className="wrap-anywhere" onClick={() => setReady(true)}>
             I&apos;m {name}, show me

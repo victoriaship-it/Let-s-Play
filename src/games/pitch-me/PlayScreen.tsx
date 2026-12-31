@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/Button";
 import { Actions, Screen } from "@/components/Screen";
+import { Reaction } from "@/components/Reaction";
 import { Timer } from "@/components/Timer";
 import { Big } from "@/components/Big";
 import { PassTo } from "../turns/PassTo";
@@ -40,6 +41,7 @@ function Turn({ phase, card, playerId, nameOf, talkMs, timerKey, go, finish }: T
   if (phase === "buyer") {
     return (
       <PassTo
+        playerId={card.buyerId}
         name={buyer}
         hint={`You are the buyer. ${seller} will sell you something.`}
         done="Hide it and show everybody the product"
@@ -70,7 +72,13 @@ function Turn({ phase, card, playerId, nameOf, talkMs, timerKey, go, finish }: T
   if (phase === "pitch") {
     return (
       <Screen title={`${seller} is selling`}>
-        <Timer label={`Convince ${buyer}`} durationMs={talkMs} autoStart saveAs={timerKey} />
+        <Timer
+          playerId={playerId}
+          label={`Convince ${buyer}`}
+          durationMs={talkMs}
+          autoStart
+          saveAs={timerKey}
+        />
         <Product name={card.product} />
         <Actions>
           <Button onClick={() => go("decide")}>The pitch is over</Button>
@@ -100,6 +108,7 @@ function Turn({ phase, card, playerId, nameOf, talkMs, timerKey, go, finish }: T
   }
   return (
     <Screen title={card.sale === "none" ? "No sale" : "Sold!"}>
+      <Reaction playerIds={[playerId]} happy={card.sale !== "none"} />
       <p className="font-bold">{buyer} was only going to buy if</p>
       <Big testId="reason">{card.reason}</Big>
     </Screen>

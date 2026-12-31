@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { fillWithNumbers } from "./players";
+import { fillWithNumbers, pickGame } from "./players";
 
 const START_TEXT: Record<string, string> = {
   Impostor: "Deal the roles",
@@ -54,7 +54,7 @@ test("from the start screen into a game, adding players on the way", async ({ pa
     ["Say It Like", true],
   ] as const) {
     await page.goto("/games");
-    await page.getByRole("link", { name: `Play ${game}` }).click();
+    await pickGame(page, game);
     await expect(page.getByRole("button", { name: START_TEXT[game]! })).toBeVisible();
     await expect(page.getByText("Is this showing on a TV?")).toHaveCount(hasSecrets ? 1 : 0);
   }
@@ -118,10 +118,10 @@ test("nothing spills off the side of the screen", async ({ page }) => {
 
 test("visitors can play a round of Impostor on the start page", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Bayo/ }).click();
+  await page.locator("#games").getByRole("button", { name: /Bayo/ }).click();
   await expect(page.getByText("Bayo was innocent. It was Chidinma.")).toBeVisible();
   await page.getByRole("button", { name: "Next word" }).click();
-  await page.getByRole("button", { name: /Tolu/ }).click();
+  await page.locator("#games").getByRole("button", { name: /Tolu/ }).click();
   await expect(page.getByText("Correct! Tolu had no idea.")).toBeVisible();
 });
 
@@ -240,7 +240,7 @@ test("the menu stays at the top, but never covers a presentation", async ({ page
 test("the footer leads to every page, and its big name fills the width", async ({ page }) => {
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
-  await expect(footer.getByRole("navigation", { name: "Play" }).getByRole("link")).toHaveCount(8);
+  await expect(footer.getByRole("navigation", { name: "Play" }).getByRole("link")).toHaveCount(12);
   const [name, box] = await footer.locator("text").evaluate((text) => {
     const outer = text.closest("svg")!.getBoundingClientRect();
     return [text.getBoundingClientRect().width, outer.width];

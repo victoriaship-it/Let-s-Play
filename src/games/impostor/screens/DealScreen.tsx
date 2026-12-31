@@ -12,6 +12,7 @@ export function DealScreen({ round, nameOf, update }: RoundProps) {
 
   return (
     <PassTo
+      playerId={playerId}
       name={nameOf(playerId)}
       hint={`${round.dealt + 1} of ${round.playerIds.length}.`}
       done={isLast ? "Hide it. Everyone is ready" : "Hide it, next person"}

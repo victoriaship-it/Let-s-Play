@@ -1,4 +1,5 @@
 import type { Award } from "@/core/scoring/scoring";
+import { PlayerFace } from "./PlayerFace";
 
 export function RoundPoints({
   awards,
@@ -18,9 +19,10 @@ export function RoundPoints({
         .map(([id, points]) => (
           <li
             key={id}
-            className="flex justify-between gap-4 rounded-2xl bg-paper px-4 py-2.5 font-bold"
+            className="flex items-center gap-3 rounded-2xl bg-paper py-2 pr-4 pl-2 font-bold"
           >
-            <span className="min-w-0 truncate">{nameOf(id)}</span>
+            <PlayerFace playerId={id} mood={points > 0 ? "laugh" : "flat"} className="size-11" />
+            <span className="min-w-0 flex-1 truncate">{nameOf(id)}</span>
             <span className="tabular-nums">+{points}</span>
           </li>
         ))}

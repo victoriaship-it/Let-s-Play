@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/Button";
 import { Actions, Screen } from "@/components/Screen";
+import { Reaction } from "@/components/Reaction";
 import { Timer } from "@/components/Timer";
 import { Big } from "@/components/Big";
 import { PassTo } from "../turns/PassTo";
@@ -43,6 +44,7 @@ function Turn({
   if (phase === "secret") {
     return (
       <PassTo
+        playerId={playerId}
         name={reader}
         hint="You will read a sentence as somebody else."
         done="Hide it and show everybody the sentence"
@@ -63,6 +65,7 @@ function Turn({
         <p className="font-bold">Everybody else, shout who {reader} is:</p>
         {options}
         <Timer
+          playerId={playerId}
           label="Say only this sentence, as often as you like"
           durationMs={talkMs}
           autoStart
@@ -112,6 +115,10 @@ function Turn({
   }
   return (
     <Screen title={card.guesserIds?.length ? `${who(card.guesserIds)} got it!` : "Nobody got it"}>
+      <Reaction
+        playerIds={card.guesserIds?.length ? card.guesserIds : [playerId]}
+        happy={!!card.guesserIds?.length}
+      />
       <p className="font-bold">{reader} was</p>
       <Big testId="character">{card.character}</Big>
     </Screen>

@@ -1,5 +1,6 @@
 import { createId } from "../random/random";
-import type { Player } from "../types";
+import type { Look, Player } from "../types";
+import { pickLook, sameLook } from "./looks";
 
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 20;
@@ -15,6 +16,8 @@ export const NAME_PROBLEM_MESSAGES: Record<NameProblem, string> = {
 };
 
 export const cleanName = (name: string) => name.trim().replace(/\s+/g, " ");
+
+export const longestWord = (name: string) => Math.max(...name.split(" ").map((w) => w.length));
 
 const sameName = (a: string, b: string) =>
   cleanName(a).toLocaleLowerCase() === cleanName(b).toLocaleLowerCase();
@@ -43,14 +46,20 @@ export function addPlayer(players: Player[], name: string): Result {
 
   // Someone who left and came back keeps their score.
   const returning = players.find((p) => !p.active && sameName(p.name, name));
+  const taken = activePlayers(players).flatMap((p) => p.look ?? []);
   if (returning) {
+    const { look } = returning;
+    const kept = look && !taken.some((other) => sameLook(other, look)) ? look : pickLook(taken);
     return {
-      players: players.map((p) => (p.id === returning.id ? { ...p, active: true } : p)),
+      players: players.map((p) => (p.id === returning.id ? { ...p, active: true, look: kept } : p)),
       problem: null,
     };
   }
   return {
-    players: [...players, { id: createId(), name: cleanName(name), active: true }],
+    players: [
+      ...players,
+      { id: createId(), name: cleanName(name), active: true, look: pickLook(taken) },
+    ],
     problem: null,
   };
 }
@@ -62,6 +71,12 @@ export function renamePlayer(players: Player[], id: string, name: string): Resul
     players: players.map((p) => (p.id === id ? { ...p, name: cleanName(name) } : p)),
     problem: null,
   };
+}
+
+/** Changes somebody's character, unless another person here already looks exactly like that. */
+export function changeLook(players: Player[], id: string, look: Look): Player[] {
+  const taken = activePlayers(players).some((p) => p.id !== id && p.look && sameLook(p.look, look));
+  return taken ? players : players.map((p) => (p.id === id ? { ...p, look } : p));
 }
 
 /** Players are deactivated, not deleted, so their score events still have an owner. */

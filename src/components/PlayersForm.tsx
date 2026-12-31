@@ -3,14 +3,18 @@
 import { useContext, useState, type FormEvent, type ReactNode } from "react";
 import {
   activePlayers,
+  longestWord,
   MAX_PLAYERS,
   MIN_PLAYERS,
   NAME_PROBLEM_MESSAGES,
   type NameProblem,
 } from "@/core/players/players";
 import { useNight, useNightReady } from "@/core/session/store";
-import type { Player } from "@/core/types";
+import type { Look, Player } from "@/core/types";
+import { lookOf } from "@/core/players/looks";
 import { Button } from "./Button";
+import { CharacterPicker } from "./CharacterPicker";
+import { Face } from "./PlayerFace";
 import { StageContext } from "./Screen";
 
 const inputStyle = "min-h-12 w-full min-w-0 rounded-2xl border-2 border-line bg-surface px-4";
@@ -71,7 +75,11 @@ export function PlayersForm({ minPlayers = MIN_PLAYERS }: { minPlayers?: number 
       {ready && players.length > 0 && (
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2" aria-label="Players">
           {players.map((player) => (
-            <PlayerRow key={player.id} player={player} />
+            <PlayerRow
+              key={player.id}
+              player={player}
+              others={players.filter((p) => p.id !== player.id).map(lookOf)}
+            />
           ))}
         </ul>
       )}
@@ -168,19 +176,59 @@ export function missingPlayers(count: number, minPlayers = MIN_PLAYERS): string 
   return `Add ${missing} more ${missing === 1 ? "player" : "players"} to start.`;
 }
 
-function PlayerRow({ player }: { player: Player }) {
+function PlayerRow({ player, others }: { player: Player; others: readonly Look[] }) {
+  const changeLook = useNight((s) => s.changeLook);
   const renamePlayer = useNight((s) => s.renamePlayer);
   const removePlayer = useNight((s) => s.removePlayer);
   const onStage = useContext(StageContext) !== null;
+  const [picking, setPicking] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
   const [problem, setProblem] = useState<NameProblem | null>(null);
+
+  /** On a phone, a long word would be cut in half beside the buttons, so they move under it. */
+  const longName = longestWord(player.name) > 8;
 
   if (draft === null) {
     return (
       <li
-        className={`flex min-h-16 items-center gap-2 rounded-2xl py-2 pr-3 pl-5 ${onStage ? "bg-paper" : "bg-surface"}`}
+        className={`flex min-h-16 items-center gap-2 rounded-2xl py-2 pr-3 pl-2.5 ${longName ? "max-sm:flex-wrap max-sm:justify-end" : ""} ${onStage ? "bg-paper" : "bg-surface"}`}
       >
-        <span className="min-w-0 flex-1 text-lg leading-tight font-bold break-words">
+        <button
+          type="button"
+          className="relative mr-1 rounded-full"
+          aria-label={`Change ${player.name}'s character`}
+          onClick={() => setPicking(true)}
+        >
+          <Face look={lookOf(player)} className="size-14" />
+          <span
+            aria-hidden
+            className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-primary text-white"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              className="size-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M4 8a6.500 6.500 0 0 1 11.500-2.500L17 7M17 3v4h-4M16 12a6.500 6.500 0 0 1-11.500 2.500L3 13M3 17v-4h4" />
+            </svg>
+          </span>
+        </button>
+        {picking && (
+          <CharacterPicker
+            name={player.name}
+            look={lookOf(player)}
+            others={others}
+            onPick={(look) => changeLook(player.id, look)}
+            onClose={() => setPicking(false)}
+          />
+        )}
+        <span
+          className={`min-w-0 flex-1 text-lg leading-tight font-bold break-words ${longName ? "max-sm:basis-[calc(100%-6rem)]" : ""}`}
+        >
           {player.name}
         </span>
         <button

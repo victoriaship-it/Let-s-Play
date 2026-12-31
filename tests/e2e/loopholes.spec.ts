@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fillWithNumbers } from "./players";
+import { fillWithNumbers, pickGame } from "./players";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
@@ -84,7 +84,7 @@ test("leaving or refreshing never gives anybody a fresh clock", async ({ page })
   await leave(page);
   await expect(page.getByRole("heading", { name: "Pick a game" })).toBeVisible();
   await page.clock.runFor(200_000);
-  await page.getByRole("link", { name: "Play PowerPoint Party" }).click();
+  await pickGame(page, "PowerPoint Party");
   await expect(page.getByRole("timer")).toHaveText(/1:(30|2\d)/);
 });
 
