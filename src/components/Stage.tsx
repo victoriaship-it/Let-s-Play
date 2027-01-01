@@ -94,7 +94,7 @@ export function StageFrame({
   return (
     <div
       data-game={id}
-      className={`flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-[2100px] lg:px-20 xl:px-[150px] ${slim ? "lg:gap-2 lg:pt-2 lg:pb-2" : "lg:grid lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-6 lg:pt-4 lg:pb-8"}`}
+      className={`flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-[2100px] lg:px-12 xl:px-16 ${slim ? "lg:gap-2 lg:pt-2 lg:pb-2" : "lg:grid lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-6 lg:pt-4 lg:pb-8"}`}
     >
       <GameDevice />
       <div
