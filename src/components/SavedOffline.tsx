@@ -18,7 +18,13 @@ export function SaveOffline() {
       return;
     }
     useProgress.setState("saving", true);
-    const ask = () => workers.controller?.postMessage({ type: "save" });
+    // Not `controller`: after a forced refresh there is none, although everything is saved.
+    const ask = () => void workers.ready.then((r) => r.active?.postMessage({ type: "save" }));
+    // Private windows can refuse without saying so.
+    const check = setTimeout(async () => {
+      const found = await workers.getRegistration().catch(() => undefined);
+      if (!found) useProgress.setState("cannot", true);
+    }, 15_000);
     const hear = ({ data }: MessageEvent) => {
       if (data?.type === "saved")
         useProgress.setState(data.saved < data.all ? "games" : "everything", true);
@@ -29,6 +35,7 @@ export function SaveOffline() {
     workers.startMessages();
     ask();
     return () => {
+      clearTimeout(check);
       workers.removeEventListener("message", hear);
       workers.removeEventListener("controllerchange", ask);
       window.removeEventListener("online", ask);

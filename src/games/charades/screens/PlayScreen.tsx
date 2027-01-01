@@ -9,6 +9,7 @@ import { RoundControls } from "@/components/RoundControls";
 import { RoundEnd } from "@/components/RoundEnd";
 import { RoundPoints } from "@/components/RoundPoints";
 import { Actions, Screen } from "@/components/Screen";
+import { SlowButton } from "@/components/SlowButton";
 import { activePlayers } from "@/core/players/players";
 import { useNight, useNightReady } from "@/core/session/store";
 import { playSound } from "@/core/sound";
@@ -111,13 +112,13 @@ export function PlayScreen() {
           </p>
           {round.turn > 0 ? <TeamScores round={round} /> : <PassPicture playerId={actorId} />}
           <Actions>
-            <Button
+            <SlowButton
               onClick={() => {
                 update({ ...round, phase: "play", prompt: nextPrompt() });
               }}
             >
               Start the clock
-            </Button>
+            </SlowButton>
           </Actions>
         </Screen>
       )}
@@ -161,13 +162,15 @@ export function PlayScreen() {
                       })
                     }
                   />
-                  <span className="min-w-0 break-words">{attempt.text}</span>
+                  <span className="min-w-0 wrap-anywhere">{attempt.text}</span>
                 </label>
               </li>
             ))}
           </ul>
           <Actions>
-            <Button
+            {/* Somebody may still be tapping "Correct" when the time runs out. */}
+            <SlowButton
+              waitMs={1200}
               onClick={() => {
                 const next = confirmTurn(round);
                 update(next);
@@ -175,7 +178,7 @@ export function PlayScreen() {
               }}
             >
               {isLast ? "Finish the game" : "Next team"}
-            </Button>
+            </SlowButton>
           </Actions>
         </Screen>
       )}
@@ -259,7 +262,7 @@ function TurnScreen({
           className={`slide-pop grid min-h-44 flex-1 place-content-center gap-3 rounded-3xl p-5 text-center ${["bg-accent", "bg-aqua", "bg-coral"][round.attempts.length % 3]}`}
         >
           <p className="font-bold">Word {round.attempts.length + 1}</p>
-          <p className="font-display text-[clamp(2.75rem,6vw,5rem)] leading-tight text-balance break-words">
+          <p className="font-display text-[clamp(2.75rem,6vw,5rem)] leading-tight text-balance wrap-anywhere">
             {round.prompt}
           </p>
         </div>

@@ -67,7 +67,8 @@ function Turn({
           label="Time to think"
           durationMs={prepareMs}
           autoStart
-          saveAs={`${timerKey}:prepare`}
+          // A new offence always gets a fresh clock.
+          saveAs={`${timerKey}:prepare:${card.offence}`}
         />
         {wordList}
         <Actions>

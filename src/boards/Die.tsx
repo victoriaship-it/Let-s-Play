@@ -194,7 +194,7 @@ export function DiceControls({
         disabled={seat.bot || rolling || !ready}
         onClick={roll}
       >
-        <span className="truncate">{label}</span>
+        <span className="min-w-0 truncate">{label}</span>
       </Button>
     </div>
   );

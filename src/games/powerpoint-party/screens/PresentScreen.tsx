@@ -39,9 +39,9 @@ export function PresentScreen({ config, round, update }: PartyProps) {
       <div className="flex items-center gap-3 px-3 py-2 sm:px-4">
         <BackToGames />
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-3 font-display text-[clamp(1rem,1.5vw,1.5rem)] leading-tight">
+          <h1 className="line-clamp-3 font-display text-[clamp(1rem,1.5vw,1.5rem)] leading-tight">
             {round.topic}
-          </p>
+          </h1>
           <p className="text-sm font-bold">
             Slide {round.slideIndex + 1} of {round.slideIds.length}
           </p>

@@ -90,7 +90,7 @@ export function PlayScreen() {
       {(["for", "against"] as const).map((side) => (
         <div key={side} className={`rounded-3xl p-5 ${side === "for" ? "bg-coral" : "bg-aqua"}`}>
           <dt className="font-bold">{SIDE_NAMES[side]}</dt>
-          <dd className="font-display text-2xl break-words">{namesOn(side)}</dd>
+          <dd className="font-display text-2xl wrap-anywhere">{namesOn(side)}</dd>
         </div>
       ))}
     </dl>

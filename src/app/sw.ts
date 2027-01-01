@@ -99,9 +99,9 @@ const serwist = new Serwist({
         if (Date.now() - failedAt < TRY_AGAIN_MS) return Response.error();
         try {
           return await fetch(request, { signal: AbortSignal.timeout(PATIENCE_MS) });
-        } catch {
-          // A page that is closed stops its own requests. That says nothing about the network.
-          if (!request.signal.aborted) failedAt = Date.now();
+        } catch (error) {
+          // Only for a signal without data. With no network at all, trying costs no time.
+          if (error instanceof DOMException && error.name === "TimeoutError") failedAt = Date.now();
           return Response.error();
         }
       },

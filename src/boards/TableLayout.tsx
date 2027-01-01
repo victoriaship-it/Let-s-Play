@@ -36,7 +36,7 @@ export function TableLayout({
 }) {
   return (
     <main
-      className={`grid min-w-0 content-start lg:flex-1 ${big ? "gap-1.5 lg:gap-3" : "gap-3"} lg:gap-y-5 ${stacked ? "" : "lg:grid-cols-[minmax(0,1fr)_13rem] lg:grid-rows-[auto_1fr] lg:gap-x-7"}`}
+      className={`grid min-w-0 grid-cols-[minmax(0,1fr)] content-start lg:flex-1 ${big ? "gap-1.5 lg:gap-3" : "gap-3"} lg:gap-y-5 ${stacked ? "" : "lg:grid-cols-[minmax(0,1fr)_13rem] lg:grid-rows-[auto_1fr] lg:gap-x-7"}`}
     >
       <h1 className="sr-only">
         {over ? "The game is over" : forYou(`${seats[turn]!.name}'s turn`)}

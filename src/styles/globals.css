@@ -72,6 +72,10 @@
     font-weight: 800;
     letter-spacing: -0.02em;
   }
+  /* A long name or word gets shorter or wraps. It never makes the page wider than the phone. */
+  .grid > * {
+    min-width: 0;
+  }
   :focus-visible {
     outline: 4px solid var(--ink);
     outline-offset: 3px;

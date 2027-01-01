@@ -62,7 +62,7 @@ export function CustomPrompts({
       <ul className="grid gap-2">
         {topics.map((topic) => (
           <li key={topic} className="flex items-center gap-2 rounded-2xl bg-paper p-1.5 pl-4">
-            <span className="min-w-0 flex-1 break-words">{topic}</span>
+            <span className="min-w-0 flex-1 wrap-anywhere">{topic}</span>
             <Button
               variant="secondary"
               aria-label={`Remove ${topic}`}

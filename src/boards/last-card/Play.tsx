@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
+import { SlowButton } from "@/components/SlowButton";
 import { loadWords, playSound, sayWords } from "@/core/sound";
 import { HoldingPhone } from "@/components/PassPicture";
 import { thinkingMs, withNames, type PlayProps } from "../board";
@@ -208,7 +209,7 @@ export function Play({ seats, state, commit: save }: PlayProps<LastCardState>) {
           </Button>
         ) : viewer === null && !over && !seat.bot && !caller ? null : (
           <Button className="min-h-14 text-lg" disabled={!yours} onClick={market}>
-            <span className="truncate">
+            <span className="min-w-0 truncate">
               {!yours && !over
                 ? `${(caller ?? seat).name} is playing`
                 : owed
@@ -306,9 +307,13 @@ export function Play({ seats, state, commit: save }: PlayProps<LastCardState>) {
               <div className="w-48">
                 <HoldingPhone look={seat.look} />
               </div>
-              <Button className="min-h-14 text-lg wrap-anywhere" onClick={() => setOpen(turn)}>
+              <SlowButton
+                key={turn}
+                className="min-h-14 text-lg wrap-anywhere"
+                onClick={() => setOpen(turn)}
+              >
                 I&apos;m {seat.name}, show my cards
-              </Button>
+              </SlowButton>
             </div>
           )
         )}

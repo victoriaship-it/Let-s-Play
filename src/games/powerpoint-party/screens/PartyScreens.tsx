@@ -7,6 +7,7 @@ import { Choice, ChoiceGroup, toggleItem } from "@/components/Choices";
 import { RoundEnd } from "@/components/RoundEnd";
 import { RoundPoints } from "@/components/RoundPoints";
 import { Actions, Screen } from "@/components/Screen";
+import { SlowButton } from "@/components/SlowButton";
 import { Timer } from "@/components/Timer";
 import { useNight } from "@/core/session/store";
 import { finishParty, makeActs, VOTE_CATEGORIES, type PartyRound } from "../rules";
@@ -24,7 +25,7 @@ export function OrderScreen({
         {round.acts.map((act, index) => (
           <li key={act.join()} className="flex gap-4 rounded-2xl bg-paper px-4 py-2.5 font-bold">
             <span className="w-6 tabular-nums">{index + 1}</span>
-            <span className="min-w-0 break-words">{actName(index)}</span>
+            <span className="min-w-0 wrap-anywhere">{actName(index)}</span>
           </li>
         ))}
       </ol>
@@ -95,9 +96,10 @@ export function ApplauseScreen({ round, actName, onNext }: PartyProps & { onNext
         Clap for {actName(round.actIndex)}
       </p>
       <Actions>
-        <Button className="wrap-anywhere" onClick={onNext}>
+        {/* The presenter may still be tapping through the slides when the time runs out. */}
+        <SlowButton waitMs={1200} className="wrap-anywhere" onClick={onNext}>
           {next < round.acts.length ? `Next up: ${actName(next)}` : "Time to vote"}
-        </Button>
+        </SlowButton>
       </Actions>
     </Screen>
   );
@@ -158,7 +160,7 @@ export function ResultScreen({
         {VOTE_CATEGORIES.map((category) => (
           <div key={category} className="min-w-0">
             <dt className="font-bold">{category}</dt>
-            <dd className="font-display text-xl break-words">
+            <dd className="font-display text-xl wrap-anywhere">
               {round.winners[category].map(actName).join(", ")}
             </dd>
           </div>

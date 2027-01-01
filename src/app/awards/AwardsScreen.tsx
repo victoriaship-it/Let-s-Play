@@ -33,7 +33,7 @@ export function AwardsScreen() {
         <div className="p-6">
           <h2 className="text-lg font-bold">{winners.length > 1 ? "Joint winners" : "Winner"}</h2>
           <p
-            className="font-black leading-tight text-balance break-words"
+            className="font-black leading-tight text-balance wrap-anywhere"
             style={fitText(
               winners.map((w) => w.player.name).join(" "),
               "clamp(2.25rem, 4.5vw, 3.5rem)",
@@ -56,7 +56,7 @@ export function AwardsScreen() {
         {getNightAwards(players, events).map((award) => (
           <li key={award.title} className="rounded-2xl bg-surface p-4">
             <h3 className="font-bold">{award.title}</h3>
-            <p className="font-display text-xl break-words">{award.playerNames.join(", ")}</p>
+            <p className="font-display text-xl wrap-anywhere">{award.playerNames.join(", ")}</p>
             <p>{award.detail}</p>
           </li>
         ))}

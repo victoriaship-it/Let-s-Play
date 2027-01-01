@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/Button";
 import { PassPicture } from "@/components/PassPicture";
 import { Actions, Screen } from "@/components/Screen";
+import { SlowButton } from "@/components/SlowButton";
 
 /** Long enough that a double tap on "I'm Ada" cannot also press the next button. */
 const READ_MS = 700;
@@ -54,9 +55,9 @@ export function PassTo({
         <p className="text-lg">{hint} Everybody else, look away.</p>
         <PassPicture playerId={playerId} />
         <Actions>
-          <Button className="wrap-anywhere" onClick={() => setReady(true)}>
+          <SlowButton className="wrap-anywhere" onClick={() => setReady(true)}>
             I&apos;m {name}, show me
-          </Button>
+          </SlowButton>
         </Actions>
       </Screen>
     );

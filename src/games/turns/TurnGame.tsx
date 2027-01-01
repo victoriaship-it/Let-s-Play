@@ -172,7 +172,7 @@ export function TurnGame<Card>({ config }: { config: TurnGameConfig<Card> }) {
               >
                 <span className="w-6 tabular-nums">{index + 1}</span>
                 <PlayerFace playerId={playerId} className="size-10" />
-                <span className="min-w-0 break-words">{nameOf(playerId)}</span>
+                <span className="min-w-0 wrap-anywhere">{nameOf(playerId)}</span>
               </li>
             ))}
           </ol>

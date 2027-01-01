@@ -14,7 +14,7 @@ import { HowToPlay } from "@/howto/HowToPlay";
 import { useNight, useNightReady } from "@/core/session/store";
 import { useSound } from "@/core/sound";
 import type { BoardId, Table } from "@/core/types";
-import { forYou, type Turned } from "./board";
+import { forYou, withNames, type Turned } from "./board";
 import { BOARD_MODULES } from "./registry";
 import { Setup } from "./Setup";
 import { useAfter } from "./useAfter";
@@ -107,6 +107,7 @@ function AtTable({ id }: { id: BoardId }) {
       <Winner
         table={table}
         winner={winner}
+        why={withNames(state.note, table.seats)}
         onAgain={() => deal(table)}
         onLeave={() => setTable(id, { ...table, state: null })}
       />
@@ -138,11 +139,14 @@ function AtTable({ id }: { id: BoardId }) {
 function Winner({
   table: { seats, wins },
   winner,
+  why,
   onAgain,
   onLeave,
 }: {
   table: Table;
   winner: number | "draw";
+  /** The last thing that happened, such as the market finishing. */
+  why: string;
   onAgain: () => void;
   onLeave: () => void;
 }) {
@@ -162,6 +166,7 @@ function Winner({
           />
         )}
         <div className="grid gap-4">
+          <p className="text-lg wrap-anywhere">{why}</p>
           <ul aria-label="Games won" className="grid gap-2">
             {seats.map((seat, i) => (
               <li

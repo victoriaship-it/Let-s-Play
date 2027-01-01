@@ -183,13 +183,13 @@ export function ResultScreen({
       <dl className="grid gap-4 rounded-2xl bg-accent p-5 sm:grid-cols-2">
         <div>
           <dt className="font-bold">{round.impostorIds.length > 1 ? "Impostors" : "Impostor"}</dt>
-          <dd className="font-display text-2xl break-words">
+          <dd className="font-display text-2xl wrap-anywhere">
             {listNames(round.impostorIds.map(nameOf))}
           </dd>
         </div>
         <div>
           <dt className="font-bold">The word</dt>
-          <dd className="font-display text-2xl break-words">{round.secret.word}</dd>
+          <dd className="font-display text-2xl wrap-anywhere">{round.secret.word}</dd>
         </div>
       </dl>
       <RoundPoints awards={round.awards} nameOf={nameOf} />

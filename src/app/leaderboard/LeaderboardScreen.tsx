@@ -84,7 +84,7 @@ function UndoLast({ onClose }: { onClose: () => void }) {
       </h2>
       <ul className="grid gap-1" aria-label="Points to take back">
         {lastChange(events).map(({ playerId, points, reasons }) => (
-          <li key={playerId} className="break-words">
+          <li key={playerId} className="wrap-anywhere">
             <span className="font-bold">
               {players.find((p) => p.id === playerId)?.name ?? "Someone"} {points > 0 ? "+" : "−"}
               {Math.abs(points)}

@@ -26,7 +26,7 @@ function Product({ name, large = false }: { name: string; large?: boolean }) {
       />
       <p
         data-testid="product"
-        className={`min-w-0 font-display leading-tight text-balance break-words ${large ? "text-[clamp(1.5rem,2.8vw,2.5rem)]" : "text-[clamp(1.125rem,2.2vw,2rem)]"}`}
+        className={`min-w-0 font-display leading-tight text-balance wrap-anywhere ${large ? "text-[clamp(1.5rem,2.8vw,2.5rem)]" : "text-[clamp(1.125rem,2.2vw,2rem)]"}`}
       >
         {name}
       </p>
@@ -49,7 +49,7 @@ function Turn({ phase, card, playerId, nameOf, talkMs, timerKey, go, finish }: T
       >
         <div className="grid gap-3">
           <p className="text-lg font-bold">You will only buy if</p>
-          <p className="text-balance break-words">{card.reason}</p>
+          <p className="text-balance wrap-anywhere">{card.reason}</p>
           <p className="text-lg font-bold">Don&apos;t tell anybody. Keep a straight face.</p>
         </div>
       </PassTo>
