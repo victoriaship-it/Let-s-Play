@@ -4,6 +4,7 @@ import { SerwistProvider } from "@serwist/turbopack/react";
 import type { ReactNode } from "react";
 import { Frame } from "@/components/Frame";
 import { NightProvider } from "@/components/NightProvider";
+import { SaveOffline } from "@/components/SavedOffline";
 import "@/styles/globals.css";
 
 // All served from this site, so they work offline. Grandstander (headings) and Lexend (text) were
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           reloadOnOnline={false}
           cacheOnNavigation={false}
         >
+          <SaveOffline />
           <Frame>
             <NightProvider>{children}</NightProvider>
           </Frame>

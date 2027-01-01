@@ -76,9 +76,8 @@ test("the video stops when paused, and can be watched again", async ({ page }) =
 });
 
 test("the video works without internet", async ({ page, context }) => {
-  await page.goto("/");
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.goto("/games");
+  await expect(page.getByRole("status")).toContainText("Everything is saved", { timeout: 20_000 });
   await context.setOffline(true);
   // The voice was never played here before, but it was saved on the first visit.
   const voice = page.waitForResponse(/\/voice\/pitch-me/);

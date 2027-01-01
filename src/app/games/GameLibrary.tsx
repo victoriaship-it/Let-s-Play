@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { create } from "zustand";
 import { BOARD_FIELD, BOARDS } from "@/components/art/boards";
 import { DRAWINGS, FIELD } from "@/components/art/GameArt";
+import { SavedOffline } from "@/components/SavedOffline";
 import { BOARD_GAMES } from "@/boards/registry";
 import { BOARD_IDS, type BoardId, type GameId } from "@/core/types";
 import { getGame } from "@/games/registry";
@@ -131,6 +132,7 @@ export function GameLibrary() {
             <GameCard key={game.id} game={game} />
           ))}
         </ul>
+        <SavedOffline />
       </section>
     </main>
   );
